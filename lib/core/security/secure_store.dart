@@ -1,0 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+/// Keys for values kept in the platform keystore.
+abstract final class SecureKeys {
+  static const databaseKey = 'obsidian.database_key';
+  static const pinHash = 'obsidian.pin_hash';
+  static const biometricsEnabled = 'obsidian.biometrics_enabled';
+  static const failedAttempts = 'obsidian.failed_attempts';
+  static const lockoutUntil = 'obsidian.lockout_until';
+}
+
+/// Keystore/Keychain-backed storage for secrets.
+final secureStoreProvider = Provider<FlutterSecureStorage>(
+  (ref) => const FlutterSecureStorage(),
+);

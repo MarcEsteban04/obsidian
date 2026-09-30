@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'app/app.dart';
+import 'core/security/secure_store.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/data/auth_repository.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(AppTheme.systemOverlay);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  const secureStore = FlutterSecureStorage();
+  final authRepository = AuthRepository(secureStore);
+  await authRepository.load();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        secureStoreProvider.overrideWithValue(secureStore),
+        authRepositoryProvider.overrideWithValue(authRepository),
+      ],
+      child: const ObsidianApp(),
+    ),
+  );
+}
