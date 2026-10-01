@@ -1,26 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/security/lock_suspension.dart';
 import '../application/auth_controller.dart';
 
-/// Locks the vault when the app returns from the background after [timeout].
+/// Locks the vault when the app returns from the background after the
+/// user's chosen auto-lock delay.
 class AutoLock extends ConsumerStatefulWidget {
   const AutoLock({super.key, required this.child});
-
-  static const timeout = Duration(seconds: 30);
-
-  static int _suspensions = 0;
-
-  /// Runs [task] without auto-locking, for flows that briefly leave the
-  /// app on purpose (the photo picker, the camera).
-  static Future<T> suspendDuring<T>(Future<T> Function() task) async {
-    _suspensions++;
-    try {
-      return await task();
-    } finally {
-      _suspensions--;
-    }
-  }
 
   final Widget child;
 
@@ -40,9 +27,9 @@ class _AutoLockState extends ConsumerState<AutoLock> {
       onShow: () {
         final hiddenAt = _hiddenAt;
         _hiddenAt = null;
-        if (hiddenAt != null &&
-            AutoLock._suspensions == 0 &&
-            DateTime.now().difference(hiddenAt) >= AutoLock.timeout) {
+        if (hiddenAt == null || LockSuspension.isActive) return;
+        final auth = ref.read(authControllerProvider);
+        if (DateTime.now().difference(hiddenAt) >= auth.autoLockAfter) {
           ref.read(authControllerProvider.notifier).lock();
         }
       },

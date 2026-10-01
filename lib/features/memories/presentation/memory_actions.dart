@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/security/lock_suspension.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
-import '../../auth/presentation/auto_lock.dart';
 import '../application/memories_controller.dart';
 import '../domain/memory_item.dart';
 import 'widgets/add_memory_sheet.dart';
@@ -35,7 +35,7 @@ abstract final class MemoryActions {
 
     final List<XFile> files;
     try {
-      files = await AutoLock.suspendDuring(
+      files = await LockSuspension.during(
         () async => switch (source) {
           MemorySource.gallery => await _picker.pickMultiImage(
             maxWidth: _maxSide,

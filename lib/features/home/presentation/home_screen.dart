@@ -108,6 +108,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                   ),
                   GlassIconButton(
+                    icon: Icons.settings_outlined,
+                    tooltip: 'Settings',
+                    onPressed: () => context.push(AppRoutes.settings),
+                  ),
+                  const SizedBox(width: AppSpacing.sm + 2),
+                  GlassIconButton(
                     icon: Icons.lock_outline_rounded,
                     tooltip: 'Lock vault',
                     onPressed: ref.read(authControllerProvider.notifier).lock,
@@ -185,6 +191,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 biometricsEnabled: auth.biometricsEnabled,
                 biometricsAvailable: auth.biometricsAvailable,
                 onBiometricsChanged: _setBiometrics,
+                autoLockAfter: auth.autoLockAfter,
               ),
             ),
           ],

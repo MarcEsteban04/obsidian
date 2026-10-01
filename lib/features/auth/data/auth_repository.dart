@@ -16,15 +16,21 @@ class AuthRepository {
 
   final FlutterSecureStorage _store;
 
+  static const defaultAutoLock = Duration(seconds: 30);
+
   String? _pinHash;
   bool _biometricsEnabled = false;
   int _failedAttempts = 0;
   DateTime? _lockoutUntil;
+  Duration _autoLockAfter = defaultAutoLock;
+  bool _hideInRecents = false;
 
   bool get hasPin => _pinHash != null;
   bool get biometricsEnabled => _biometricsEnabled;
   int get failedAttempts => _failedAttempts;
   DateTime? get lockoutUntil => _lockoutUntil;
+  Duration get autoLockAfter => _autoLockAfter;
+  bool get hideInRecents => _hideInRecents;
 
   Future<void> load() async {
     final values = await _store.readAll();
@@ -36,6 +42,24 @@ class AuthRepository {
     _lockoutUntil = until == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(until);
+    final autoLock = int.tryParse(values[SecureKeys.autoLockSeconds] ?? '');
+    _autoLockAfter = autoLock == null
+        ? defaultAutoLock
+        : Duration(seconds: autoLock);
+    _hideInRecents = values[SecureKeys.hideInRecents] == 'true';
+  }
+
+  Future<void> setAutoLockAfter(Duration duration) async {
+    await _store.write(
+      key: SecureKeys.autoLockSeconds,
+      value: duration.inSeconds.toString(),
+    );
+    _autoLockAfter = duration;
+  }
+
+  Future<void> setHideInRecents(bool hide) async {
+    await _store.write(key: SecureKeys.hideInRecents, value: hide.toString());
+    _hideInRecents = hide;
   }
 
   Future<void> setPin(String pin) async {

@@ -7,7 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../application/auth_controller.dart';
 import '../application/auth_state.dart';
 import '../application/lockout_policy.dart';
-import 'auto_lock.dart';
+import '../application/auto_lock_options.dart';
 import 'widgets/pin_entry.dart';
 import 'widgets/pin_keypad.dart';
 import 'widgets/pin_screen_layout.dart';
@@ -120,7 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       message: message.text,
       isError: message.isError,
       errorTick: _errorTick,
-      footer: const _SecuredFooter(),
+      footer: _SecuredFooter(autoLockAfter: auth.autoLockAfter),
       child: PinEntry(
         enabled: !auth.isLockedOut,
         onSubmit: _onSubmit,
@@ -138,7 +138,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 class _SecuredFooter extends StatelessWidget {
-  const _SecuredFooter();
+  const _SecuredFooter({required this.autoLockAfter});
+
+  final Duration autoLockAfter;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +154,9 @@ class _SecuredFooter extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          'Auto-locks after ${AutoLock.timeout.inSeconds}s away',
+          autoLockAfter == Duration.zero
+              ? 'Locks the moment you leave'
+              : 'Auto-locks after ${AutoLockOptions.short(autoLockAfter)} away',
           style: Theme.of(context).textTheme.labelMedium
               ?.copyWith(color: AppColors.textMuted),
         ),

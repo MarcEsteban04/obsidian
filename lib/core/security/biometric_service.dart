@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
+import 'lock_suspension.dart';
+
 final biometricServiceProvider = Provider<BiometricService>(
   (ref) => BiometricService(LocalAuthentication()),
 );
@@ -25,9 +27,12 @@ class BiometricService {
 
   Future<bool> authenticate() async {
     try {
-      return await _auth.authenticate(
-        localizedReason: 'Unlock your Obsidian vault',
-        biometricOnly: true,
+      // The system prompt can background the app; don't let that relock it.
+      return await LockSuspension.during(
+        () => _auth.authenticate(
+          localizedReason: 'Unlock your Obsidian vault',
+          biometricOnly: true,
+        ),
       );
     } on LocalAuthException {
       return false;

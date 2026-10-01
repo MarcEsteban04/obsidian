@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/application/auth_state.dart';
+import '../features/auth/presentation/change_pin_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/pin_setup_screen.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -13,6 +14,7 @@ import '../features/memories/presentation/memories_screen.dart';
 import '../features/memories/presentation/memory_viewer_screen.dart';
 import '../features/passwords/presentation/password_editor_screen.dart';
 import '../features/passwords/presentation/passwords_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
 import 'routes.dart';
@@ -76,6 +78,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           state,
           LinkEditorScreen(linkId: int.tryParse(state.pathParameters['id']!)),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        pageBuilder: (_, state) => _slideUp(state, const SettingsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.changePin,
+        pageBuilder: (_, state) => _slideUp(state, const ChangePinScreen()),
       ),
       GoRoute(
         path: AppRoutes.memoryViewPattern,

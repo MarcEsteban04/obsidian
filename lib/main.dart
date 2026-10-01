@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'app/app.dart';
 import 'core/database/app_database.dart';
+import 'core/platform/window_security.dart';
 import 'core/security/secure_store.dart';
 import 'core/storage/encrypted_media_store.dart';
 import 'core/theme/app_theme.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
     EncryptedMediaStore.open(secureStore),
     authRepository.load(),
   ).wait;
+  await WindowSecurity.setSecure(authRepository.hideInRecents);
 
   runApp(
     ProviderScope(

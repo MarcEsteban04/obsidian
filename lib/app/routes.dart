@@ -17,6 +17,8 @@ abstract final class AppRoutes {
   static const passwordNew = '/password/new';
   static const passwordEditPattern = '/password/:id';
   static String passwordEdit(int id) => '/password/$id';
+  static const settings = '/settings';
+  static const changePin = '/settings/pin';
   static const memoryViewPattern = '/memory/:id';
   static String memoryView(int id, {bool favoritesOnly = false}) =>
       '/memory/$id${favoritesOnly ? '?filter=favorites' : ''}';

@@ -9,6 +9,8 @@ abstract final class SecureKeys {
   static const biometricsEnabled = 'obsidian.biometrics_enabled';
   static const failedAttempts = 'obsidian.failed_attempts';
   static const lockoutUntil = 'obsidian.lockout_until';
+  static const autoLockSeconds = 'obsidian.auto_lock_seconds';
+  static const hideInRecents = 'obsidian.hide_in_recents';
 }
 
 /// Keystore/Keychain-backed storage for secrets.

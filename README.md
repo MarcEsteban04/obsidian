@@ -25,6 +25,7 @@ lib/
     links/    Saved links
     passwords/ Logins, vault health, password generator
     memories/ Encrypted photo gallery and viewer
+    settings/ Security preferences and vault overview
 ```
 
 ## Run

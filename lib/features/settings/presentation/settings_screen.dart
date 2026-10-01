@@ -1,0 +1,296 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/aurora_background.dart';
+import '../../../core/widgets/glass_icon_button.dart';
+import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/guardian_avatar.dart';
+import '../../auth/application/auth_controller.dart';
+import '../../auth/application/auto_lock_options.dart';
+import '../../links/application/links_controller.dart';
+import '../../memories/application/memories_controller.dart';
+import '../../passwords/application/passwords_controller.dart';
+import 'widgets/auto_lock_sheet.dart';
+import 'widgets/settings_group.dart';
+
+/// Security preferences, vault contents, and how the vault is protected.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  static String _size(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  static String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
+
+  Future<void> _setBiometrics(WidgetRef ref, bool enable) async {
+    final auth = ref.read(authControllerProvider.notifier);
+    // Prove the user can actually pass the prompt before turning it on.
+    if (enable && !await auth.confirmBiometrics()) return;
+    await auth.setBiometricsEnabled(enable);
+  }
+
+  Future<void> _pickAutoLock(BuildContext context, WidgetRef ref) async {
+    final current = ref.read(authControllerProvider).autoLockAfter;
+    final chosen = await AutoLockSheet.show(context, current);
+    if (chosen != null) {
+      await ref.read(authControllerProvider.notifier).setAutoLockAfter(chosen);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final auth = ref.watch(authControllerProvider);
+    final links = ref.watch(linksControllerProvider).value ?? const [];
+    final passwords = ref.watch(passwordsControllerProvider).value ?? const [];
+    final memories = ref.watch(memoriesControllerProvider).value ?? const [];
+    final photoBytes = memories.fold(0, (sum, m) => sum + m.sizeBytes);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: AuroraBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.sm,
+                  AppSpacing.page,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    GlassIconButton(
+                      icon: Icons.close_rounded,
+                      tooltip: 'Close',
+                      onPressed: () => context.pop(),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Settings',
+                        textAlign: TextAlign.center,
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 46),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(AppSpacing.page),
+                  children: [
+                    SettingsGroup(
+                      title: 'Security',
+                      children: [
+                        SettingsTile(
+                          icon: Icons.password_rounded,
+                          title: 'Change PIN',
+                          subtitle: 'Pick a new 6-digit PIN',
+                          onTap: () => context.push(AppRoutes.changePin),
+                        ),
+                        SettingsTile(
+                          icon: Icons.fingerprint_rounded,
+                          title: 'Biometric unlock',
+                          subtitle: auth.biometricsAvailable
+                              ? 'Fingerprint or face, with PIN as backup'
+                              : 'Set up a fingerprint in Android settings',
+                          trailing: Switch(
+                            value: auth.biometricsEnabled,
+                            onChanged: auth.biometricsAvailable
+                                ? (on) => _setBiometrics(ref, on)
+                                : null,
+                          ),
+                        ),
+                        SettingsTile(
+                          icon: Icons.timer_outlined,
+                          title: 'Auto-lock',
+                          subtitle: AutoLockOptions.label(auth.autoLockAfter),
+                          onTap: () => _pickAutoLock(context, ref),
+                        ),
+                        SettingsTile(
+                          icon: Icons.visibility_off_outlined,
+                          title: 'Hide in app switcher',
+                          subtitle: 'Blank preview; blocks screenshots',
+                          trailing: Switch(
+                            value: auth.hideInRecents,
+                            onChanged: ref
+                                .read(authControllerProvider.notifier)
+                                .setHideInRecents,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl + 4),
+                    SettingsGroup(
+                      title: 'Your vault',
+                      children: [
+                        SettingsTile(
+                          icon: Icons.link_rounded,
+                          color: AppColors.links,
+                          title: 'Links',
+                          subtitle: _count(links.length, 'link'),
+                        ),
+                        SettingsTile(
+                          icon: Icons.photo_library_rounded,
+                          color: AppColors.memories,
+                          title: 'Memories',
+                          subtitle: memories.isEmpty
+                              ? 'No photos'
+                              : '${_count(memories.length, 'photo')} · '
+                                    '${_size(photoBytes)}',
+                        ),
+                        SettingsTile(
+                          icon: Icons.key_rounded,
+                          color: AppColors.passwords,
+                          title: 'Passwords',
+                          subtitle: _count(passwords.length, 'login'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl + 4),
+                    const _ProtectionSummary(),
+                    const SizedBox(height: AppSpacing.xl),
+                    GlowButton(
+                      label: 'Lock vault now',
+                      icon: Icons.lock_outline_rounded,
+                      glow: false,
+                      onPressed: ref.read(authControllerProvider.notifier).lock,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Plain-language rundown of how the vault is protected.
+class _ProtectionSummary extends StatelessWidget {
+  const _ProtectionSummary();
+
+  static const _items = [
+    (
+      icon: Icons.storage_rounded,
+      title: 'Encrypted database',
+      detail: 'Links and passwords live in SQLCipher, AES-256.',
+    ),
+    (
+      icon: Icons.photo_rounded,
+      title: 'Encrypted photos',
+      detail: 'Each photo is sealed with AES-256-GCM on its own key.',
+    ),
+    (
+      icon: Icons.password_rounded,
+      title: 'Hashed PIN',
+      detail: 'Never stored as typed; salted PBKDF2-SHA256.',
+    ),
+    (
+      icon: Icons.phonelink_lock_rounded,
+      title: 'Keys in hardware',
+      detail: 'Encryption keys are held in the Android Keystore.',
+    ),
+    (
+      icon: Icons.cloud_off_rounded,
+      title: 'Offline by design',
+      detail: 'No internet permission. No backups. No accounts.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.accent.withValues(alpha: 0.14),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const GuardianAvatar(size: 64),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'How your vault is protected',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Everything stays on this phone, locked.',
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          for (final item in _items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(item.icon, size: 18, color: AppColors.accentBright),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '${item.title}. ',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          TextSpan(text: item.detail),
+                        ],
+                      ),
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

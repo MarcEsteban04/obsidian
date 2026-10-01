@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../auth/presentation/auto_lock.dart';
+import '../../../auth/application/auto_lock_options.dart';
 
 /// Checklist of the vault's live protections, with the biometric toggle.
 class ProtectionCard extends StatelessWidget {
@@ -10,11 +10,13 @@ class ProtectionCard extends StatelessWidget {
     required this.biometricsEnabled,
     required this.biometricsAvailable,
     required this.onBiometricsChanged,
+    required this.autoLockAfter,
   });
 
   final bool biometricsEnabled;
   final bool biometricsAvailable;
   final ValueChanged<bool> onBiometricsChanged;
+  final Duration autoLockAfter;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +56,7 @@ class ProtectionCard extends StatelessWidget {
           _ProtectionRow(
             icon: Icons.timer_outlined,
             title: 'Auto-lock',
-            subtitle: 'After ${AutoLock.timeout.inSeconds} seconds away',
+            subtitle: AutoLockOptions.label(autoLockAfter),
             on: true,
             trailing: const _Check(),
           ),

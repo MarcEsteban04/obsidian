@@ -4,6 +4,8 @@ class AuthState {
   const AuthState({
     required this.status,
     required this.biometricsEnabled,
+    required this.autoLockAfter,
+    this.hideInRecents = false,
     this.biometricsAvailable = false,
     this.failedAttempts = 0,
     this.lockoutUntil,
@@ -14,6 +16,12 @@ class AuthState {
   final bool biometricsAvailable;
   final int failedAttempts;
   final DateTime? lockoutUntil;
+
+  /// How long the app may sit in the background before it locks.
+  final Duration autoLockAfter;
+
+  /// Blank preview in the recents switcher; screenshots blocked.
+  final bool hideInRecents;
 
   bool get canUseBiometrics => biometricsEnabled && biometricsAvailable;
 
@@ -26,6 +34,8 @@ class AuthState {
     bool? biometricsAvailable,
     int? failedAttempts,
     DateTime? Function()? lockoutUntil,
+    Duration? autoLockAfter,
+    bool? hideInRecents,
   }) {
     return AuthState(
       status: status ?? this.status,
@@ -33,6 +43,8 @@ class AuthState {
       biometricsAvailable: biometricsAvailable ?? this.biometricsAvailable,
       failedAttempts: failedAttempts ?? this.failedAttempts,
       lockoutUntil: lockoutUntil != null ? lockoutUntil() : this.lockoutUntil,
+      autoLockAfter: autoLockAfter ?? this.autoLockAfter,
+      hideInRecents: hideInRecents ?? this.hideInRecents,
     );
   }
 }
