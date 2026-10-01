@@ -9,7 +9,7 @@ Design: black & white. White paper, ink type and controls, red/green for status 
 - Flutter (Android-first), Riverpod, go_router
 - SQLite (SQLCipher, AES-256) for app data; the key lives in the Android Keystore
 - PIN hashed with PBKDF2-HMAC-SHA256; secrets held in the Android Keystore via `flutter_secure_storage`
-- Optional biometric unlock via `local_auth`
+- Optional Face unlock: the phone's own face recognition through Android's biometric prompt (`local_auth`)
 - Copied passwords are wiped from the clipboard after 30 seconds
 - Photos are AES-256-GCM encrypted on disk (separate Keystore key); picker temp copies are purged
 - Backups: one `.obsidian` file, AES-256-GCM with a PBKDF2 key from a backup password; restore is all-or-nothing

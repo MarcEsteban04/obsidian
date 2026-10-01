@@ -108,11 +108,11 @@ class SettingsScreen extends ConsumerWidget {
                           onTap: () => context.push(AppRoutes.changePin),
                         ),
                         SettingsTile(
-                          icon: Icons.fingerprint_rounded,
-                          title: 'Biometric unlock',
+                          icon: Icons.face_unlock_rounded,
+                          title: 'Face unlock',
                           subtitle: auth.biometricsAvailable
-                              ? 'Fingerprint or face, with PIN as backup'
-                              : 'Set up a fingerprint in Android settings',
+                              ? "Your phone's face recognition, PIN as backup"
+                              : 'Set up Face Unlock in Android settings',
                           trailing: Switch(
                             value: auth.biometricsEnabled,
                             onChanged: auth.biometricsAvailable

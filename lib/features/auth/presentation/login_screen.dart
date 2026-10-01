@@ -12,7 +12,7 @@ import 'widgets/pin_entry.dart';
 import 'widgets/pin_keypad.dart';
 import 'widgets/pin_screen_layout.dart';
 
-/// Unlocks the vault with the PIN, or biometrics when enabled.
+/// Unlocks the vault with the PIN, or Face unlock when enabled.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -104,7 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     return (
       text: auth.canUseBiometrics
-          ? 'Enter your PIN or use biometrics.'
+          ? 'Look at your phone, or enter your PIN.'
           : 'Enter your PIN to unlock.',
       isError: false,
     );
@@ -126,8 +126,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         onSubmit: _onSubmit,
         leading: auth.canUseBiometrics
             ? PinKeypadAction(
-                icon: Icons.fingerprint_rounded,
-                label: 'Unlock with biometrics',
+                icon: Icons.face_unlock_rounded,
+                label: 'Unlock with your face',
                 color: AppColors.ink,
                 onTap: _auth.unlockWithBiometrics,
               )

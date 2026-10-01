@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/application/auto_lock_options.dart';
 
-/// Checklist of the vault's live protections, with the biometric toggle.
+/// Checklist of the vault's live protections, with the Face unlock toggle.
 class ProtectionCard extends StatelessWidget {
   const ProtectionCard({
     super.key,
@@ -39,12 +39,12 @@ class ProtectionCard extends StatelessWidget {
           ),
           divider,
           _ProtectionRow(
-            icon: Icons.fingerprint_rounded,
-            title: 'Biometric unlock',
+            icon: Icons.face_unlock_rounded,
+            title: 'Face unlock',
             subtitle: !biometricsAvailable
-                ? 'Not set up on this device'
+                ? 'Set up Face Unlock in Android settings'
                 : biometricsEnabled
-                ? 'On for faster unlocks'
+                ? 'On: unlock with a glance'
                 : 'Off, PIN only',
             on: biometricsEnabled,
             trailing: Switch(
@@ -64,7 +64,7 @@ class ProtectionCard extends StatelessWidget {
           const _ProtectionRow(
             icon: Icons.cloud_off_rounded,
             title: 'Stored offline',
-            subtitle: 'Your vault stays here; only Obsidia chats go online',
+            subtitle: 'Only Obsidia chats go online',
             on: true,
             trailing: _Check(),
           ),

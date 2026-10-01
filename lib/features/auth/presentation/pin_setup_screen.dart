@@ -158,16 +158,16 @@ class _BiometricsStep extends StatelessWidget {
               children: [
                 SizedBox(height: 36, child: Center(child: progress)),
                 const Spacer(),
-                const _FingerprintOrb(),
+                const _FaceScanOrb(),
                 const SizedBox(height: AppSpacing.xxl + 8),
                 Text(
-                  'Unlock in a blink',
+                  'Unlock with a glance',
                   style: text.headlineMedium?.copyWith(fontSize: 28),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Use your fingerprint or face to open the vault. '
+                  "Use your phone's face recognition to open the vault. "
                   'Your PIN always works as a backup.',
                   textAlign: TextAlign.center,
                   style: text.bodyLarge?.copyWith(
@@ -177,8 +177,8 @@ class _BiometricsStep extends StatelessWidget {
                 ),
                 const Spacer(),
                 PrimaryButton(
-                  label: 'Enable biometrics',
-                  icon: Icons.fingerprint_rounded,
+                  label: 'Turn on Face unlock',
+                  icon: Icons.face_unlock_rounded,
                   onPressed: busy ? null : onEnable,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -195,15 +195,16 @@ class _BiometricsStep extends StatelessWidget {
   }
 }
 
-/// Fingerprint glyph with sonar-like rings pulsing outward.
-class _FingerprintOrb extends StatefulWidget {
-  const _FingerprintOrb();
+/// Face glyph with a scan line sweeping over it and sonar-like rings
+/// pulsing outward.
+class _FaceScanOrb extends StatefulWidget {
+  const _FaceScanOrb();
 
   @override
-  State<_FingerprintOrb> createState() => _FingerprintOrbState();
+  State<_FaceScanOrb> createState() => _FaceScanOrbState();
 }
 
-class _FingerprintOrbState extends State<_FingerprintOrb>
+class _FaceScanOrbState extends State<_FaceScanOrb>
     with SingleTickerProviderStateMixin {
   late final _rings = AnimationController(
     vsync: this,
@@ -257,6 +258,32 @@ class _FingerprintOrbState extends State<_FingerprintOrb>
                 },
               ),
             child!,
+            // A scan line gliding down and back up across the face.
+            ClipOval(
+              child: SizedBox.square(
+                dimension: _size,
+                child: Align(
+                  alignment: Alignment(
+                    0,
+                    0.62 * math.sin(_rings.value * 2 * math.pi),
+                  ),
+                  child: Container(
+                    width: _size * 0.72,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.onInk.withValues(alpha: 0),
+                          AppColors.onInk.withValues(alpha: 0.85),
+                          AppColors.onInk.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
         child: Container(
@@ -267,7 +294,7 @@ class _FingerprintOrbState extends State<_FingerprintOrb>
             color: AppColors.ink,
           ),
           child: const Icon(
-            Icons.fingerprint_rounded,
+            Icons.face_unlock_rounded,
             size: 58,
             color: AppColors.onInk,
           ),

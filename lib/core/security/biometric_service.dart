@@ -8,7 +8,8 @@ final biometricServiceProvider = Provider<BiometricService>(
   (ref) => BiometricService(LocalAuthentication()),
 );
 
-/// Thin wrapper around `local_auth` that never throws.
+/// Face unlock through Android's system biometric prompt (`local_auth`),
+/// which uses the phone's own face recognition. Never throws.
 class BiometricService {
   BiometricService(this._auth);
 
@@ -30,7 +31,7 @@ class BiometricService {
       // The system prompt can background the app; don't let that relock it.
       return await LockSuspension.during(
         () => _auth.authenticate(
-          localizedReason: 'Unlock your Obsidian vault',
+          localizedReason: 'Look at your phone to unlock your vault',
           biometricOnly: true,
         ),
       );
