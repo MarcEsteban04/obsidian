@@ -13,11 +13,15 @@ class MemoryTimeline extends StatelessWidget {
     required this.items,
     required this.onTap,
     this.onLongPress,
+    this.selectedIds,
   });
 
   final List<MemoryItem> items;
   final ValueChanged<MemoryItem> onTap;
   final ValueChanged<MemoryItem>? onLongPress;
+
+  /// Picked photos while selecting; null outside selection mode.
+  final Set<int>? selectedIds;
 
   /// Consecutive runs of the (newest-first) list that share a month.
   static List<(String, List<MemoryItem>)> _byMonth(List<MemoryItem> items) {
@@ -54,7 +58,12 @@ class MemoryTimeline extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          MemoryMasonry(items: group, onTap: onTap, onLongPress: onLongPress),
+          MemoryMasonry(
+            items: group,
+            onTap: onTap,
+            onLongPress: onLongPress,
+            selectedIds: selectedIds,
+          ),
           const SizedBox(height: AppSpacing.xl),
         ],
       ],

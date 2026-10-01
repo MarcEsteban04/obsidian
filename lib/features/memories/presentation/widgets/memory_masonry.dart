@@ -11,11 +11,15 @@ class MemoryMasonry extends StatelessWidget {
     required this.items,
     required this.onTap,
     this.onLongPress,
+    this.selectedIds,
   });
 
   final List<MemoryItem> items;
   final ValueChanged<MemoryItem> onTap;
   final ValueChanged<MemoryItem>? onLongPress;
+
+  /// Picked photos while selecting; null outside selection mode.
+  final Set<int>? selectedIds;
 
   static const gap = 10.0;
 
@@ -47,6 +51,7 @@ class MemoryMasonry extends StatelessWidget {
                     onLongPress: onLongPress == null
                         ? null
                         : () => onLongPress!(item),
+                    selected: selectedIds?.contains(item.id),
                   ),
               ],
             ),

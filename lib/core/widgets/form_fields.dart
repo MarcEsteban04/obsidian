@@ -34,14 +34,22 @@ class FieldLabel extends StatelessWidget {
   }
 }
 
-/// Glass row with a star and a switch for marking an item as a favorite.
-class FavoriteToggle extends StatelessWidget {
-  const FavoriteToggle({
+/// Soft grey row with an icon, two lines of text and a switch.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
     super.key,
+    required this.icon,
+    required this.activeIcon,
+    required this.title,
+    required this.subtitle,
     required this.value,
     required this.onChanged,
   });
 
+  final IconData icon;
+  final IconData activeIcon;
+  final String title;
+  final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -57,7 +65,7 @@ class FavoriteToggle extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            value ? Icons.star_rounded : Icons.star_outline_rounded,
+            value ? activeIcon : icon,
             color: value ? AppColors.ink : AppColors.textMuted,
           ),
           const SizedBox(width: 12),
@@ -66,11 +74,11 @@ class FavoriteToggle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Favorite',
+                  title,
                   style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(
-                  'Keep it in your Favorites filter',
+                  subtitle,
                   style: text.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -81,6 +89,30 @@ class FavoriteToggle extends StatelessWidget {
           Switch(value: value, onChanged: onChanged),
         ],
       ),
+    );
+  }
+}
+
+/// [SwitchRow] for marking an item as a favorite.
+class FavoriteToggle extends StatelessWidget {
+  const FavoriteToggle({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchRow(
+      icon: Icons.star_outline_rounded,
+      activeIcon: Icons.star_rounded,
+      title: 'Favorite',
+      subtitle: 'Keep it in your Favorites filter',
+      value: value,
+      onChanged: onChanged,
     );
   }
 }

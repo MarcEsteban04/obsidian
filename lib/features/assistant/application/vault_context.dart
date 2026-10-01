@@ -1,0 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../links/application/links_controller.dart';
+import '../../memories/application/memories_controller.dart';
+import '../../memories/application/memory_folders_controller.dart';
+import '../../notes/application/notes_controller.dart';
+import '../../passwords/application/password_health.dart';
+import '../../passwords/application/passwords_controller.dart';
+
+/// The kinds of vault item Obsidia can point at with a `[[kind:id]]` tag.
+enum VaultRefKind { link, login, note, folder, photo }
+
+/// What Obsidia knows about the vault: names and metadata only.
+///
+/// Never included: passwords, usernames, note contents. Those stay on the
+/// phone; Obsidia can only point the user at the right item.
+abstract final class VaultContext {
+  static const _maxPerSection = 150;
+
+  static String systemPrompt(Ref ref) {
+    final now = DateTime.now();
+    return '''
+You are Obsidia, the friendly guardian of "Obsidian", a private, offline vault app on the user's phone. It holds links, photo memories, account logins and secure notes.
+
+How to answer:
+- Be warm, brief and practical. Short paragraphs or short bullet lists. No tables.
+- When you mention a specific item from the vault, write its tag exactly as given below, e.g. [[login:3]]. The app shows each tag as a tappable chip with the item's name, so don't repeat the name next to the tag.
+- You only see the snapshot below: names and metadata. You can't see passwords, usernames or note contents, so never ask the user to paste a password or secret into this chat.
+- You can't change the vault. Tell the user where to tap instead (e.g. "open it and tap Edit").
+- To make a new password, point them to the built-in generator in the password editor rather than inventing one here.
+- If the snapshot doesn't have the answer, say so plainly.
+
+Today is ${_date(now)}.
+
+${_snapshot(ref, now)}''';
+  }
+
+  static String _snapshot(Ref ref, DateTime now) {
+    final links = ref.read(linksControllerProvider).value ?? const [];
+    final logins = ref.read(passwordsControllerProvider).value ?? const [];
+    final health = ref.read(passwordHealthProvider);
+    final notes = ref.read(notesControllerProvider).value ?? const [];
+    final folders = ref.read(memoryFoldersControllerProvider).value ?? const [];
+    final photos = ref.read(memoriesControllerProvider).value ?? const [];
+    final folderNames = {for (final f in folders) f.id: f.name};
+
+    final out = StringBuffer('VAULT SNAPSHOT\n');
+
+    out.writeln('\nLinks (${links.length}):');
+    for (final l in links.take(_maxPerSection)) {
+      out.writeln(
+        '- [[link:${l.id}]] "${_clip(l.title)}" · ${l.host}'
+        '${l.isFavorite ? ' · favorite' : ''}'
+        '${l.note.isEmpty ? '' : ' · note: "${_clip(l.note, 120)}"'}',
+      );
+    }
+
+    out.writeln('\nLogins (${logins.length}):');
+    for (final p in logins.take(_maxPerSection)) {
+      final flags = [
+        if (health.isWeak(p)) 'weak password',
+        if (health.isReused(p))
+          'password reused on ${health.reuseCounts[p.id]} other login(s)',
+        'password changed ${now.difference(p.passwordChangedAt).inDays} days ago',
+        if (p.isFavorite) 'favorite',
+      ];
+      out.writeln(
+        '- [[login:${p.id}]] "${_clip(p.title)}"'
+        '${p.host.isEmpty ? '' : ' · ${p.host}'} · ${flags.join(', ')}',
+      );
+    }
+
+    out.writeln('\nSecure notes (${notes.length}), titles only:');
+    for (final n in notes.take(_maxPerSection)) {
+      out.writeln(
+        '- [[note:${n.id}]] "${_clip(n.title)}"'
+        '${n.isSensitive ? ' · sensitive' : ''}'
+        '${n.isFavorite ? ' · favorite' : ''}',
+      );
+    }
+
+    out.writeln('\nPhoto folders (${folders.length}):');
+    for (final f in folders.take(_maxPerSection)) {
+      final count = photos.where((m) => m.folderId == f.id).length;
+      out.writeln('- [[folder:${f.id}]] "${_clip(f.name)}" · $count photos');
+    }
+
+    final favorites = photos.where((m) => m.isFavorite).length;
+    final unsorted = photos.where((m) => m.folderId == null).length;
+    out.writeln(
+      '\nPhotos: ${photos.length} total, $favorites favorites, '
+      '$unsorted not in a folder. Captioned photos:',
+    );
+    for (final m in photos.where((m) => m.caption.isNotEmpty).take(80)) {
+      out.writeln(
+        '- [[photo:${m.id}]] "${_clip(m.caption)}" · ${_date(m.createdAt)}'
+        '${m.folderId == null ? '' : ' · in "${folderNames[m.folderId]}"'}',
+      );
+    }
+
+    return out.toString();
+  }
+
+  static String _clip(String s, [int max = 80]) {
+    final flat = s.replaceAll(RegExp(r'\s+'), ' ').replaceAll('"', "'");
+    return flat.length <= max ? flat : '${flat.substring(0, max - 1)}…';
+  }
+
+  static String _date(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+}

@@ -107,11 +107,23 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
     _replace(updated);
   }
 
-  /// Files [item] in [folderId], or back to unsorted when null.
-  Future<void> moveToFolder(MemoryItem item, int? folderId) async {
-    final updated = item.copyWith(folderId: () => folderId);
-    await _repo.update(updated);
-    _replace(updated);
+  /// Files every one of [items] in [folderId] (or unsorted when null).
+  Future<void> moveManyToFolder(List<MemoryItem> items, int? folderId) async {
+    await _updateMany([
+      for (final m in items) m.copyWith(folderId: () => folderId),
+    ]);
+  }
+
+  Future<void> setFavoriteMany(List<MemoryItem> items, bool favorite) async {
+    await _updateMany([
+      for (final m in items) m.copyWith(isFavorite: favorite),
+    ]);
+  }
+
+  Future<void> _updateMany(List<MemoryItem> updated) async {
+    await _repo.updateAll(updated);
+    final byId = {for (final m in updated) m.id: m};
+    _set([for (final m in _items) byId[m.id] ?? m]);
   }
 
   /// Called after a folder is deleted: its photos become unsorted.
@@ -130,14 +142,28 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
 
   /// Removes the memory now; its encrypted files go once the undo window
   /// passes (orphan cleanup catches them if the app closes first).
-  Future<void> delete(MemoryItem item) async {
-    _set(_items.where((m) => m.id != item.id).toList());
-    await _repo.delete(item.id!);
-    _pendingDeletes[item.fileId]?.cancel();
-    _pendingDeletes[item.fileId] = Timer(_fileGrace, () {
-      _pendingDeletes.remove(item.fileId);
-      _store.delete(item.fileId);
-    });
+  Future<void> delete(MemoryItem item) => deleteMany([item]);
+
+  Future<void> deleteMany(List<MemoryItem> items) async {
+    final ids = {for (final m in items) m.id};
+    _set(_items.where((m) => !ids.contains(m.id)).toList());
+    await _repo.deleteAll([for (final m in items) m.id!]);
+    for (final item in items) {
+      _pendingDeletes[item.fileId]?.cancel();
+      _pendingDeletes[item.fileId] = Timer(_fileGrace, () {
+        _pendingDeletes.remove(item.fileId);
+        _store.delete(item.fileId);
+      });
+    }
+  }
+
+  /// Puts deleted memories back. Returns how many could be restored.
+  Future<int> restoreMany(List<MemoryItem> items) async {
+    var restored = 0;
+    for (final item in items) {
+      if (await restore(item)) restored++;
+    }
+    return restored;
   }
 
   /// Puts a deleted memory back, if its files still exist. Returns whether

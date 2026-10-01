@@ -63,8 +63,8 @@ class ProtectionCard extends StatelessWidget {
           divider,
           const _ProtectionRow(
             icon: Icons.cloud_off_rounded,
-            title: 'Offline only',
-            subtitle: 'Nothing ever leaves this phone',
+            title: 'Stored offline',
+            subtitle: 'Your vault stays here; only Obsidia chats go online',
             on: true,
             trailing: _Check(),
           ),

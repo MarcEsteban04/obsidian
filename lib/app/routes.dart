@@ -37,6 +37,22 @@ abstract final class AppRoutes {
     },
   ).toString();
 
+  // Notes hang off Home (keeping the nav bar); a note opens above it.
+  static const notes = '/notes';
+  static const notesPattern = 'notes';
+  static const noteNew = '/note/new';
+  static const noteViewPattern = '/note/:id';
+  static String noteView(int id) => '/note/$id';
+  static const noteEditPattern = '/note/:id/edit';
+  static String noteEdit(int id) => '/note/$id/edit';
+
+  static const search = '/search';
+
+  /// Obsidia, the assistant; [ask] is sent as the first message.
+  static const obsidia = '/obsidia';
+  static String obsidiaAsk(String ask) =>
+      Uri(path: obsidia, queryParameters: {'ask': ask}).toString();
+
   // Folder pages sit inside the Photos tab, so the nav bar stays.
   static const memoryFolderPattern = 'folder/:id';
   static String memoryFolder(int id) => '/memories/folder/$id';

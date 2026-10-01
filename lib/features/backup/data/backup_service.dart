@@ -24,6 +24,7 @@ class BackupContents {
     required this.passwords,
     required this.memories,
     required this.folders,
+    required this.notes,
     required this.photos,
   });
 
@@ -34,6 +35,9 @@ class BackupContents {
 
   /// Memory folders; empty for backups made before folders existed.
   final List<Map<String, Object?>> folders;
+
+  /// Secure notes; empty for backups made before notes existed.
+  final List<Map<String, Object?>> notes;
 
   /// Full-size photo bytes, in the same order as [memories].
   final List<Uint8List> photos;
@@ -50,13 +54,20 @@ class BackupService {
   final EncryptedMediaStore _media;
 
   static const _format = 1;
-  static const _tables = ['links', 'passwords', 'memories', 'memory_folders'];
+  static const _tables = [
+    'links',
+    'passwords',
+    'memories',
+    'memory_folders',
+    'notes',
+  ];
 
   Future<Uint8List> create(String password) async {
     final links = await _db.query('links');
     final passwords = await _db.query('passwords');
     final memories = await _db.query('memories');
     final folders = await _db.query('memory_folders');
+    final notes = await _db.query('notes');
     final photos = [
       for (final m in memories) await _media.readFull(m['file_id']! as String),
     ];
@@ -71,6 +82,7 @@ class BackupService {
         'passwords': passwords,
         'memories': memories,
         'folders': folders,
+        'notes': notes,
       }),
     );
 
@@ -118,6 +130,7 @@ class BackupService {
       passwords: rows('passwords'),
       memories: memories,
       folders: rows('folders'),
+      notes: rows('notes'),
       photos: chunks.sublist(1),
     );
   }
@@ -163,6 +176,9 @@ class BackupService {
         }
         for (final row in contents.passwords) {
           batch.insert('passwords', row);
+        }
+        for (final row in contents.notes) {
+          batch.insert('notes', row);
         }
         for (final row in memoryRows) {
           batch.insert('memories', row);

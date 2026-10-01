@@ -27,17 +27,28 @@ class NewFolder extends FolderChoice {
 
 /// Lists folders to move a photo into, marking where it is now.
 class MoveToFolderSheet extends ConsumerWidget {
-  const MoveToFolderSheet({super.key, required this.currentFolderId});
+  const MoveToFolderSheet({
+    super.key,
+    required this.currentFolderId,
+    this.count = 1,
+  });
 
+  /// Where the photos are now, marked in the list. Pass [mixed] when they
+  /// come from different places, so nothing is marked.
   final int? currentFolderId;
+  final int count;
+
+  static const mixed = -1;
 
   static Future<FolderChoice?> show(
     BuildContext context, {
     required int? currentFolderId,
+    int count = 1,
   }) {
     return showAppSheet<FolderChoice>(
       context,
-      builder: (_) => MoveToFolderSheet(currentFolderId: currentFolderId),
+      builder: (_) =>
+          MoveToFolderSheet(currentFolderId: currentFolderId, count: count),
     );
   }
 
@@ -50,7 +61,10 @@ class MoveToFolderSheet extends ConsumerWidget {
 
     return AppSheet(
       children: [
-        Text('Move to folder', style: text.headlineSmall),
+        Text(
+          count == 1 ? 'Move to folder' : 'Move $count photos',
+          style: text.headlineSmall,
+        ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           'Each photo lives in one folder.',
@@ -69,7 +83,9 @@ class MoveToFolderSheet extends ConsumerWidget {
               _Row(
                 icon: Icons.add_rounded,
                 title: 'New folder',
-                subtitle: 'Create one and move this photo there',
+                subtitle: count == 1
+                    ? 'Create one and move this photo there'
+                    : 'Create one and move them there',
                 inverted: true,
                 onTap: () => Navigator.pop(context, const NewFolder()),
               ),
@@ -85,7 +101,9 @@ class MoveToFolderSheet extends ConsumerWidget {
               _Row(
                 icon: Icons.inbox_outlined,
                 title: 'No folder',
-                subtitle: 'Keep it with your unsorted photos',
+                subtitle: count == 1
+                    ? 'Keep it with your unsorted photos'
+                    : 'Keep them with your unsorted photos',
                 selected: currentFolderId == null,
                 onTap: () => Navigator.pop(context, const ExistingFolder(null)),
               ),

@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- Only Obsidia (the AI assistant) talks to the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Obsidian"
         android:allowBackup="false"

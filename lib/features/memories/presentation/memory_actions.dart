@@ -92,17 +92,29 @@ abstract final class MemoryActions {
   }
 
   /// Asks which folder [item] should live in, creating one if wanted.
-  static Future<void> moveToFolder(
+  static Future<bool> moveToFolder(
     BuildContext context,
     WidgetRef ref,
     MemoryItem item,
+  ) => moveMany(context, ref, [item]);
+
+  /// Asks which folder [items] should go to, creating one if wanted.
+  /// Returns whether they moved.
+  static Future<bool> moveMany(
+    BuildContext context,
+    WidgetRef ref,
+    List<MemoryItem> items,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final folderIds = {for (final m in items) m.folderId};
     final choice = await MoveToFolderSheet.show(
       context,
-      currentFolderId: item.folderId,
+      currentFolderId: folderIds.length == 1
+          ? folderIds.single
+          : MoveToFolderSheet.mixed,
+      count: items.length,
     );
-    if (choice == null || !context.mounted) return;
+    if (choice == null || !context.mounted) return false;
 
     final MemoryFolder? target;
     switch (choice) {
@@ -112,18 +124,67 @@ abstract final class MemoryActions {
             : ref.read(memoryFoldersControllerProvider.notifier).byId(folderId);
       case NewFolder():
         target = await createFolder(context, ref);
-        if (target == null) return;
+        if (target == null) return false;
     }
 
-    if (target?.id == item.folderId) return;
+    final moving = items.where((m) => m.folderId != target?.id).toList();
+    if (moving.isEmpty) return false;
     await ref
         .read(memoriesControllerProvider.notifier)
-        .moveToFolder(item, target?.id);
+        .moveManyToFolder(moving, target?.id);
+    final what = moving.length == 1 ? '' : '${_photos(moving.length)} ';
     showVaultSnackBar(
       messenger,
-      target == null ? 'Removed from folder' : 'Moved to ${target.name}',
+      target == null
+          ? 'Removed ${what}from folder'
+          : 'Moved ${what}to ${target.name}',
+    );
+    return true;
+  }
+
+  /// Stars all of [items], or un-stars them if they're all starred already.
+  static Future<void> favoriteMany(
+    BuildContext context,
+    WidgetRef ref,
+    List<MemoryItem> items,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final favorite = !items.every((m) => m.isFavorite);
+    HapticFeedback.selectionClick();
+    await ref
+        .read(memoriesControllerProvider.notifier)
+        .setFavoriteMany(items, favorite);
+    showVaultSnackBar(
+      messenger,
+      favorite
+          ? '${_photos(items.length)} added to Favorites'
+          : '${_photos(items.length)} removed from Favorites',
     );
   }
+
+  /// Deletes [items] right away and offers one undo for all of them.
+  static void deleteMany(
+    BuildContext context,
+    WidgetRef ref,
+    List<MemoryItem> items,
+  ) {
+    final messenger = ScaffoldMessenger.of(context);
+    final controller = ref.read(memoriesControllerProvider.notifier);
+    HapticFeedback.mediumImpact();
+    controller.deleteMany(items);
+    showVaultSnackBar(
+      messenger,
+      '${_photos(items.length)} deleted',
+      actionLabel: 'Undo',
+      onAction: () async {
+        if (await controller.restoreMany(items) < items.length) {
+          showVaultSnackBar(messenger, "Some couldn't be brought back");
+        }
+      },
+    );
+  }
+
+  static String _photos(int n) => '$n ${n == 1 ? 'photo' : 'photos'}';
 
   /// Names and creates a folder. Returns it, or null if cancelled.
   static Future<MemoryFolder?> createFolder(

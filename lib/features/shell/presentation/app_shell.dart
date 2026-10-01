@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
 import '../../memories/presentation/memory_actions.dart';
+import '../application/nav_bar_visibility.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/quick_add_button.dart';
 import 'widgets/quick_add_sheet.dart';
@@ -44,6 +45,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         context.push(AppRoutes.linkNew);
       case QuickAddAction.password:
         context.push(AppRoutes.passwordNew);
+      case QuickAddAction.note:
+        context.push(AppRoutes.noteNew);
       case QuickAddAction.memory:
         await MemoryActions.add(context, ref, goToTab: true);
       case null:
@@ -53,6 +56,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final navHidden = ref.watch(navBarHiddenProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       // Keep the floating nav pinned to the bottom; the keyboard covers it.
@@ -65,23 +70,31 @@ class _AppShellState extends ConsumerState<AppShell> {
               left: AppSpacing.lg,
               right: AppSpacing.lg,
               bottom: 0,
-              child: SafeArea(
-                top: false,
-                minimum: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: FloatingNavBar(
-                        currentIndex: widget.navigationShell.currentIndex,
-                        onSelected: _onTab,
-                      ),
+              child: IgnorePointer(
+                ignoring: navHidden,
+                child: AnimatedSlide(
+                  offset: navHidden ? const Offset(0, 1.6) : Offset.zero,
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  child: SafeArea(
+                    top: false,
+                    minimum: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: FloatingNavBar(
+                            currentIndex: widget.navigationShell.currentIndex,
+                            onSelected: _onTab,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        QuickAddButton(
+                          open: _quickAddOpen,
+                          onPressed: _openQuickAdd,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                    QuickAddButton(
-                      open: _quickAddOpen,
-                      onPressed: _openQuickAdd,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

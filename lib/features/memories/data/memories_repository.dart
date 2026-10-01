@@ -36,6 +36,24 @@ class MemoriesRepository {
     );
   }
 
+  /// Writes several edited photos in one transaction (bulk actions).
+  Future<void> updateAll(List<MemoryItem> items) async {
+    final batch = _db.batch();
+    for (final item in items) {
+      batch.update(_table, _toRow(item), where: 'id = ?', whereArgs: [item.id]);
+    }
+    await batch.commit(noResult: true);
+  }
+
+  Future<void> deleteAll(List<int> ids) async {
+    if (ids.isEmpty) return;
+    await _db.delete(
+      _table,
+      where: 'id IN (${List.filled(ids.length, '?').join(', ')})',
+      whereArgs: ids,
+    );
+  }
+
   /// Moves every photo in [folderId] back to unsorted.
   Future<void> clearFolder(int folderId) async {
     await _db.update(

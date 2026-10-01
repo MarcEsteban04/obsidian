@@ -9,9 +9,12 @@ import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../links/application/links_controller.dart';
+import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
 import '../../memories/application/memories_controller.dart';
+import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import 'widgets/protection_card.dart';
+import 'widgets/search_pill.dart';
 import 'widgets/space_card.dart';
 import 'widgets/vault_status_card.dart';
 
@@ -70,7 +73,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ref.watch(passwordsControllerProvider).value?.length ?? 0;
     final memoryCount =
         ref.watch(memoriesControllerProvider).value?.length ?? 0;
-    final totalItems = linkCount + passwordCount + memoryCount;
+    final noteCount = ref.watch(notesControllerProvider).value?.length ?? 0;
+    final totalItems = linkCount + passwordCount + memoryCount + noteCount;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -121,6 +125,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            _reveal(
+              0.05,
+              SearchPill(onTap: () => context.push(AppRoutes.search)),
+            ),
             const SizedBox(height: AppSpacing.md),
             _reveal(
               0.1,
@@ -129,6 +138,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 totalProtections: 4,
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            _reveal(0.16, const AskObsidiaCard()),
             const SizedBox(height: AppSpacing.xxl),
             _reveal(
               0.22,
@@ -169,14 +180,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             const SizedBox(height: AppSpacing.md),
             _reveal(
               0.34,
-              SpaceCard(
-                wide: true,
-                icon: Icons.key_rounded,
-                title: 'Passwords',
-                caption: passwordCount == 0
-                    ? 'Nothing saved yet'
-                    : '${_count(passwordCount, 'login')} saved',
-                onTap: () => context.go(AppRoutes.passwords),
+              Row(
+                children: [
+                  Expanded(
+                    child: SpaceCard(
+                      icon: Icons.key_rounded,
+                      title: 'Passwords',
+                      caption: passwordCount == 0
+                          ? 'Nothing saved yet'
+                          : '${_count(passwordCount, 'login')} saved',
+                      onTap: () => context.go(AppRoutes.passwords),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: SpaceCard(
+                      icon: Icons.sticky_note_2_rounded,
+                      title: 'Notes',
+                      caption: noteCount == 0
+                          ? 'Nothing saved yet'
+                          : '${_count(noteCount, 'note')} saved',
+                      onTap: () => context.push(AppRoutes.notes),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.xxl),

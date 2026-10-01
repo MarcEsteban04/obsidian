@@ -18,6 +18,7 @@ import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
 import '../../memories/application/memory_images.dart';
+import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../data/backup_service.dart';
 import 'widgets/flow_scaffold.dart';
@@ -129,6 +130,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         ..invalidate(passwordsControllerProvider)
         ..invalidate(memoriesControllerProvider)
         ..invalidate(memoryFoldersControllerProvider)
+        ..invalidate(notesControllerProvider)
         ..invalidate(memoryThumbnailProvider);
       HapticFeedback.mediumImpact();
       router.go(AppRoutes.home);
@@ -262,6 +264,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       links: ref.read(linksControllerProvider).value?.length ?? 0,
       passwords: ref.read(passwordsControllerProvider).value?.length ?? 0,
       memories: ref.read(memoriesControllerProvider).value?.length ?? 0,
+      notes: ref.read(notesControllerProvider).value?.length ?? 0,
     );
 
     return FlowScaffold(
@@ -302,6 +305,13 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
               label: 'Photos',
               backup: c.memories.length,
               now: current.memories,
+            ),
+            (
+              icon: Icons.sticky_note_2_rounded,
+              color: AppColors.ink,
+              label: 'Notes',
+              backup: c.notes.length,
+              now: current.notes,
             ),
           ],
         ),

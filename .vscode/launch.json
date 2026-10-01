@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "obsidian",
+      "request": "launch",
+      "type": "dart",
+      // Obsidia's API keys come from the gitignored .env.local.
+      "toolArgs": ["--dart-define-from-file=.env.local"]
+    }
+  ]
+}

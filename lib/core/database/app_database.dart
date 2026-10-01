@@ -93,6 +93,22 @@ abstract final class AppDatabase {
         ..execute('ALTER TABLE memories ADD COLUMN folder_id INTEGER')
         ..execute('CREATE INDEX idx_memories_folder ON memories (folder_id)');
     },
+    // v5: secure notes. Sensitive notes stay masked until revealed.
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE notes (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            title        TEXT    NOT NULL,
+            body         TEXT    NOT NULL DEFAULT '',
+            is_sensitive INTEGER NOT NULL DEFAULT 0,
+            is_favorite  INTEGER NOT NULL DEFAULT 0,
+            created_at   INTEGER NOT NULL,
+            updated_at   INTEGER NOT NULL
+          )
+        ''')
+        ..execute('CREATE INDEX idx_notes_updated_at ON notes (updated_at)');
+    },
   ];
 
   /// Current schema version, recorded in backups.

@@ -1,0 +1,51 @@
+/// One OpenAI-compatible chat endpoint Obsidia can talk to.
+class AiProvider {
+  const AiProvider({
+    required this.name,
+    required this.baseUrl,
+    required this.model,
+    required this.apiKey,
+  });
+
+  final String name;
+  final String baseUrl;
+  final String model;
+  final String apiKey;
+
+  Uri get chatUri => Uri.parse('$baseUrl/chat/completions');
+}
+
+/// API keys are compiled in from the gitignored `.env.local` via
+/// `--dart-define-from-file=.env.local`; they never live in the repo.
+abstract final class AiProviders {
+  static const _groqKey = String.fromEnvironment('GROQ_AI_API_KEY');
+  static const _openAiKey = String.fromEnvironment('OPENAI_API_KEY');
+  static const _geminiKey = String.fromEnvironment('GEMINI_AI_API_KEY');
+
+  /// Tried in order: fastest first, then the others as fallbacks.
+  static List<AiProvider> get configured => [
+    if (_groqKey.isNotEmpty)
+      const AiProvider(
+        name: 'Groq',
+        baseUrl: 'https://api.groq.com/openai/v1',
+        model: 'openai/gpt-oss-120b',
+        apiKey: _groqKey,
+      ),
+    if (_openAiKey.isNotEmpty)
+      const AiProvider(
+        name: 'OpenAI',
+        baseUrl: 'https://api.openai.com/v1',
+        model: 'gpt-5.4-mini',
+        apiKey: _openAiKey,
+      ),
+    if (_geminiKey.isNotEmpty)
+      const AiProvider(
+        name: 'Gemini',
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        model: 'gemini-2.5-flash',
+        apiKey: _geminiKey,
+      ),
+  ];
+
+  static bool get available => configured.isNotEmpty;
+}

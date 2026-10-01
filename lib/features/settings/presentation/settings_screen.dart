@@ -16,6 +16,7 @@ import '../../backup/application/last_backup.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
+import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import 'widgets/auto_lock_sheet.dart';
 import 'widgets/settings_group.dart';
@@ -54,6 +55,7 @@ class SettingsScreen extends ConsumerWidget {
     final links = ref.watch(linksControllerProvider).value ?? const [];
     final passwords = ref.watch(passwordsControllerProvider).value ?? const [];
     final memories = ref.watch(memoriesControllerProvider).value ?? const [];
+    final notes = ref.watch(notesControllerProvider).value ?? const [];
     final folders =
         ref.watch(memoryFoldersControllerProvider).value?.length ?? 0;
     final photoBytes = memories.fold(0, (sum, m) => sum + m.sizeBytes);
@@ -164,6 +166,12 @@ class SettingsScreen extends ConsumerWidget {
                           color: AppColors.ink,
                           title: 'Passwords',
                           subtitle: _count(passwords.length, 'login'),
+                        ),
+                        SettingsTile(
+                          icon: Icons.sticky_note_2_rounded,
+                          color: AppColors.ink,
+                          title: 'Notes',
+                          subtitle: _count(notes.length, 'note'),
                         ),
                       ],
                     ),

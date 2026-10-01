@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/assistant/presentation/assistant_screen.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/application/auth_state.dart';
 import '../features/auth/presentation/change_pin_screen.dart';
@@ -15,8 +16,12 @@ import '../features/links/presentation/links_screen.dart';
 import '../features/memories/presentation/memories_screen.dart';
 import '../features/memories/presentation/memory_folder_screen.dart';
 import '../features/memories/presentation/memory_viewer_screen.dart';
+import '../features/notes/presentation/note_editor_screen.dart';
+import '../features/notes/presentation/note_view_screen.dart';
+import '../features/notes/presentation/notes_screen.dart';
 import '../features/passwords/presentation/password_editor_screen.dart';
 import '../features/passwords/presentation/passwords_screen.dart';
+import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
@@ -64,7 +69,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state, shell) =>
             _fade(state, AppShell(navigationShell: shell)),
         branches: [
-          _tab(AppRoutes.home, const HomeScreen()),
+          _tab(
+            AppRoutes.home,
+            const HomeScreen(),
+            routes: [
+              GoRoute(
+                path: AppRoutes.notesPattern,
+                pageBuilder: (_, state) => _slideUp(state, const NotesScreen()),
+              ),
+            ],
+          ),
           _tab(AppRoutes.links, const LinksScreen()),
           _tab(
             AppRoutes.memories,
@@ -94,6 +108,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => _slideUp(
           state,
           LinkEditorScreen(linkId: int.tryParse(state.pathParameters['id']!)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.noteNew,
+        pageBuilder: (_, state) => _slideUp(state, const NoteEditorScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.noteEditPattern,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          NoteEditorScreen(noteId: int.tryParse(state.pathParameters['id']!)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.noteViewPattern,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          NoteViewScreen(noteId: int.parse(state.pathParameters['id']!)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        pageBuilder: (_, state) => _fade(state, const SearchScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.obsidia,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          AssistantScreen(initialAsk: state.uri.queryParameters['ask']),
         ),
       ),
       GoRoute(

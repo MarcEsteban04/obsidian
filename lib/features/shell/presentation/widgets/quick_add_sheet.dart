@@ -5,7 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/sheet_option_tile.dart';
 
-enum QuickAddAction { link, memory, password }
+enum QuickAddAction { link, memory, password, note }
 
 /// Glass bottom sheet listing what can be added to the vault.
 /// Pops with the chosen [QuickAddAction]; the caller carries it out.
@@ -31,8 +31,8 @@ class QuickAddSheet extends StatelessWidget {
       action: QuickAddAction.memory,
       icon: Icons.photo_library_rounded,
       color: AppColors.ink,
-      title: 'Memory',
-      subtitle: 'Keep photos somewhere safe',
+      title: 'Photos',
+      subtitle: 'Keep memories somewhere safe',
     ),
     (
       action: QuickAddAction.password,
@@ -40,6 +40,13 @@ class QuickAddSheet extends StatelessWidget {
       color: AppColors.ink,
       title: 'Password',
       subtitle: 'Store an account login',
+    ),
+    (
+      action: QuickAddAction.note,
+      icon: Icons.sticky_note_2_rounded,
+      color: AppColors.ink,
+      title: 'Note',
+      subtitle: 'Codes, numbers and private details',
     ),
   ];
 
