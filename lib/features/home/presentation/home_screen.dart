@@ -156,7 +156,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Expanded(
                     child: SpaceCard(
                       icon: Icons.photo_library_rounded,
-                      title: 'Memories',
+                      title: 'Photos',
                       caption: memoryCount == 0
                           ? 'Nothing saved yet'
                           : '${_count(memoryCount, 'photo')} saved',

@@ -23,6 +23,7 @@ class BackupContents {
     required this.links,
     required this.passwords,
     required this.memories,
+    required this.folders,
     required this.photos,
   });
 
@@ -30,6 +31,9 @@ class BackupContents {
   final List<Map<String, Object?>> links;
   final List<Map<String, Object?>> passwords;
   final List<Map<String, Object?>> memories;
+
+  /// Memory folders; empty for backups made before folders existed.
+  final List<Map<String, Object?>> folders;
 
   /// Full-size photo bytes, in the same order as [memories].
   final List<Uint8List> photos;
@@ -46,12 +50,13 @@ class BackupService {
   final EncryptedMediaStore _media;
 
   static const _format = 1;
-  static const _tables = ['links', 'passwords', 'memories'];
+  static const _tables = ['links', 'passwords', 'memories', 'memory_folders'];
 
   Future<Uint8List> create(String password) async {
     final links = await _db.query('links');
     final passwords = await _db.query('passwords');
     final memories = await _db.query('memories');
+    final folders = await _db.query('memory_folders');
     final photos = [
       for (final m in memories) await _media.readFull(m['file_id']! as String),
     ];
@@ -65,6 +70,7 @@ class BackupService {
         'links': links,
         'passwords': passwords,
         'memories': memories,
+        'folders': folders,
       }),
     );
 
@@ -111,6 +117,7 @@ class BackupService {
       links: rows('links'),
       passwords: rows('passwords'),
       memories: memories,
+      folders: rows('folders'),
       photos: chunks.sublist(1),
     );
   }
@@ -147,6 +154,10 @@ class BackupService {
           await txn.delete(table);
         }
         final batch = txn.batch();
+        // Folders first so restored photos can point at them.
+        for (final row in contents.folders) {
+          batch.insert('memory_folders', row);
+        }
         for (final row in contents.links) {
           batch.insert('links', row);
         }

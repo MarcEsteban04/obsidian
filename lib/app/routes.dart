@@ -22,8 +22,24 @@ abstract final class AppRoutes {
   static const backup = '/settings/backup';
   static const restore = '/settings/restore';
   static const memoryViewPattern = '/memory/:id';
-  static String memoryView(int id, {bool favoritesOnly = false}) =>
-      '/memory/$id${favoritesOnly ? '?filter=favorites' : ''}';
+
+  /// Opens a photo; the viewer pages only through favorites, or only
+  /// through one folder, when asked.
+  static String memoryView(
+    int id, {
+    bool favoritesOnly = false,
+    int? folderId,
+  }) => Uri(
+    path: '/memory/$id',
+    queryParameters: {
+      if (favoritesOnly) 'filter': 'favorites',
+      if (folderId != null) 'folder': '$folderId',
+    },
+  ).toString();
+
+  // Folder pages sit inside the Photos tab, so the nav bar stays.
+  static const memoryFolderPattern = 'folder/:id';
+  static String memoryFolder(int id) => '/memories/folder/$id';
 
   /// Screens reachable before a PIN exists.
   static const onboarding = {welcome, setup};

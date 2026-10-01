@@ -6,10 +6,16 @@ import 'memory_tile.dart';
 /// Two-column masonry: each photo drops into whichever column is shorter,
 /// so mixed portrait and landscape shots pack without gaps.
 class MemoryMasonry extends StatelessWidget {
-  const MemoryMasonry({super.key, required this.items, required this.onTap});
+  const MemoryMasonry({
+    super.key,
+    required this.items,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final List<MemoryItem> items;
   final ValueChanged<MemoryItem> onTap;
+  final ValueChanged<MemoryItem>? onLongPress;
 
   static const gap = 10.0;
 
@@ -38,6 +44,9 @@ class MemoryMasonry extends StatelessWidget {
                     key: ValueKey(item.id),
                     item: item,
                     onTap: () => onTap(item),
+                    onLongPress: onLongPress == null
+                        ? null
+                        : () => onLongPress!(item),
                   ),
               ],
             ),

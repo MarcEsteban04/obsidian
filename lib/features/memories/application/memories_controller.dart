@@ -61,9 +61,10 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
     return items;
   }
 
-  /// Encrypts each picked photo into the vault, then deletes the picker's
-  /// plaintext copy from the app cache. Returns how many failed.
-  Future<int> importFiles(List<XFile> files) async {
+  /// Encrypts each picked photo into the vault (filed in [folderId], if
+  /// given), then deletes the picker's plaintext copy from the app cache.
+  /// Returns how many failed.
+  Future<int> importFiles(List<XFile> files, {int? folderId}) async {
     final progress = ref.read(memoryImportProgressProvider.notifier);
     var failed = 0;
     progress.set((done: 0, total: files.length));
@@ -75,6 +76,7 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
         final item = await _repo.insert(
           MemoryItem(
             fileId: stored.fileId,
+            folderId: folderId,
             width: stored.width,
             height: stored.height,
             sizeBytes: stored.sizeBytes,
@@ -103,6 +105,21 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
     );
     await _repo.update(updated);
     _replace(updated);
+  }
+
+  /// Files [item] in [folderId], or back to unsorted when null.
+  Future<void> moveToFolder(MemoryItem item, int? folderId) async {
+    final updated = item.copyWith(folderId: () => folderId);
+    await _repo.update(updated);
+    _replace(updated);
+  }
+
+  /// Called after a folder is deleted: its photos become unsorted.
+  void forgetFolder(int folderId) {
+    _set([
+      for (final m in _items)
+        m.folderId == folderId ? m.copyWith(folderId: () => null) : m,
+    ]);
   }
 
   Future<void> toggleFavorite(MemoryItem item) async {

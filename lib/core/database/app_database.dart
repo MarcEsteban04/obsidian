@@ -78,6 +78,21 @@ abstract final class AppDatabase {
           'CREATE INDEX idx_memories_created_at ON memories (created_at)',
         );
     },
+    // v4: memory folders. A photo lives in at most one folder; NULL means
+    // it's unsorted. Folder deletes clear folder_id in app code.
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE memory_folders (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            name       TEXT    NOT NULL,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('ALTER TABLE memories ADD COLUMN folder_id INTEGER')
+        ..execute('CREATE INDEX idx_memories_folder ON memories (folder_id)');
+    },
   ];
 
   /// Current schema version, recorded in backups.

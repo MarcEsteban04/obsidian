@@ -36,6 +36,16 @@ class MemoriesRepository {
     );
   }
 
+  /// Moves every photo in [folderId] back to unsorted.
+  Future<void> clearFolder(int folderId) async {
+    await _db.update(
+      _table,
+      {'folder_id': null},
+      where: 'folder_id = ?',
+      whereArgs: [folderId],
+    );
+  }
+
   Future<void> delete(int id) async {
     await _db.delete(_table, where: 'id = ?', whereArgs: [id]);
   }
@@ -45,6 +55,7 @@ class MemoriesRepository {
     'file_id': m.fileId,
     'caption': m.caption,
     'is_favorite': m.isFavorite ? 1 : 0,
+    'folder_id': m.folderId,
     'width': m.width,
     'height': m.height,
     'size_bytes': m.sizeBytes,
@@ -60,6 +71,7 @@ class MemoriesRepository {
       fileId: row['file_id']! as String,
       caption: row['caption']! as String,
       isFavorite: row['is_favorite'] == 1,
+      folderId: row['folder_id'] as int?,
       width: row['width']! as int,
       height: row['height']! as int,
       sizeBytes: row['size_bytes']! as int,

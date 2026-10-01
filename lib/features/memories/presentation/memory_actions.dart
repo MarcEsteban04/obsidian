@@ -8,9 +8,14 @@ import '../../../app/routes.dart';
 import '../../../core/security/lock_suspension.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
 import '../application/memories_controller.dart';
+import '../application/memory_folders_controller.dart';
+import '../domain/memory_folder.dart';
 import '../domain/memory_item.dart';
 import 'widgets/add_memory_sheet.dart';
 import 'widgets/caption_sheet.dart';
+import 'widgets/delete_folder_sheet.dart';
+import 'widgets/folder_name_sheet.dart';
+import 'widgets/move_to_folder_sheet.dart';
 
 /// User actions on memories, shared by the grid, viewer and quick add.
 abstract final class MemoryActions {
@@ -20,11 +25,13 @@ abstract final class MemoryActions {
   static const _maxSide = 3840.0;
   static const _quality = 92;
 
-  /// Asks for a source, picks photos and encrypts them into the vault.
+  /// Asks for a source, picks photos and encrypts them into the vault,
+  /// filing them in [folderId] when adding from inside a folder.
   static Future<void> add(
     BuildContext context,
     WidgetRef ref, {
     bool goToTab = false,
+    int? folderId,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
@@ -59,7 +66,7 @@ abstract final class MemoryActions {
     if (files.isEmpty) return;
 
     if (goToTab) router.go(AppRoutes.memories);
-    final failed = await controller.importFiles(files);
+    final failed = await controller.importFiles(files, folderId: folderId);
     final added = files.length - failed;
 
     showVaultSnackBar(
@@ -82,6 +89,85 @@ abstract final class MemoryActions {
     await ref
         .read(memoriesControllerProvider.notifier)
         .setCaption(item, caption);
+  }
+
+  /// Asks which folder [item] should live in, creating one if wanted.
+  static Future<void> moveToFolder(
+    BuildContext context,
+    WidgetRef ref,
+    MemoryItem item,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final choice = await MoveToFolderSheet.show(
+      context,
+      currentFolderId: item.folderId,
+    );
+    if (choice == null || !context.mounted) return;
+
+    final MemoryFolder? target;
+    switch (choice) {
+      case ExistingFolder(:final folderId):
+        target = folderId == null
+            ? null
+            : ref.read(memoryFoldersControllerProvider.notifier).byId(folderId);
+      case NewFolder():
+        target = await createFolder(context, ref);
+        if (target == null) return;
+    }
+
+    if (target?.id == item.folderId) return;
+    await ref
+        .read(memoriesControllerProvider.notifier)
+        .moveToFolder(item, target?.id);
+    showVaultSnackBar(
+      messenger,
+      target == null ? 'Removed from folder' : 'Moved to ${target.name}',
+    );
+  }
+
+  /// Names and creates a folder. Returns it, or null if cancelled.
+  static Future<MemoryFolder?> createFolder(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final name = await FolderNameSheet.show(context);
+    if (name == null || name.isEmpty) return null;
+    return ref.read(memoryFoldersControllerProvider.notifier).create(name);
+  }
+
+  static Future<void> renameFolder(
+    BuildContext context,
+    WidgetRef ref,
+    MemoryFolder folder,
+  ) async {
+    final name = await FolderNameSheet.show(context, initial: folder.name);
+    if (name == null || name.isEmpty || name == folder.name) return;
+    await ref
+        .read(memoryFoldersControllerProvider.notifier)
+        .rename(folder, name);
+  }
+
+  /// Confirms, then deletes the folder (its photos stay). Returns true if
+  /// it was deleted.
+  static Future<bool> deleteFolder(
+    BuildContext context,
+    WidgetRef ref,
+    MemoryFolder folder,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final photoCount = (ref.read(memoriesControllerProvider).value ?? [])
+        .where((m) => m.folderId == folder.id)
+        .length;
+    final confirmed = await DeleteFolderSheet.show(
+      context,
+      name: folder.name,
+      photoCount: photoCount,
+    );
+    if (!confirmed) return false;
+    HapticFeedback.mediumImpact();
+    await ref.read(memoryFoldersControllerProvider.notifier).delete(folder);
+    showVaultSnackBar(messenger, 'Folder deleted');
+    return true;
   }
 
   /// Deletes right away and offers an undo, instead of a confirm dialog.

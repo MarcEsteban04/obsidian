@@ -5,18 +5,19 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/section_page.dart';
 import '../application/memories_controller.dart';
+import '../application/memory_folders_controller.dart';
 import '../domain/memory_item.dart';
 import 'memory_actions.dart';
+import 'widgets/folder_strip.dart';
 import 'widgets/import_progress_banner.dart';
-import 'widgets/memory_masonry.dart';
+import 'widgets/memory_timeline.dart';
 
-/// Encrypted photo gallery, grouped by month.
+/// Encrypted photo gallery: folders up top, then every photo by month.
 class MemoriesScreen extends ConsumerStatefulWidget {
   const MemoriesScreen({super.key});
 
@@ -31,29 +32,17 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
     context.push(AppRoutes.memoryView(item.id!, favoritesOnly: _favoritesOnly));
   }
 
-  /// Consecutive runs of the (newest-first) list that share a month.
-  static List<(String, List<MemoryItem>)> _byMonth(List<MemoryItem> items) {
-    final groups = <(String, List<MemoryItem>)>[];
-    for (final item in items) {
-      final label = RelativeDate.monthYear(item.createdAt);
-      if (groups.isEmpty || groups.last.$1 != label) {
-        groups.add((label, []));
-      }
-      groups.last.$2.add(item);
-    }
-    return groups;
-  }
-
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(memoriesControllerProvider);
     final progress = ref.watch(memoryImportProgressProvider);
+    final hasFolders =
+        ref.watch(memoryFoldersControllerProvider).value?.isNotEmpty ?? false;
     final items = async.value ?? const <MemoryItem>[];
     final favorites = items.where((m) => m.isFavorite).length;
     final visible = _favoritesOnly
         ? items.where((m) => m.isFavorite).toList()
         : items;
-    final text = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -70,7 +59,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
               ),
               sliver: SliverToBoxAdapter(
                 child: SectionHeader(
-                  title: 'Memories',
+                  title: 'Photos',
                   subtitle: items.isEmpty
                       ? 'The photos that mean the most.'
                       : '${items.length} '
@@ -78,7 +67,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                             'encrypted on this phone.',
                   trailing: CircleIconButton(
                     icon: Icons.add_photo_alternate_outlined,
-                    tooltip: 'Add memories',
+                    tooltip: 'Add photos',
                     onPressed: () => MemoryActions.add(context, ref),
                   ),
                 ),
@@ -98,6 +87,11 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                     total: progress.total,
                   ),
                 ),
+              ),
+            if (items.isNotEmpty || hasFolders)
+              const SliverPadding(
+                padding: EdgeInsets.only(top: AppSpacing.xl),
+                sliver: SliverToBoxAdapter(child: FolderStrip()),
               ),
             if (items.isNotEmpty)
               SliverPadding(
@@ -156,7 +150,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                   child: EmptyState(
                     icon: Icons.photo_library_rounded,
                     color: AppColors.ink,
-                    title: 'No memories yet',
+                    title: 'No photos yet',
                     message:
                         'Tuck away the photos you treasure, kept apart from '
                         'your gallery and locked behind your PIN.',
@@ -178,41 +172,22 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                 ),
               )
             else
-              for (final (month, group) in _byMonth(visible))
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    AppSpacing.xl,
-                    AppSpacing.page,
-                    0,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              month,
-                              style: text.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${group.length}',
-                              style: text.labelLarge?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        MemoryMasonry(items: group, onTap: _open),
-                      ],
-                    ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.xl,
+                  AppSpacing.page,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: MemoryTimeline(
+                    items: visible,
+                    onTap: _open,
+                    onLongPress: (item) =>
+                        MemoryActions.moveToFolder(context, ref, item),
                   ),
                 ),
+              ),
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.navClearance),
             ),

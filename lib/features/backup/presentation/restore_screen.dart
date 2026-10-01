@@ -16,6 +16,7 @@ import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
+import '../../memories/application/memory_folders_controller.dart';
 import '../../memories/application/memory_images.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../data/backup_service.dart';
@@ -127,6 +128,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         ..invalidate(linksControllerProvider)
         ..invalidate(passwordsControllerProvider)
         ..invalidate(memoriesControllerProvider)
+        ..invalidate(memoryFoldersControllerProvider)
         ..invalidate(memoryThumbnailProvider);
       HapticFeedback.mediumImpact();
       router.go(AppRoutes.home);
@@ -297,7 +299,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
             (
               icon: Icons.photo_library_rounded,
               color: AppColors.ink,
-              label: 'Memories',
+              label: 'Photos',
               backup: c.memories.length,
               now: current.memories,
             ),

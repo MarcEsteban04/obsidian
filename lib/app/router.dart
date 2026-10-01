@@ -13,6 +13,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/links/presentation/link_editor_screen.dart';
 import '../features/links/presentation/links_screen.dart';
 import '../features/memories/presentation/memories_screen.dart';
+import '../features/memories/presentation/memory_folder_screen.dart';
 import '../features/memories/presentation/memory_viewer_screen.dart';
 import '../features/passwords/presentation/password_editor_screen.dart';
 import '../features/passwords/presentation/passwords_screen.dart';
@@ -65,7 +66,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           _tab(AppRoutes.home, const HomeScreen()),
           _tab(AppRoutes.links, const LinksScreen()),
-          _tab(AppRoutes.memories, const MemoriesScreen()),
+          _tab(
+            AppRoutes.memories,
+            const MemoriesScreen(),
+            routes: [
+              GoRoute(
+                path: AppRoutes.memoryFolderPattern,
+                pageBuilder: (_, state) => _slideUp(
+                  state,
+                  MemoryFolderScreen(
+                    folderId: int.parse(state.pathParameters['id']!),
+                  ),
+                ),
+              ),
+            ],
+          ),
           _tab(AppRoutes.passwords, const PasswordsScreen()),
         ],
       ),
@@ -104,6 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           MemoryViewerScreen(
             initialId: int.parse(state.pathParameters['id']!),
             favoritesOnly: state.uri.queryParameters['filter'] == 'favorites',
+            folderId: int.tryParse(state.uri.queryParameters['folder'] ?? ''),
           ),
         ),
       ),
@@ -150,9 +166,13 @@ CustomTransitionPage<void> _slideUp(GoRouterState state, Widget child) {
   );
 }
 
-StatefulShellBranch _tab(String path, Widget screen) {
+StatefulShellBranch _tab(
+  String path,
+  Widget screen, {
+  List<RouteBase> routes = const [],
+}) {
   return StatefulShellBranch(
-    routes: [GoRoute(path: path, builder: (_, _) => screen)],
+    routes: [GoRoute(path: path, builder: (_, _) => screen, routes: routes)],
   );
 }
 

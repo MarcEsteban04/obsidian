@@ -15,6 +15,7 @@ import '../../auth/application/auto_lock_options.dart';
 import '../../backup/application/last_backup.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
+import '../../memories/application/memory_folders_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import 'widgets/auto_lock_sheet.dart';
 import 'widgets/settings_group.dart';
@@ -53,6 +54,8 @@ class SettingsScreen extends ConsumerWidget {
     final links = ref.watch(linksControllerProvider).value ?? const [];
     final passwords = ref.watch(passwordsControllerProvider).value ?? const [];
     final memories = ref.watch(memoriesControllerProvider).value ?? const [];
+    final folders =
+        ref.watch(memoryFoldersControllerProvider).value?.length ?? 0;
     final photoBytes = memories.fold(0, (sum, m) => sum + m.sizeBytes);
     final lastBackup = ref.watch(lastBackupProvider).value;
 
@@ -147,11 +150,14 @@ class SettingsScreen extends ConsumerWidget {
                         SettingsTile(
                           icon: Icons.photo_library_rounded,
                           color: AppColors.ink,
-                          title: 'Memories',
+                          title: 'Photos',
                           subtitle: memories.isEmpty
                               ? 'No photos'
-                              : '${_count(memories.length, 'photo')} · '
-                                    '${_size(photoBytes)}',
+                              : [
+                                  _count(memories.length, 'photo'),
+                                  if (folders > 0) _count(folders, 'folder'),
+                                  _size(photoBytes),
+                                ].join(' · '),
                         ),
                         SettingsTile(
                           icon: Icons.key_rounded,

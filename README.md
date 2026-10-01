@@ -27,7 +27,7 @@ lib/
     shell/    Floating tab bar + quick add
     links/    Saved links
     passwords/ Logins, vault health, password generator
-    memories/ Encrypted photo gallery and viewer
+    memories/ Encrypted photo gallery with folders, and viewer
     settings/ Security preferences and vault overview
     backup/   Password-encrypted backup and restore
 ```

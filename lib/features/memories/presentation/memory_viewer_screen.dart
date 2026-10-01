@@ -24,12 +24,16 @@ class MemoryViewerScreen extends ConsumerStatefulWidget {
     super.key,
     required this.initialId,
     this.favoritesOnly = false,
+    this.folderId,
   });
 
   final int initialId;
 
-  /// Page only through favourites (when opened from that filter).
+  /// Page only through favorites (when opened from that filter).
   final bool favoritesOnly;
+
+  /// Page only through this folder (when opened from a folder).
+  final int? folderId;
 
   @override
   ConsumerState<MemoryViewerScreen> createState() => _MemoryViewerScreenState();
@@ -41,9 +45,20 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
   bool _chrome = true;
   bool _zoomed = false;
 
-  List<MemoryItem> _items(List<MemoryItem> all) => widget.favoritesOnly
-      ? all.where((m) => m.isFavorite || m.id == _currentId).toList()
-      : all;
+  /// The photos to page through. The current one always stays, so
+  /// un-starring or moving it doesn't yank it out from under you.
+  List<MemoryItem> _items(List<MemoryItem> all) {
+    final folderId = widget.folderId;
+    if (!widget.favoritesOnly && folderId == null) return all;
+    return all
+        .where(
+          (m) =>
+              m.id == _currentId ||
+              ((!widget.favoritesOnly || m.isFavorite) &&
+                  (folderId == null || m.folderId == folderId)),
+        )
+        .toList();
+  }
 
   @override
   void initState() {
@@ -153,7 +168,9 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
               alignment: Alignment.bottomCenter,
               child: _CaptionBar(
                 caption: item.caption,
+                inFolder: item.folderId != null,
                 onEdit: () => MemoryActions.editCaption(context, ref, item),
+                onMove: () => MemoryActions.moveToFolder(context, ref, item),
                 onDelete: () => _delete(item),
               ),
             ),
@@ -333,12 +350,16 @@ class _Chrome extends StatelessWidget {
 class _CaptionBar extends StatelessWidget {
   const _CaptionBar({
     required this.caption,
+    required this.inFolder,
     required this.onEdit,
+    required this.onMove,
     required this.onDelete,
   });
 
   final String caption;
+  final bool inFolder;
   final VoidCallback onEdit;
+  final VoidCallback onMove;
   final VoidCallback onDelete;
 
   @override
@@ -381,6 +402,15 @@ class _CaptionBar extends StatelessWidget {
               ),
             ),
           ),
+        ),
+        CircleIconButton(
+          onDark: true,
+          icon: inFolder
+              ? Icons.drive_file_move_rounded
+              : Icons.drive_file_move_outlined,
+          tooltip: 'Move to folder',
+          size: 52,
+          onPressed: onMove,
         ),
         CircleIconButton(
           onDark: true,

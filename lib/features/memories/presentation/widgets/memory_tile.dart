@@ -7,10 +7,16 @@ import 'memory_thumbnail.dart';
 
 /// One photo in the masonry grid, with its caption over a soft fade.
 class MemoryTile extends StatelessWidget {
-  const MemoryTile({super.key, required this.item, required this.onTap});
+  const MemoryTile({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final MemoryItem item;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   /// Keeps extreme panoramas and tall screenshots from dominating a column.
   static double aspectOf(MemoryItem item) => item.aspectRatio.clamp(0.62, 1.6);
@@ -26,6 +32,7 @@ class MemoryTile extends StatelessWidget {
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
+        onLongPress: onLongPress,
         scale: 0.96,
         child: AspectRatio(
           aspectRatio: aspectOf(item),

@@ -34,13 +34,13 @@ const navDestinations = [
     color: AppColors.ink,
   ),
   NavDestination(
-    label: 'Memories',
+    label: 'Photos',
     icon: Icons.photo_library_outlined,
     activeIcon: Icons.photo_library_rounded,
     color: AppColors.ink,
   ),
   NavDestination(
-    label: 'Passwords',
+    label: 'Pass',
     icon: Icons.key_outlined,
     activeIcon: Icons.key_rounded,
     color: AppColors.ink,
