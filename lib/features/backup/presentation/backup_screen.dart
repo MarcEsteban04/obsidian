@@ -13,7 +13,8 @@ import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/strength_meter.dart';
 import '../application/last_backup.dart';
 import '../data/backup_service.dart';
-import 'widgets/flow_scaffold.dart';
+import '../../../core/widgets/callout.dart';
+import '../../../core/widgets/flow_scaffold.dart';
 
 enum _Phase { form, working, done }
 

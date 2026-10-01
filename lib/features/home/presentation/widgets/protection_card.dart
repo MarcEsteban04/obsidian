@@ -7,15 +7,13 @@ import '../../../auth/application/auto_lock_options.dart';
 class ProtectionCard extends StatelessWidget {
   const ProtectionCard({
     super.key,
-    required this.biometricsEnabled,
-    required this.biometricsAvailable,
-    required this.onBiometricsChanged,
+    required this.faceUnlockEnabled,
+    required this.onFaceUnlockChanged,
     required this.autoLockAfter,
   });
 
-  final bool biometricsEnabled;
-  final bool biometricsAvailable;
-  final ValueChanged<bool> onBiometricsChanged;
+  final bool faceUnlockEnabled;
+  final ValueChanged<bool> onFaceUnlockChanged;
   final Duration autoLockAfter;
 
   @override
@@ -41,15 +39,13 @@ class ProtectionCard extends StatelessWidget {
           _ProtectionRow(
             icon: Icons.face_unlock_rounded,
             title: 'Face unlock',
-            subtitle: !biometricsAvailable
-                ? 'Set up Face Unlock in Android settings'
-                : biometricsEnabled
-                ? 'On: unlock with a glance'
+            subtitle: faceUnlockEnabled
+                ? 'On: unlock with a look'
                 : 'Off, PIN only',
-            on: biometricsEnabled,
+            on: faceUnlockEnabled,
             trailing: Switch(
-              value: biometricsEnabled,
-              onChanged: biometricsAvailable ? onBiometricsChanged : null,
+              value: faceUnlockEnabled,
+              onChanged: onFaceUnlockChanged,
             ),
           ),
           divider,
@@ -64,7 +60,7 @@ class ProtectionCard extends StatelessWidget {
           const _ProtectionRow(
             icon: Icons.cloud_off_rounded,
             title: 'Stored offline',
-            subtitle: 'Only Obsidia chats go online',
+            subtitle: 'Only Obsidia goes online',
             on: true,
             trailing: _Check(),
           ),

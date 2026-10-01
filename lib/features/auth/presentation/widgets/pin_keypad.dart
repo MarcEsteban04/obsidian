@@ -24,7 +24,7 @@ class PinKeypad extends StatelessWidget {
   final bool showBackspace;
   final bool enabled;
 
-  /// Optional action in the bottom-left slot, e.g. a biometric button.
+  /// Optional action in the bottom-left slot, e.g. the Face unlock button.
   final Widget? leading;
 
   static const _gap = 14.0;
@@ -192,7 +192,7 @@ class _KeyState extends State<_Key> {
   }
 }
 
-/// Borderless key for secondary actions (backspace, biometrics).
+/// Borderless key for secondary actions (backspace, Face unlock).
 class PinKeypadAction extends StatelessWidget {
   const PinKeypadAction({
     super.key,

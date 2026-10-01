@@ -9,13 +9,14 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../application/auth_controller.dart';
+import '../../face_unlock/presentation/face_enroll_screen.dart';
 import 'widgets/pin_entry.dart';
 import 'widgets/pin_screen_layout.dart';
 import 'widgets/step_indicator.dart';
 
-enum _Step { create, confirm, biometrics }
+enum _Step { create, confirm, face }
 
-/// First-run PIN creation: create → confirm → optional biometrics.
+/// First-run PIN creation: create → confirm → optional Face unlock.
 class PinSetupScreen extends ConsumerStatefulWidget {
   const PinSetupScreen({super.key});
 
@@ -32,8 +33,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
 
   AuthController get _auth => ref.read(authControllerProvider.notifier);
 
-  int get _totalSteps =>
-      ref.watch(authControllerProvider).biometricsAvailable ? 3 : 2;
+  static const _totalSteps = 3;
 
   Future<bool> _onCreate(String pin) async {
     setState(() {
@@ -52,24 +52,20 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
       });
       return false;
     }
-    if (ref.read(authControllerProvider).biometricsAvailable) {
-      setState(() => _step = _Step.biometrics);
-      return true;
-    }
-    await _finish(enableBiometrics: false);
+    setState(() => _step = _Step.face);
     return true;
   }
 
-  Future<void> _finish({required bool enableBiometrics}) async {
+  Future<void> _finish({required bool enableFaceUnlock}) async {
     setState(() => _saving = true);
     // Unlocking flips auth state; the router then takes over navigation.
-    await _auth.completeSetup(pin: _pin!, enableBiometrics: enableBiometrics);
+    await _auth.completeSetup(pin: _pin!, enableFaceUnlock: enableFaceUnlock);
   }
 
-  Future<void> _enableBiometrics() async {
-    final confirmed = await _auth.confirmBiometrics();
-    if (!mounted || !confirmed) return;
-    await _finish(enableBiometrics: true);
+  Future<void> _enableFaceUnlock() async {
+    final enrolled = await FaceEnrollScreen.show(context);
+    if (!mounted || !enrolled) return;
+    await _finish(enableFaceUnlock: true);
   }
 
   void _back() {
@@ -81,7 +77,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
           _step = _Step.create;
           _mismatch = false;
         });
-      case _Step.biometrics:
+      case _Step.face:
         break;
     }
   }
@@ -97,13 +93,13 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
       },
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 400),
-        child: _step == _Step.biometrics
-            ? _BiometricsStep(
-                key: const ValueKey('biometrics'),
+        child: _step == _Step.face
+            ? _FaceUnlockStep(
+                key: const ValueKey('face'),
                 progress: progress,
                 busy: _saving,
-                onEnable: _enableBiometrics,
-                onSkip: () => _finish(enableBiometrics: false),
+                onEnable: _enableFaceUnlock,
+                onSkip: () => _finish(enableFaceUnlock: false),
               )
             : PinScreenLayout(
                 key: const ValueKey('pin'),
@@ -130,8 +126,8 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   }
 }
 
-class _BiometricsStep extends StatelessWidget {
-  const _BiometricsStep({
+class _FaceUnlockStep extends StatelessWidget {
+  const _FaceUnlockStep({
     super.key,
     required this.progress,
     required this.busy,
@@ -167,8 +163,8 @@ class _BiometricsStep extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  "Use your phone's face recognition to open the vault. "
-                  'Your PIN always works as a backup.',
+                  'Obsidian learns your face with the front camera, right '
+                  'on this phone. Your PIN always works as a backup.',
                   textAlign: TextAlign.center,
                   style: text.bodyLarge?.copyWith(
                     color: AppColors.textSecondary,

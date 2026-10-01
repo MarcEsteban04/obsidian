@@ -6,7 +6,8 @@ abstract final class SecureKeys {
   static const databaseKey = 'obsidian.database_key';
   static const mediaKey = 'obsidian.media_key';
   static const pinHash = 'obsidian.pin_hash';
-  static const biometricsEnabled = 'obsidian.biometrics_enabled';
+  static const faceUnlockEnabled = 'obsidian.face_unlock_enabled';
+  static const faceTemplate = 'obsidian.face_template';
   static const failedAttempts = 'obsidian.failed_attempts';
   static const lockoutUntil = 'obsidian.lockout_until';
   static const autoLockSeconds = 'obsidian.auto_lock_seconds';

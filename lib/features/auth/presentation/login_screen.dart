@@ -8,6 +8,7 @@ import '../application/auth_controller.dart';
 import '../application/auth_state.dart';
 import '../application/lockout_policy.dart';
 import '../application/auto_lock_options.dart';
+import '../../face_unlock/presentation/face_verify_screen.dart';
 import 'widgets/pin_entry.dart';
 import 'widgets/pin_keypad.dart';
 import 'widgets/pin_screen_layout.dart';
@@ -22,7 +23,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   Timer? _ticker;
-  bool _promptedBiometrics = false;
+  bool _promptedFace = false;
+  bool _scanning = false;
   int _errorTick = 0;
 
   AuthController get _auth => ref.read(authControllerProvider.notifier);
@@ -32,14 +34,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncTicker();
-      _maybePromptBiometrics();
-    });
-    // Biometric availability resolves asynchronously on cold start.
-    ref.listenManual(authControllerProvider.select((s) => s.canUseBiometrics), (
-      _,
-      canUse,
-    ) {
-      if (canUse) _maybePromptBiometrics();
+      _maybeScanFace();
     });
   }
 
@@ -49,11 +44,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _maybePromptBiometrics() {
-    if (_promptedBiometrics) return;
-    if (!ref.read(authControllerProvider).canUseBiometrics) return;
-    _promptedBiometrics = true;
-    _auth.unlockWithBiometrics();
+  /// Opens the face scan once, as soon as the lock screen appears.
+  void _maybeScanFace() {
+    if (_promptedFace) return;
+    final auth = ref.read(authControllerProvider);
+    if (!auth.faceUnlockEnabled || auth.isLockedOut) return;
+    _promptedFace = true;
+    _scanFace();
+  }
+
+  Future<void> _scanFace() async {
+    if (_scanning) return;
+    _scanning = true;
+    final recognised = await FaceVerifyScreen.show(context);
+    _scanning = false;
+    if (recognised) await _auth.unlockWithFace();
   }
 
   /// Rebuilds once a second while a lockout countdown is on screen.
@@ -103,8 +108,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
     }
     return (
-      text: auth.canUseBiometrics
-          ? 'Look at your phone, or enter your PIN.'
+      text: auth.faceUnlockEnabled
+          ? 'Use Face unlock, or enter your PIN.'
           : 'Enter your PIN to unlock.',
       isError: false,
     );
@@ -124,12 +129,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: PinEntry(
         enabled: !auth.isLockedOut,
         onSubmit: _onSubmit,
-        leading: auth.canUseBiometrics
+        leading: auth.faceUnlockEnabled
             ? PinKeypadAction(
                 icon: Icons.face_unlock_rounded,
                 label: 'Unlock with your face',
                 color: AppColors.ink,
-                onTap: _auth.unlockWithBiometrics,
+                onTap: _scanFace,
               )
             : null,
       ),

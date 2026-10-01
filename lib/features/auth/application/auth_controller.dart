@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/window_security.dart';
-import '../../../core/security/biometric_service.dart';
+import '../../face_unlock/data/face_template_store.dart';
 import '../data/auth_repository.dart';
 import 'auth_state.dart';
 import 'lockout_policy.dart';
@@ -14,14 +14,13 @@ enum PinResult { success, wrongPin, lockedOut }
 
 class AuthController extends Notifier<AuthState> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
-  BiometricService get _biometrics => ref.read(biometricServiceProvider);
+  FaceTemplateStore get _faces => ref.read(faceTemplateStoreProvider);
 
   @override
   AuthState build() {
-    _refreshBiometricAvailability();
     return AuthState(
       status: _repo.hasPin ? AuthStatus.locked : AuthStatus.needsSetup,
-      biometricsEnabled: _repo.biometricsEnabled,
+      faceUnlockEnabled: _repo.faceUnlockEnabled,
       failedAttempts: _repo.failedAttempts,
       lockoutUntil: _repo.lockoutUntil,
       autoLockAfter: _repo.autoLockAfter,
@@ -29,24 +28,16 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
-  Future<void> _refreshBiometricAvailability() async {
-    final available = await _biometrics.isAvailable();
-    state = state.copyWith(biometricsAvailable: available);
-  }
-
-  /// Prompts for biometrics without unlocking — used to confirm opt-in.
-  Future<bool> confirmBiometrics() => _biometrics.authenticate();
-
   /// First run: store the new PIN and open the vault.
   Future<void> completeSetup({
     required String pin,
-    required bool enableBiometrics,
+    required bool enableFaceUnlock,
   }) async {
     await _repo.setPin(pin);
-    await _repo.setBiometricsEnabled(enableBiometrics);
+    await _repo.setFaceUnlockEnabled(enableFaceUnlock);
     state = state.copyWith(
       status: AuthStatus.unlocked,
-      biometricsEnabled: enableBiometrics,
+      faceUnlockEnabled: enableFaceUnlock,
     );
   }
 
@@ -82,23 +73,22 @@ class AuthController extends Notifier<AuthState> {
   /// Replaces the PIN. Callers must have verified the current one first.
   Future<void> changePin(String newPin) => _repo.setPin(newPin);
 
-  Future<bool> unlockWithBiometrics() async {
-    if (!state.canUseBiometrics) return false;
-    final ok = await _biometrics.authenticate();
-    if (ok) {
-      await _repo.resetFailures();
-      state = state.copyWith(
-        status: AuthStatus.unlocked,
-        failedAttempts: 0,
-        lockoutUntil: () => null,
-      );
-    }
-    return ok;
+  /// Opens the vault after the face scan recognised the owner.
+  Future<void> unlockWithFace() async {
+    if (!state.faceUnlockEnabled) return;
+    await _repo.resetFailures();
+    state = state.copyWith(
+      status: AuthStatus.unlocked,
+      failedAttempts: 0,
+      lockoutUntil: () => null,
+    );
   }
 
-  Future<void> setBiometricsEnabled(bool enabled) async {
-    await _repo.setBiometricsEnabled(enabled);
-    state = state.copyWith(biometricsEnabled: enabled);
+  /// Turning Face unlock off also forgets the enrolled face.
+  Future<void> setFaceUnlockEnabled(bool enabled) async {
+    if (!enabled) await _faces.clear();
+    await _repo.setFaceUnlockEnabled(enabled);
+    state = state.copyWith(faceUnlockEnabled: enabled);
   }
 
   Future<void> setAutoLockAfter(Duration duration) async {

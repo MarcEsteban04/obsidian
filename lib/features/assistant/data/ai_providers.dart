@@ -5,12 +5,16 @@ class AiProvider {
     required this.baseUrl,
     required this.model,
     required this.apiKey,
+    this.vision = false,
   });
 
   final String name;
   final String baseUrl;
   final String model;
   final String apiKey;
+
+  /// Can read images (needed to import photos and scanned PDFs).
+  final bool vision;
 
   Uri get chatUri => Uri.parse('$baseUrl/chat/completions');
 }
@@ -38,6 +42,7 @@ abstract final class AiProviders {
         baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
         model: 'gemini-2.5-flash',
         apiKey: _geminiKey,
+        vision: true,
       ),
     if (_openAiKey.isNotEmpty)
       const AiProvider(
@@ -45,6 +50,7 @@ abstract final class AiProviders {
         baseUrl: 'https://api.openai.com/v1',
         model: 'gpt-5.4-mini',
         apiKey: _openAiKey,
+        vision: true,
       ),
   ];
 

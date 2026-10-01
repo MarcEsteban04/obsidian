@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../face_unlock/presentation/face_unlock_actions.dart';
 import '../../links/application/links_controller.dart';
 import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
 import '../../memories/application/memories_controller.dart';
@@ -48,13 +49,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   static String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
 
-  Future<void> _setBiometrics(bool enable) async {
-    final auth = ref.read(authControllerProvider.notifier);
-    // Prove the user can actually pass the prompt before turning it on.
-    if (enable && !await auth.confirmBiometrics()) return;
-    await auth.setBiometricsEnabled(enable);
-  }
-
   Widget _reveal(double start, Widget child) => Reveal(
     animation: _entrance,
     start: start,
@@ -66,8 +60,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final auth = ref.watch(authControllerProvider);
-    // PIN, auto-lock and offline storage are always on; biometrics is opt-in.
-    final activeProtections = 3 + (auth.biometricsEnabled ? 1 : 0);
+    // PIN, auto-lock and offline storage are always on; Face unlock is opt-in.
+    final activeProtections = 3 + (auth.faceUnlockEnabled ? 1 : 0);
     final linkCount = ref.watch(linksControllerProvider).value?.length ?? 0;
     final passwordCount =
         ref.watch(passwordsControllerProvider).value?.length ?? 0;
@@ -212,9 +206,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             _reveal(
               0.48,
               ProtectionCard(
-                biometricsEnabled: auth.biometricsEnabled,
-                biometricsAvailable: auth.biometricsAvailable,
-                onBiometricsChanged: _setBiometrics,
+                faceUnlockEnabled: auth.faceUnlockEnabled,
+                onFaceUnlockChanged: (on) =>
+                    FaceUnlockActions.setEnabled(context, ref, on),
                 autoLockAfter: auth.autoLockAfter,
               ),
             ),

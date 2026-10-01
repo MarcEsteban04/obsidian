@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/plain_text.dart';
 import '../../application/vault_context.dart';
 import 'vault_ref_chip.dart';
 
@@ -19,15 +20,6 @@ class ObsidiaMarkdown extends StatelessWidget {
     r'\[\[(link|login|note|folder|photo):(\d+)\]\]|\*\*(.+?)\*\*|`([^`]+)`',
   );
 
-  /// Typographic characters models like to emit that Manrope can't draw
-  /// (they'd show as tofu or underscores), mapped to plain equivalents.
-  static final _unsupported = RegExp('[‐‑   ]');
-
-  static String _plain(String s) => s.replaceAllMapped(
-    _unsupported,
-    (m) => m[0] == '‐' || m[0] == '‑' ? '-' : ' ',
-  );
-
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -43,7 +35,7 @@ class ObsidiaMarkdown extends StatelessWidget {
       paragraph.clear();
     }
 
-    for (final line in _plain(source).split('\n')) {
+    for (final line in PlainText.of(source).split('\n')) {
       if (line.trimLeft().startsWith('```')) {
         if (inCode) {
           blocks.add(_CodeBlock(code.join('\n')));

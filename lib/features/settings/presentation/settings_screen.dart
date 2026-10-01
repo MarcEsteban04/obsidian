@@ -13,6 +13,7 @@ import '../../../core/widgets/guardian_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auto_lock_options.dart';
 import '../../backup/application/last_backup.dart';
+import '../../face_unlock/presentation/face_unlock_actions.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
@@ -32,13 +33,6 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   static String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
-
-  Future<void> _setBiometrics(WidgetRef ref, bool enable) async {
-    final auth = ref.read(authControllerProvider.notifier);
-    // Prove the user can actually pass the prompt before turning it on.
-    if (enable && !await auth.confirmBiometrics()) return;
-    await auth.setBiometricsEnabled(enable);
-  }
 
   Future<void> _pickAutoLock(BuildContext context, WidgetRef ref) async {
     final current = ref.read(authControllerProvider).autoLockAfter;
@@ -110,14 +104,16 @@ class SettingsScreen extends ConsumerWidget {
                         SettingsTile(
                           icon: Icons.face_unlock_rounded,
                           title: 'Face unlock',
-                          subtitle: auth.biometricsAvailable
-                              ? "Your phone's face recognition, PIN as backup"
-                              : 'Set up Face Unlock in Android settings',
+                          subtitle: auth.faceUnlockEnabled
+                              ? 'On · tap to scan your face again'
+                              : 'Unlock with a look, PIN as backup',
+                          onTap: auth.faceUnlockEnabled
+                              ? () => FaceUnlockActions.rescan(context)
+                              : null,
                           trailing: Switch(
-                            value: auth.biometricsEnabled,
-                            onChanged: auth.biometricsAvailable
-                                ? (on) => _setBiometrics(ref, on)
-                                : null,
+                            value: auth.faceUnlockEnabled,
+                            onChanged: (on) =>
+                                FaceUnlockActions.setEnabled(context, ref, on),
                           ),
                         ),
                         SettingsTile(

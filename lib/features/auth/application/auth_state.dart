@@ -3,17 +3,17 @@ enum AuthStatus { needsSetup, locked, unlocked }
 class AuthState {
   const AuthState({
     required this.status,
-    required this.biometricsEnabled,
+    required this.faceUnlockEnabled,
     required this.autoLockAfter,
     this.hideInRecents = false,
-    this.biometricsAvailable = false,
     this.failedAttempts = 0,
     this.lockoutUntil,
   });
 
   final AuthStatus status;
-  final bool biometricsEnabled;
-  final bool biometricsAvailable;
+
+  /// Unlock by in-app face scan (with a template enrolled).
+  final bool faceUnlockEnabled;
   final int failedAttempts;
   final DateTime? lockoutUntil;
 
@@ -23,15 +23,12 @@ class AuthState {
   /// Blank preview in the recents switcher; screenshots blocked.
   final bool hideInRecents;
 
-  bool get canUseBiometrics => biometricsEnabled && biometricsAvailable;
-
   bool get isLockedOut =>
       lockoutUntil != null && lockoutUntil!.isAfter(DateTime.now());
 
   AuthState copyWith({
     AuthStatus? status,
-    bool? biometricsEnabled,
-    bool? biometricsAvailable,
+    bool? faceUnlockEnabled,
     int? failedAttempts,
     DateTime? Function()? lockoutUntil,
     Duration? autoLockAfter,
@@ -39,8 +36,7 @@ class AuthState {
   }) {
     return AuthState(
       status: status ?? this.status,
-      biometricsEnabled: biometricsEnabled ?? this.biometricsEnabled,
-      biometricsAvailable: biometricsAvailable ?? this.biometricsAvailable,
+      faceUnlockEnabled: faceUnlockEnabled ?? this.faceUnlockEnabled,
       failedAttempts: failedAttempts ?? this.failedAttempts,
       lockoutUntil: lockoutUntil != null ? lockoutUntil() : this.lockoutUntil,
       autoLockAfter: autoLockAfter ?? this.autoLockAfter,

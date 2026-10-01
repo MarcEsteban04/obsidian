@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/routes.dart';
+import '../../../core/widgets/circle_icon_button.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -73,8 +77,8 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
           child: CustomScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
                   AppSpacing.page,
                   AppSpacing.lg,
                   AppSpacing.page,
@@ -84,6 +88,11 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
                   child: SectionHeader(
                     title: 'Passwords',
                     subtitle: 'Every login, one locked drawer.',
+                    trailing: CircleIconButton(
+                      icon: Icons.add_rounded,
+                      tooltip: 'New password',
+                      onPressed: () => context.push(AppRoutes.passwordNew),
+                    ),
                   ),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -33,6 +34,87 @@ class AiClient {
   final http.Client Function() _httpClient;
 
   static const _connectTimeout = Duration(seconds: 25);
+
+  /// Reading a long document can take a while.
+  static const _jsonTimeout = Duration(seconds: 120);
+
+  /// One-shot request for a JSON object, e.g. extracting items from an
+  /// imported file. With [images] (JPEG bytes), only providers that can
+  /// see images are tried. Returns the raw JSON text.
+  Future<String> completeJson({
+    required String system,
+    required String user,
+    List<Uint8List> images = const [],
+  }) async {
+    final providers = images.isEmpty
+        ? _providers
+        : _providers.where((p) => p.vision).toList();
+    if (providers.isEmpty) {
+      throw AiUnavailable(
+        images.isEmpty
+            ? 'No API key is set up for Obsidia.'
+            : 'Reading images needs a Gemini or OpenAI key.',
+      );
+    }
+
+    final content = images.isEmpty
+        ? user
+        : [
+            {'type': 'text', 'text': user},
+            for (final image in images)
+              {
+                'type': 'image_url',
+                'image_url': {
+                  'url': 'data:image/jpeg;base64,${base64Encode(image)}',
+                },
+              },
+          ];
+
+    Object? lastError;
+    for (final provider in providers) {
+      final client = _httpClient();
+      try {
+        final response = await client
+            .post(
+              provider.chatUri,
+              headers: {
+                'Authorization': 'Bearer ${provider.apiKey}',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode({
+                'model': provider.model,
+                'reasoning_effort': 'low',
+                'response_format': {'type': 'json_object'},
+                'messages': [
+                  {'role': 'system', 'content': system},
+                  {'role': 'user', 'content': content},
+                ],
+              }),
+            )
+            .timeout(_jsonTimeout);
+        final body = utf8.decode(response.bodyBytes);
+        if (response.statusCode != 200) {
+          lastError = AiUnavailable(
+            '${provider.name} answered ${response.statusCode}: '
+            '${_errorMessage(body)}',
+          );
+          continue;
+        }
+        final json = jsonDecode(body) as Map<String, Object?>;
+        final message = ((json['choices'] as List).first as Map)['message'];
+        final text = (message as Map)['content'] as String?;
+        if (text != null && text.trim().isNotEmpty) return text;
+        lastError = AiUnavailable('${provider.name} sent an empty reply.');
+      } on Object catch (error) {
+        lastError = error;
+      } finally {
+        client.close();
+      }
+    }
+    throw lastError is AiUnavailable
+        ? lastError
+        : const AiUnavailable("Couldn't reach Obsidia. Check your connection.");
+  }
 
   /// Yields the reply in pieces as they arrive. Cancel the subscription to
   /// stop generating.

@@ -1,5 +1,5 @@
 /// Pauses auto-lock while the app deliberately hands control to the system
-/// (photo picker, camera, biometric prompt), so returning from it doesn't
+/// (photo picker, file picker, camera permission), so returning from it doesn't
 /// lock the vault mid-task.
 abstract final class LockSuspension {
   static int _active = 0;

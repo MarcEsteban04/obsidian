@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import '../features/auth/presentation/pin_setup_screen.dart';
 import '../features/backup/presentation/backup_screen.dart';
 import '../features/backup/presentation/restore_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/import/presentation/import_screen.dart';
 import '../features/links/presentation/link_editor_screen.dart';
 import '../features/links/presentation/links_screen.dart';
 import '../features/memories/presentation/memories_screen.dart';
@@ -127,6 +130,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           state,
           NoteViewScreen(noteId: int.parse(state.pathParameters['id']!)),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.importFile,
+        // The file only exists in memory; without it, there's nothing to show.
+        redirect: (_, state) => state.extra == null ? AppRoutes.home : null,
+        pageBuilder: (_, state) {
+          final file = state.extra! as ({String name, Uint8List bytes});
+          return _slideUp(
+            state,
+            ImportScreen(name: file.name, bytes: file.bytes),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.search,

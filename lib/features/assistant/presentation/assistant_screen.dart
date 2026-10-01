@@ -10,6 +10,7 @@ import '../../../core/widgets/guardian_avatar.dart';
 import '../../../core/widgets/pressable.dart';
 import '../application/assistant_controller.dart';
 import '../data/ai_providers.dart';
+import '../../import/presentation/import_actions.dart';
 import '../domain/chat_message.dart';
 import 'widgets/chat_composer.dart';
 import 'widgets/chat_message_view.dart';
@@ -219,12 +220,19 @@ class _Intro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        if (available)
+        if (available) ...[
           for (final s in _suggestions) ...[
             _Suggestion(icon: s.icon, text: s.text, onTap: () => onAsk(s.text)),
             const SizedBox(height: AppSpacing.sm),
-          ]
-        else
+          ],
+          _Suggestion(
+            icon: Icons.upload_file_rounded,
+            text: 'Import a file for me to read',
+            trailing: Icons.arrow_forward_rounded,
+            onTap: () => ImportActions.pick(context),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ] else
           const _NoKeyNotice(),
         const SizedBox(height: AppSpacing.md),
         Row(
@@ -242,9 +250,9 @@ class _Intro extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                'Obsidia sees names and dates only, never your passwords, '
-                'usernames or note contents. Chats vanish when the vault '
-                'locks.',
+                'In chat, Obsidia sees names and dates only, never your '
+                'passwords, usernames or note contents. Files you import are '
+                'sent so it can read them. Chats vanish when the vault locks.',
                 style: text.bodySmall?.copyWith(
                   color: AppColors.textMuted,
                   height: 1.4,
@@ -263,11 +271,13 @@ class _Suggestion extends StatelessWidget {
     required this.icon,
     required this.text,
     required this.onTap,
+    this.trailing = Icons.arrow_upward_rounded,
   });
 
   final IconData icon;
   final String text;
   final VoidCallback onTap;
+  final IconData trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -291,11 +301,7 @@ class _Suggestion extends StatelessWidget {
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-            const Icon(
-              Icons.arrow_upward_rounded,
-              size: 18,
-              color: AppColors.textMuted,
-            ),
+            Icon(trailing, size: 18, color: AppColors.textMuted),
           ],
         ),
       ),

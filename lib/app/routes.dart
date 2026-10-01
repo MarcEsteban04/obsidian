@@ -48,6 +48,9 @@ abstract final class AppRoutes {
 
   static const search = '/search';
 
+  /// Import a file; the picked name and bytes travel as the route's extra.
+  static const importFile = '/import';
+
   /// Obsidia, the assistant; [ask] is sent as the first message.
   static const obsidia = '/obsidia';
   static String obsidiaAsk(String ask) =>

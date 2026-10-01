@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
+import '../../import/presentation/import_actions.dart';
 import '../../memories/presentation/memory_actions.dart';
 import '../application/nav_bar_visibility.dart';
 import 'widgets/floating_nav_bar.dart';
@@ -47,6 +48,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         context.push(AppRoutes.passwordNew);
       case QuickAddAction.note:
         context.push(AppRoutes.noteNew);
+      case QuickAddAction.import:
+        await ImportActions.pick(context);
       case QuickAddAction.memory:
         await MemoryActions.add(context, ref, goToTab: true);
       case null:

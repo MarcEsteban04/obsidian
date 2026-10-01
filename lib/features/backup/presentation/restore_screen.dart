@@ -21,7 +21,8 @@ import '../../memories/application/memory_images.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../data/backup_service.dart';
-import 'widgets/flow_scaffold.dart';
+import '../../../core/widgets/callout.dart';
+import '../../../core/widgets/flow_scaffold.dart';
 
 enum _Phase { pick, unlock, review, restoring }
 
