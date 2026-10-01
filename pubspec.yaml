@@ -27,6 +27,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -46,3 +47,15 @@ flutter:
           weight: 700
         - asset: assets/fonts/Manrope-800.ttf
           weight: 800
+
+# App icon: `dart run flutter_launcher_icons` regenerates the Android mipmaps.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/app_icon.png
+  # Adaptive icon: the crystal lock over the circle's own deep indigo, inset
+  # so the lock stays inside every launcher's mask.
+  adaptive_icon_background: "#150D36"
+  adaptive_icon_foreground: assets/icon/app_icon.png
+  adaptive_icon_foreground_inset: 8
+  min_sdk_android: 21
