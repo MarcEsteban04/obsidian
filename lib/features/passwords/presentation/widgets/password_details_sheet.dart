@@ -22,7 +22,7 @@ import '../../application/passwords_controller.dart';
 import '../../domain/password_entry.dart';
 import '../password_actions.dart';
 import 'colored_password.dart';
-import 'strength_meter.dart';
+import '../../../../core/widgets/strength_meter.dart';
 
 /// Glass sheet with a login's details. The password stays masked until
 /// revealed, and hides itself again after [revealFor].

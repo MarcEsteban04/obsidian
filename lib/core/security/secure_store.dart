@@ -11,6 +11,7 @@ abstract final class SecureKeys {
   static const lockoutUntil = 'obsidian.lockout_until';
   static const autoLockSeconds = 'obsidian.auto_lock_seconds';
   static const hideInRecents = 'obsidian.hide_in_recents';
+  static const lastBackupAt = 'obsidian.last_backup_at';
 }
 
 /// Keystore/Keychain-backed storage for secrets.

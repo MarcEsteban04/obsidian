@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/security/password_strength.dart';
+import '../security/password_strength.dart';
 
 /// Four-segment bar that fills and recolours with password strength.
 class StrengthMeter extends StatelessWidget {

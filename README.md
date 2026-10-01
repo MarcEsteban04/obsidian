@@ -10,6 +10,7 @@ A personal, offline vault for the things that matter: important links, memory ph
 - Optional biometric unlock via `local_auth`
 - Copied passwords are wiped from the clipboard after 30 seconds
 - Photos are AES-256-GCM encrypted on disk (separate Keystore key); picker temp copies are purged
+- Backups: one `.obsidian` file, AES-256-GCM with a PBKDF2 key from a backup password; restore is all-or-nothing
 
 ## Structure
 
@@ -26,10 +27,17 @@ lib/
     passwords/ Logins, vault health, password generator
     memories/ Encrypted photo gallery and viewer
     settings/ Security preferences and vault overview
+    backup/   Password-encrypted backup and restore
 ```
 
 ## Run
 
 ```sh
 flutter run
+```
+
+## Test
+
+```sh
+flutter test
 ```

@@ -18,7 +18,7 @@ import '../application/passwords_controller.dart';
 import '../domain/password_entry.dart';
 import 'password_actions.dart';
 import 'widgets/password_generator_sheet.dart';
-import 'widgets/strength_meter.dart';
+import '../../../core/widgets/strength_meter.dart';
 
 /// Create a login, or edit one when [entryId] is given.
 class PasswordEditorScreen extends ConsumerStatefulWidget {

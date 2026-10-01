@@ -7,6 +7,8 @@ import '../features/auth/application/auth_state.dart';
 import '../features/auth/presentation/change_pin_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/pin_setup_screen.dart';
+import '../features/backup/presentation/backup_screen.dart';
+import '../features/backup/presentation/restore_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/links/presentation/link_editor_screen.dart';
 import '../features/links/presentation/links_screen.dart';
@@ -86,6 +88,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.changePin,
         pageBuilder: (_, state) => _slideUp(state, const ChangePinScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.backup,
+        pageBuilder: (_, state) => _slideUp(state, const BackupScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.restore,
+        pageBuilder: (_, state) => _slideUp(state, const RestoreScreen()),
       ),
       GoRoute(
         path: AppRoutes.memoryViewPattern,

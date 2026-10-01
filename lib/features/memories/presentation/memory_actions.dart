@@ -94,7 +94,11 @@ abstract final class MemoryActions {
       messenger,
       'Memory deleted',
       actionLabel: 'Undo',
-      onAction: () => controller.restore(item),
+      onAction: () async {
+        if (!await controller.restore(item)) {
+          showVaultSnackBar(messenger, 'Too late to undo that one');
+        }
+      },
     );
   }
 

@@ -123,6 +123,11 @@ class EncryptedMediaStore {
     );
   }
 
+  /// Whether both the photo and its thumbnail are still on disk.
+  Future<bool> exists(String id) async =>
+      await _file(id, _fullSuffix).exists() &&
+      await _file(id, _thumbSuffix).exists();
+
   Future<void> delete(String id) async {
     for (final suffix in [_fullSuffix, _thumbSuffix]) {
       final file = _file(id, suffix);

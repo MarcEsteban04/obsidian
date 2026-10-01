@@ -80,6 +80,9 @@ abstract final class AppDatabase {
     },
   ];
 
+  /// Current schema version, recorded in backups.
+  static int get schemaVersion => _migrations.length;
+
   static Future<Database> open(FlutterSecureStorage secureStore) async {
     final password = await _loadOrCreateKey(secureStore);
     final path = p.join(await getDatabasesPath(), _fileName);
@@ -87,7 +90,7 @@ abstract final class AppDatabase {
     return openDatabase(
       path,
       password: password,
-      version: _migrations.length,
+      version: schemaVersion,
       onCreate: (db, version) => _migrate(db, 0, version),
       onUpgrade: _migrate,
     );

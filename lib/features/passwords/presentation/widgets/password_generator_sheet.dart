@@ -11,7 +11,7 @@ import '../../../../core/widgets/filter_pill.dart';
 import '../../../../core/widgets/glass_sheet.dart';
 import '../../../../core/widgets/glow_button.dart';
 import 'colored_password.dart';
-import 'strength_meter.dart';
+import '../../../../core/widgets/strength_meter.dart';
 
 /// Builds a random password to taste. Pops with the chosen password.
 class PasswordGeneratorSheet extends StatefulWidget {

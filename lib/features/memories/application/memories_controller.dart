@@ -34,13 +34,27 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
 
   List<MemoryItem> get _items => state.value ?? const [];
 
-  /// Files of deleted memories, kept briefly so the delete can be undone.
+  /// Files of deleted memories, kept until the Undo offer has expired.
   final _pendingDeletes = <String, Timer>{};
-  static const _undoWindow = Duration(seconds: 8);
+
+  /// Comfortably longer than the Undo snackbar (`undoWindow`, 5s).
+  static const _fileGrace = Duration(seconds: 10);
 
   @override
   Future<List<MemoryItem>> build() async {
-    final items = await _repo.fetchAll();
+    final rows = await _repo.fetchAll();
+
+    // Self-repair: drop entries whose encrypted files have gone missing,
+    // so a broken row can't break the grid or a backup.
+    final items = <MemoryItem>[];
+    for (final item in rows) {
+      if (await _store.exists(item.fileId)) {
+        items.add(item);
+      } else {
+        await _repo.delete(item.id!);
+      }
+    }
+
     // Tidy up files a crash may have left without a database row.
     unawaited(_store.deleteOrphans({for (final m in items) m.fileId}));
     unawaited(PickerCache.purge());
@@ -103,16 +117,20 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
     _set(_items.where((m) => m.id != item.id).toList());
     await _repo.delete(item.id!);
     _pendingDeletes[item.fileId]?.cancel();
-    _pendingDeletes[item.fileId] = Timer(_undoWindow, () {
+    _pendingDeletes[item.fileId] = Timer(_fileGrace, () {
       _pendingDeletes.remove(item.fileId);
       _store.delete(item.fileId);
     });
   }
 
-  Future<void> restore(MemoryItem item) async {
+  /// Puts a deleted memory back, if its files still exist. Returns whether
+  /// it could be restored.
+  Future<bool> restore(MemoryItem item) async {
     _pendingDeletes.remove(item.fileId)?.cancel();
+    if (!await _store.exists(item.fileId)) return false;
     final restored = await _repo.insert(item);
     _set([..._items, restored]);
+    return true;
   }
 
   void _replace(MemoryItem item) {

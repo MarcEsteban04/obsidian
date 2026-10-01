@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glow_button.dart';
 import '../../../core/widgets/guardian_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auto_lock_options.dart';
+import '../../backup/application/last_backup.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
@@ -52,6 +54,7 @@ class SettingsScreen extends ConsumerWidget {
     final passwords = ref.watch(passwordsControllerProvider).value ?? const [];
     final memories = ref.watch(memoriesControllerProvider).value ?? const [];
     final photoBytes = memories.fold(0, (sum, m) => sum + m.sizeBytes);
+    final lastBackup = ref.watch(lastBackupProvider).value;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -159,6 +162,30 @@ class SettingsScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xl + 4),
+                    SettingsGroup(
+                      title: 'Backup',
+                      children: [
+                        SettingsTile(
+                          icon: Icons.cloud_download_outlined,
+                          color: lastBackup == null
+                              ? AppColors.favorite
+                              : AppColors.success,
+                          title: 'Back up vault',
+                          subtitle: lastBackup == null
+                              ? 'Never backed up'
+                              : 'Last backup ${RelativeDate.inline(lastBackup)}',
+                          onTap: () => context.push(AppRoutes.backup),
+                        ),
+                        SettingsTile(
+                          icon: Icons.settings_backup_restore_rounded,
+                          color: AppColors.links,
+                          title: 'Restore from backup',
+                          subtitle: 'Replace this vault with a backup file',
+                          onTap: () => context.push(AppRoutes.restore),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl + 4),
                     const _ProtectionSummary(),
                     const SizedBox(height: AppSpacing.xl),
                     GlowButton(
@@ -207,7 +234,9 @@ class _ProtectionSummary extends StatelessWidget {
     (
       icon: Icons.cloud_off_rounded,
       title: 'Offline by design',
-      detail: 'No internet permission. No backups. No accounts.',
+      detail:
+          'No internet permission, no accounts. Backups happen only when '
+          'you make them, and they’re encrypted too.',
     ),
   ];
 
