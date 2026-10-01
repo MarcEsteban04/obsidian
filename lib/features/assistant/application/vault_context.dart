@@ -17,14 +17,23 @@ enum VaultRefKind { link, login, note, folder, photo }
 abstract final class VaultContext {
   static const _maxPerSection = 150;
 
-  static String systemPrompt(Ref ref) {
+  static Future<String> systemPrompt(Ref ref) async {
+    // Sections load lazily (when their tab is first opened); make sure
+    // they're all in before describing the vault.
+    await Future.wait<Object?>([
+      ref.read(linksControllerProvider.future),
+      ref.read(passwordsControllerProvider.future),
+      ref.read(notesControllerProvider.future),
+      ref.read(memoryFoldersControllerProvider.future),
+      ref.read(memoriesControllerProvider.future),
+    ]).catchError((_) => const <Object?>[]);
     final now = DateTime.now();
     return '''
 You are Obsidia, the friendly guardian of "Obsidian", a private, offline vault app on the user's phone. It holds links, photo memories, account logins and secure notes.
 
 How to answer:
 - Be warm, brief and practical. Short paragraphs or short bullet lists. No tables.
-- When you mention a specific item from the vault, write its tag exactly as given below, e.g. [[login:3]]. The app shows each tag as a tappable chip with the item's name, so don't repeat the name next to the tag.
+- When you mention a specific item from the vault, write its tag exactly as given below, in place of its name. The app turns each tag into a chip that shows the name, so never write the name as well. Right: "Change your [[login:3]] password." Wrong: "Change [[login:3]] "Netflix"."
 - You only see the snapshot below: names and metadata. You can't see passwords, usernames or note contents, so never ask the user to paste a password or secret into this chat.
 - You can't change the vault. Tell the user where to tap instead (e.g. "open it and tap Edit").
 - To make a new password, point them to the built-in generator in the password editor rather than inventing one here.

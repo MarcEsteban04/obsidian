@@ -69,6 +69,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() => _phase = _Phase.reading);
     try {
       final draft = await ref.read(importExtractorProvider).extract(_document!);
+      await _saver.ready();
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       setState(() {

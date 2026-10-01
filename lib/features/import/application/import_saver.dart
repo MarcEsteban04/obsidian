@@ -34,6 +34,15 @@ class ImportSaver {
 
   final Ref _ref;
 
+  /// Sections load when first opened; duplicate checks and saves need
+  /// them all in.
+  Future<void> ready() => Future.wait<Object?>([
+    _ref.read(linksControllerProvider.future),
+    _ref.read(passwordsControllerProvider.future),
+    _ref.read(notesControllerProvider.future),
+    _ref.read(memoriesControllerProvider.future),
+  ]).catchError((_) => const <Object?>[]);
+
   bool hasLink(ImportedLink link) {
     final url = UrlUtils.normalize(link.url);
     return (_ref.read(linksControllerProvider).value ?? const []).any(
@@ -62,6 +71,7 @@ class ImportSaver {
     Uint8List? image,
     String imageName = 'import.jpg',
   }) async {
+    await ready();
     var saved = 0;
 
     final links = _ref.read(linksControllerProvider.notifier);

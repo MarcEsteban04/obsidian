@@ -52,16 +52,18 @@ class AssistantController extends Notifier<List<ChatMessage>> {
       const ChatMessage(role: ChatRole.assistant, text: '', done: false),
     ];
 
-    final messages = [
-      (role: 'system', content: VaultContext.systemPrompt(ref)),
-      ...recent,
-      (role: 'user', content: text),
-    ];
-
+    final client = ref.read(aiClientProvider);
     final buffer = StringBuffer();
-    _reply = ref
-        .read(aiClientProvider)
-        .stream(messages)
+    // The vault snapshot waits for every section to load first, so a
+    // tab that hasn't been opened yet doesn't read as empty.
+    _reply = Stream.fromFuture(VaultContext.systemPrompt(ref))
+        .asyncExpand(
+          (system) => client.stream([
+            (role: 'system', content: system),
+            ...recent,
+            (role: 'user', content: text),
+          ]),
+        )
         .listen(
           (piece) {
             buffer.write(piece);
