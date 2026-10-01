@@ -74,9 +74,10 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
     super.dispose();
   }
 
-  void _delete(MemoryItem item) {
-    MemoryActions.delete(context, ref, item);
-    context.pop();
+  Future<void> _delete(MemoryItem item) async {
+    if (await MemoryActions.delete(context, ref, item) && mounted) {
+      context.pop();
+    }
   }
 
   static String _size(int bytes) {

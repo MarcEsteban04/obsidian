@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/confirm_sheet.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../../auth/application/auth_controller.dart';
 import 'face_enroll_screen.dart';
 
@@ -12,23 +13,31 @@ abstract final class FaceUnlockActions {
     WidgetRef ref,
     bool enable,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     final auth = ref.read(authControllerProvider.notifier);
     if (!enable) {
+      final confirmed = await ConfirmSheet.show(
+        context,
+        title: 'Turn off Face unlock?',
+        message:
+            'Your face scan is erased from this phone. You can set it up '
+            'again any time.',
+        icon: Icons.face_retouching_off_rounded,
+        confirmLabel: 'Turn off',
+      );
+      if (!confirmed) return;
       await auth.setFaceUnlockEnabled(false);
-      showVaultSnackBar(messenger, 'Face unlock off · your face was forgotten');
+      VaultIsland.show('Face unlock off · your face was forgotten');
       return;
     }
     if (!await FaceEnrollScreen.show(context)) return;
     await auth.setFaceUnlockEnabled(true);
-    showVaultSnackBar(messenger, 'Face unlock is on');
+    VaultIsland.show('Face unlock is on');
   }
 
   /// Scans the face again, replacing the old one (e.g. new glasses).
   static Future<void> rescan(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     if (await FaceEnrollScreen.show(context)) {
-      showVaultSnackBar(messenger, 'Face updated');
+      VaultIsland.show('Face updated');
     }
   }
 }

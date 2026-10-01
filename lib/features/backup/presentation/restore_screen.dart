@@ -13,7 +13,7 @@ import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
@@ -109,7 +109,6 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
   }
 
   Future<void> _restore() async {
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     setState(() {
       _phase = _Phase.restoring;
@@ -135,7 +134,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         ..invalidate(memoryThumbnailProvider);
       HapticFeedback.mediumImpact();
       router.go(AppRoutes.home);
-      showVaultSnackBar(messenger, 'Vault restored');
+      VaultIsland.show('Vault restored');
     } on Object {
       if (!mounted) return;
       setState(() {

@@ -263,10 +263,13 @@ class _PasswordDetailsSheetState extends ConsumerState<PasswordDetailsSheet> {
               icon: Icons.delete_outline_rounded,
               label: 'Delete',
               color: AppColors.danger,
-              onTap: () {
-                // Act while this sheet's context is still mounted.
-                PasswordActions.delete(context, ref, entry);
-                Navigator.pop(context);
+              onTap: () async {
+                // The confirmation opens over this sheet; close both once
+                // it is gone.
+                if (await PasswordActions.delete(context, ref, entry) &&
+                    context.mounted) {
+                  Navigator.pop(context);
+                }
               },
             ),
           ],

@@ -222,7 +222,9 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, i) => SwipeToDelete(
             itemKey: ValueKey(visible[i].id),
-            onDelete: () => LinkActions.delete(context, ref, visible[i]),
+            confirm: () => LinkActions.confirmDelete(context, visible[i]),
+            onDelete: () =>
+                LinkActions.delete(context, ref, visible[i], confirmed: true),
             child: LinkCard(
               link: visible[i],
               onTap: () => LinkDetailsSheet.show(context, visible[i]),

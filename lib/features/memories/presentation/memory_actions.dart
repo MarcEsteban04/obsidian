@@ -6,14 +6,16 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/security/lock_suspension.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/utils/relative_date.dart';
+import '../../../core/widgets/confirm_sheet.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../application/memories_controller.dart';
 import '../application/memory_folders_controller.dart';
 import '../domain/memory_folder.dart';
 import '../domain/memory_item.dart';
 import 'widgets/add_memory_sheet.dart';
 import 'widgets/caption_sheet.dart';
-import 'widgets/delete_folder_sheet.dart';
+import 'widgets/photo_stack.dart';
 import 'widgets/folder_name_sheet.dart';
 import 'widgets/move_to_folder_sheet.dart';
 
@@ -33,7 +35,6 @@ abstract final class MemoryActions {
     bool goToTab = false,
     int? folderId,
   }) async {
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final controller = ref.read(memoriesControllerProvider.notifier);
 
@@ -60,7 +61,7 @@ abstract final class MemoryActions {
         },
       );
     } on PlatformException {
-      showVaultSnackBar(messenger, "Couldn't open the photo picker");
+      VaultIsland.show("Couldn't open the photo picker");
       return;
     }
     if (files.isEmpty) return;
@@ -69,8 +70,7 @@ abstract final class MemoryActions {
     final failed = await controller.importFiles(files, folderId: folderId);
     final added = files.length - failed;
 
-    showVaultSnackBar(
-      messenger,
+    VaultIsland.show(
       failed == 0
           ? '${_count(added)} added to the vault'
           : added == 0
@@ -105,7 +105,6 @@ abstract final class MemoryActions {
     WidgetRef ref,
     List<MemoryItem> items,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     final folderIds = {for (final m in items) m.folderId};
     final choice = await MoveToFolderSheet.show(
       context,
@@ -133,8 +132,7 @@ abstract final class MemoryActions {
         .read(memoriesControllerProvider.notifier)
         .moveManyToFolder(moving, target?.id);
     final what = moving.length == 1 ? '' : '${_photos(moving.length)} ';
-    showVaultSnackBar(
-      messenger,
+    VaultIsland.show(
       target == null
           ? 'Removed ${what}from folder'
           : 'Moved ${what}to ${target.name}',
@@ -148,40 +146,60 @@ abstract final class MemoryActions {
     WidgetRef ref,
     List<MemoryItem> items,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     final favorite = !items.every((m) => m.isFavorite);
     HapticFeedback.selectionClick();
     await ref
         .read(memoriesControllerProvider.notifier)
         .setFavoriteMany(items, favorite);
-    showVaultSnackBar(
-      messenger,
+    VaultIsland.show(
       favorite
           ? '${_photos(items.length)} added to Favorites'
           : '${_photos(items.length)} removed from Favorites',
     );
   }
 
-  /// Deletes [items] right away and offers one undo for all of them.
-  static void deleteMany(
+  /// Asks first, then deletes [items] with one undo for all of them.
+  /// Returns whether they were deleted.
+  static Future<bool> deleteMany(
     BuildContext context,
     WidgetRef ref,
     List<MemoryItem> items,
-  ) {
-    final messenger = ScaffoldMessenger.of(context);
+  ) async {
     final controller = ref.read(memoriesControllerProvider.notifier);
-    HapticFeedback.mediumImpact();
+    final one = items.length == 1;
+    final caption = one ? items.single.caption : '';
+    final confirmed = await ConfirmSheet.show(
+      context,
+      title: one ? 'Delete this photo?' : 'Delete ${items.length} photos?',
+      message: one
+          ? 'It will be erased from the vault.'
+          : 'They will be erased from the vault, and from any folders.',
+      undoable: true,
+      preview: ConfirmPreview(
+        leading: PhotoStack(items: items),
+        title: one
+            ? (caption.isEmpty ? 'Photo' : caption)
+            : _photos(items.length),
+        subtitle: one
+            ? RelativeDate.full(items.single.createdAt)
+            : 'Selected in Photos',
+      ),
+    );
+    if (!confirmed) return false;
+
     controller.deleteMany(items);
-    showVaultSnackBar(
-      messenger,
-      '${_photos(items.length)} deleted',
+    VaultIsland.show(
+      one ? 'Photo deleted' : '${_photos(items.length)} deleted',
       actionLabel: 'Undo',
       onAction: () async {
         if (await controller.restoreMany(items) < items.length) {
-          showVaultSnackBar(messenger, "Some couldn't be brought back");
+          VaultIsland.show(
+            one ? 'Too late to undo that one' : "Some couldn't be brought back",
+          );
         }
       },
     );
+    return true;
   }
 
   static String _photos(int n) => '$n ${n == 1 ? 'photo' : 'photos'}';
@@ -215,39 +233,37 @@ abstract final class MemoryActions {
     WidgetRef ref,
     MemoryFolder folder,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     final photoCount = (ref.read(memoriesControllerProvider).value ?? [])
         .where((m) => m.folderId == folder.id)
         .length;
-    final confirmed = await DeleteFolderSheet.show(
+    final folders = ref.read(memoryFoldersControllerProvider.notifier);
+    final confirmed = await ConfirmSheet.show(
       context,
-      name: folder.name,
-      photoCount: photoCount,
+      title: 'Delete this folder?',
+      message: photoCount == 0
+          ? "It's empty, so nothing else changes."
+          : 'Only the folder goes. Its ${_photos(photoCount)} stay safe in '
+                'your vault, unsorted.',
+      icon: Icons.folder_delete_outlined,
+      confirmLabel: 'Delete folder',
+      preview: ConfirmPreview(
+        leading: const ConfirmIconTile(icon: Icons.folder_rounded),
+        title: folder.name,
+        subtitle: _photos(photoCount),
+      ),
     );
     if (!confirmed) return false;
-    HapticFeedback.mediumImpact();
-    await ref.read(memoryFoldersControllerProvider.notifier).delete(folder);
-    showVaultSnackBar(messenger, 'Folder deleted');
+    await folders.delete(folder);
+    VaultIsland.show('Folder deleted');
     return true;
   }
 
-  /// Deletes right away and offers an undo, instead of a confirm dialog.
-  static void delete(BuildContext context, WidgetRef ref, MemoryItem item) {
-    final messenger = ScaffoldMessenger.of(context);
-    final controller = ref.read(memoriesControllerProvider.notifier);
-    HapticFeedback.mediumImpact();
-    controller.delete(item);
-    showVaultSnackBar(
-      messenger,
-      'Memory deleted',
-      actionLabel: 'Undo',
-      onAction: () async {
-        if (!await controller.restore(item)) {
-          showVaultSnackBar(messenger, 'Too late to undo that one');
-        }
-      },
-    );
-  }
+  /// [deleteMany] for one photo.
+  static Future<bool> delete(
+    BuildContext context,
+    WidgetRef ref,
+    MemoryItem item,
+  ) => deleteMany(context, ref, [item]);
 
   static String _count(int n) => '$n ${n == 1 ? 'memory' : 'memories'}';
 }

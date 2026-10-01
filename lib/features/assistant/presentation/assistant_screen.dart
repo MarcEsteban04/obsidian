@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/circle_icon_button.dart';
+import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/guardian_avatar.dart';
 import '../../../core/widgets/pressable.dart';
 import '../application/assistant_controller.dart';
@@ -39,6 +40,17 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     }
   }
 
+  Future<void> _confirmReset() async {
+    final confirmed = await ConfirmSheet.show(
+      context,
+      title: 'Start a new chat?',
+      message: 'This conversation with Obsidia will be cleared.',
+      icon: Icons.delete_sweep_outlined,
+      confirmLabel: 'Clear chat',
+    );
+    if (confirmed) _chat.reset();
+  }
+
   @override
   Widget build(BuildContext context) {
     final messages = ref.watch(assistantControllerProvider);
@@ -55,7 +67,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 busy: busy,
                 available: available,
                 canReset: messages.isNotEmpty,
-                onReset: _chat.reset,
+                onReset: _confirmReset,
               ),
               Expanded(
                 child: GestureDetector(

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/vault_snack_bar.dart';
+import '../../../../core/widgets/vault_island.dart';
 import '../../domain/chat_message.dart';
 import 'obsidia_markdown.dart';
 
@@ -153,13 +153,12 @@ class _CopyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       onPressed: () async {
-        final messenger = ScaffoldMessenger.of(context);
         HapticFeedback.selectionClick();
         // Tags mean nothing outside the app.
         await Clipboard.setData(
           ClipboardData(text: text.replaceAll(_tags, '').trim()),
         );
-        showVaultSnackBar(messenger, 'Reply copied');
+        VaultIsland.show('Reply copied');
       },
       icon: const Icon(Icons.copy_rounded, size: 15),
       label: const Text('Copy'),

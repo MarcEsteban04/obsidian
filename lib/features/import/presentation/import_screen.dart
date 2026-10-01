@@ -10,7 +10,7 @@ import '../../../core/widgets/callout.dart';
 import '../../../core/widgets/flow_scaffold.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../../assistant/data/ai_client.dart';
 import '../../assistant/data/ai_providers.dart';
 import '../../assistant/presentation/widgets/chat_message_view.dart';
@@ -115,7 +115,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   Future<void> _save() async {
     setState(() => _phase = _Phase.saving);
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final saved = await _saver.save(
       _draft!,
@@ -129,8 +128,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     );
     if (!mounted) return;
     router.go(AppRoutes.home);
-    showVaultSnackBar(
-      messenger,
+    VaultIsland.show(
       'Saved $saved ${saved == 1 ? 'item' : 'items'} from ${widget.name}',
     );
   }

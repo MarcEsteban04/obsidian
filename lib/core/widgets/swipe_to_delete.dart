@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Swipe a list card left to delete it. Pair [onDelete] with an undo.
+/// Swipe a list card left to delete it. [confirm] asks first; if it says
+/// no, the card springs back. Pair [onDelete] with an undo.
 class SwipeToDelete extends StatelessWidget {
   const SwipeToDelete({
     super.key,
     required this.itemKey,
+    required this.confirm,
     required this.onDelete,
     required this.child,
   });
 
   /// Stable identity of the item, e.g. its database id.
   final Key itemKey;
+  final Future<bool> Function() confirm;
   final VoidCallback onDelete;
   final Widget child;
 
@@ -21,6 +24,7 @@ class SwipeToDelete extends StatelessWidget {
     return Dismissible(
       key: itemKey,
       direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => confirm(),
       onDismissed: (_) => onDelete(),
       background: Container(
         alignment: Alignment.centerRight,

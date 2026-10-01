@@ -13,7 +13,7 @@ import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/letter_avatar.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../application/passwords_controller.dart';
 import '../domain/password_entry.dart';
 import 'password_actions.dart';
@@ -96,7 +96,6 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
     // Close the keyboard first so it does not linger on the next screen.
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _saving = true);
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
 
     await ref
@@ -114,17 +113,17 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
 
     if (_isEdit) {
       router.pop();
-      showVaultSnackBar(messenger, 'Changes saved');
+      VaultIsland.show('Changes saved');
     } else {
       // Land on the Passwords tab so the new login is right there.
       router.go(AppRoutes.passwords);
-      showVaultSnackBar(messenger, 'Password saved');
+      VaultIsland.show('Password saved');
     }
   }
 
-  void _delete() {
-    PasswordActions.delete(context, ref, _existing!);
-    context.pop();
+  Future<void> _delete() async {
+    final deleted = await PasswordActions.delete(context, ref, _existing!);
+    if (deleted && mounted) context.pop();
   }
 
   @override

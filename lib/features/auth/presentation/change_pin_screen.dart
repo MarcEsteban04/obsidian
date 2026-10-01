@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../application/auth_controller.dart';
 import 'widgets/pin_entry.dart';
 import 'widgets/pin_screen_layout.dart';
@@ -67,7 +67,6 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
   Future<bool> _onConfirm(String pin) async {
     if (pin != _newPin) return _fail("Those didn't match. Try again.");
 
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     setState(() {
       _saving = true;
@@ -75,7 +74,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     });
     await _auth.changePin(pin);
     router.pop();
-    showVaultSnackBar(messenger, 'PIN changed');
+    VaultIsland.show('PIN changed');
     return true;
   }
 

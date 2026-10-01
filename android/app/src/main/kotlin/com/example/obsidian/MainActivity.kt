@@ -1,5 +1,11 @@
 package com.example.obsidian
 
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -9,10 +15,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
 
         // Lets Dart blank the app in the recents switcher and block
         // screenshots by toggling FLAG_SECURE.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "obsidian/window")
+        MethodChannel(messenger, "obsidian/window")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "setSecure" -> {
@@ -21,6 +28,30 @@ class MainActivity : FlutterFragmentActivity() {
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        // Copies a secret marked as sensitive, so Android 13+ doesn't show
+        // it in the "copied" preview or keyboard suggestions.
+        MethodChannel(messenger, "obsidian/clipboard")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "copySensitive" -> {
+                        val clip = ClipData.newPlainText("Obsidian", call.arguments as String)
+                        clip.description.extras = PersistableBundle().apply {
+                            val key = if (Build.VERSION.SDK_INT >= 33) {
+                                ClipDescription.EXTRA_IS_SENSITIVE
+                            } else {
+                                "android.content.extra.IS_SENSITIVE"
+                            }
+                            putBoolean(key, true)
+                        }
+                        val clipboard =
+                            getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(clip)
                         result.success(null)
                     }
                     else -> result.notImplemented()

@@ -12,7 +12,7 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../application/links_controller.dart';
 import '../domain/link_item.dart';
 import 'link_actions.dart';
@@ -85,7 +85,6 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
     // Close the keyboard first so it does not linger on the next screen.
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _saving = true);
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
 
     await ref
@@ -101,17 +100,17 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
 
     if (_isEdit) {
       router.pop();
-      showVaultSnackBar(messenger, 'Changes saved');
+      VaultIsland.show('Changes saved');
     } else {
       // Land on the Links tab so the new link is right there.
       router.go(AppRoutes.links);
-      showVaultSnackBar(messenger, 'Link saved');
+      VaultIsland.show('Link saved');
     }
   }
 
-  void _delete() {
-    LinkActions.delete(context, ref, _existing!);
-    context.pop();
+  Future<void> _delete() async {
+    final deleted = await LinkActions.delete(context, ref, _existing!);
+    if (deleted && mounted) context.pop();
   }
 
   @override

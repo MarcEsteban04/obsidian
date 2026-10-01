@@ -10,7 +10,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../application/notes_controller.dart';
 import '../domain/note_item.dart';
 
@@ -60,7 +60,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _saving = true);
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
 
     final saved = await ref
@@ -76,12 +75,12 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
     if (_isEdit) {
       router.pop();
-      showVaultSnackBar(messenger, 'Changes saved');
+      VaultIsland.show('Changes saved');
     } else {
       // Land on the list with the new note open on top.
       router.go(AppRoutes.notes);
       router.push(AppRoutes.noteView(saved.id!));
-      showVaultSnackBar(messenger, 'Note saved');
+      VaultIsland.show('Note saved');
     }
   }
 

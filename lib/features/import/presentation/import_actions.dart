@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/security/lock_suspension.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../data/document_reader.dart';
 
 /// Picking a file to import.
@@ -14,7 +14,6 @@ abstract final class ImportActions {
   static const _maxBytes = 25 * 1024 * 1024;
 
   static Future<void> pick(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final List<PlatformFile> files;
     try {
@@ -26,7 +25,7 @@ abstract final class ImportActions {
         ),
       );
     } on PlatformException {
-      showVaultSnackBar(messenger, "Couldn't open the file picker");
+      VaultIsland.show("Couldn't open the file picker");
       return;
     }
     if (files.isEmpty) return;
@@ -34,7 +33,7 @@ abstract final class ImportActions {
     final file = files.first;
     final bytes = await file.readAsBytes();
     if (bytes.length > _maxBytes) {
-      showVaultSnackBar(messenger, 'That file is too big to import');
+      VaultIsland.show('That file is too big to import');
       return;
     }
     router.push(AppRoutes.importFile, extra: (name: file.name, bytes: bytes));

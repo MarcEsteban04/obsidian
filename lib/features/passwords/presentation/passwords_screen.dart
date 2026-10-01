@@ -259,7 +259,9 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
             final entry = visible[i];
             return SwipeToDelete(
               itemKey: ValueKey(entry.id),
-              onDelete: () => PasswordActions.delete(context, ref, entry),
+              confirm: () => PasswordActions.confirmDelete(context, entry),
+              onDelete: () =>
+                  PasswordActions.delete(context, ref, entry, confirmed: true),
               child: PasswordCard(
                 entry: entry,
                 isReused: health.isReused(entry),

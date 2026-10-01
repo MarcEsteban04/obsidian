@@ -278,7 +278,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, i) => SwipeToDelete(
             itemKey: ValueKey(visible[i].id),
-            onDelete: () => NoteActions.delete(context, ref, visible[i]),
+            confirm: () => NoteActions.confirmDelete(context, visible[i]),
+            onDelete: () =>
+                NoteActions.delete(context, ref, visible[i], confirmed: true),
             child: NoteCard(
               note: visible[i],
               onTap: () => context.push(AppRoutes.noteView(visible[i].id!)),

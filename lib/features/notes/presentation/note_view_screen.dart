@@ -53,9 +53,8 @@ class _NoteViewScreenState extends ConsumerState<NoteViewScreen> {
     }
   }
 
-  void _delete(NoteItem note) {
-    NoteActions.delete(context, ref, note);
-    context.pop();
+  Future<void> _delete(NoteItem note) async {
+    if (await NoteActions.delete(context, ref, note) && mounted) context.pop();
   }
 
   @override
@@ -72,7 +71,6 @@ class _NoteViewScreenState extends ConsumerState<NoteViewScreen> {
 
     final hidden = note.isSensitive && !_revealed;
     final lines = note.lines;
-    final messenger = ScaffoldMessenger.of(context);
     final edited = note.updatedAt.difference(note.createdAt).inSeconds > 1;
 
     return Scaffold(
@@ -175,11 +173,8 @@ class _NoteViewScreenState extends ConsumerState<NoteViewScreen> {
                         lines: lines,
                         hidden: hidden,
                         onReveal: _toggleReveal,
-                        onCopy: (line) => NoteActions.copy(
-                          messenger,
-                          line,
-                          label: 'Line copied',
-                        ),
+                        onCopy: (line) =>
+                            NoteActions.copy(line, label: 'Line copied'),
                       ),
                     if (note.isSensitive && !hidden) ...[
                       const SizedBox(height: AppSpacing.md),
@@ -215,11 +210,8 @@ class _NoteViewScreenState extends ConsumerState<NoteViewScreen> {
                         : Icons.copy_all_rounded,
                     onPressed: hidden
                         ? _toggleReveal
-                        : () => NoteActions.copy(
-                            messenger,
-                            note.body,
-                            label: 'Note copied',
-                          ),
+                        : () =>
+                              NoteActions.copy(note.body, label: 'Note copied'),
                   ),
                 ),
             ],

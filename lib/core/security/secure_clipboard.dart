@@ -2,14 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-/// Copies secrets and wipes them from the clipboard shortly after.
+/// Copies secrets marked as sensitive (hidden from Android's clipboard
+/// preview) and wipes them from the clipboard shortly after.
 abstract final class SecureClipboard {
   static const clearAfter = Duration(seconds: 30);
+  static const _channel = MethodChannel('obsidian/clipboard');
 
   static Timer? _timer;
 
   static Future<void> copySecret(String secret) async {
-    await Clipboard.setData(ClipboardData(text: secret));
+    try {
+      await _channel.invokeMethod<void>('copySensitive', secret);
+    } on MissingPluginException {
+      // Not on Android: a plain copy still works.
+      await Clipboard.setData(ClipboardData(text: secret));
+    }
     _timer?.cancel();
     _timer = Timer(clearAfter, () async {
       // Only clear if the secret is still there, so we don't wipe something

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/widgets/vault_island.dart';
 import '../features/auth/presentation/auto_lock.dart';
 import 'router.dart';
 
@@ -15,7 +16,8 @@ class ObsidianApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => AutoLock(child: child!),
+      // The island floats above every route, sheets included.
+      builder: (context, child) => AutoLock(child: IslandHost(child: child!)),
     );
   }
 }

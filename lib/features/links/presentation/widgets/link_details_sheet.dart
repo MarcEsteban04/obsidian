@@ -125,10 +125,13 @@ class LinkDetailsSheet extends ConsumerWidget {
               icon: Icons.delete_outline_rounded,
               label: 'Delete',
               color: AppColors.danger,
-              onTap: () {
-                // Act while this sheet's context is still mounted.
-                LinkActions.delete(context, ref, link);
-                Navigator.pop(context);
+              onTap: () async {
+                // The confirmation opens over this sheet; close both once
+                // it is gone.
+                if (await LinkActions.delete(context, ref, link) &&
+                    context.mounted) {
+                  Navigator.pop(context);
+                }
               },
             ),
           ],

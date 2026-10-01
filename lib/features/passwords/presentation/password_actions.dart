@@ -4,24 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/security/secure_clipboard.dart';
 import '../../../core/utils/external_url.dart';
-import '../../../core/widgets/vault_snack_bar.dart';
+import '../../../core/widgets/confirm_sheet.dart';
+import '../../../core/widgets/letter_avatar.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../application/passwords_controller.dart';
 import '../domain/password_entry.dart';
 
 /// User actions on a login, shared by the list, details sheet and editor.
 abstract final class PasswordActions {
   /// Pass `notify: false` where the caller confirms in place instead
-  /// (snackbars are hidden behind open sheets).
+  /// (e.g. a sheet that ticks its own copy button).
   static Future<void> copyPassword(
     BuildContext context,
     PasswordEntry entry, {
     bool notify = true,
   }) async {
-    final messenger = ScaffoldMessenger.of(context);
     await SecureClipboard.copySecret(entry.password);
     if (!notify) return;
-    showVaultSnackBar(
-      messenger,
+    VaultIsland.show(
       'Password copied · clears in '
       '${SecureClipboard.clearAfter.inSeconds}s',
     );
@@ -32,32 +32,53 @@ abstract final class PasswordActions {
     PasswordEntry entry, {
     bool notify = true,
   }) async {
-    final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: entry.username));
-    if (notify) showVaultSnackBar(messenger, 'Username copied');
+    if (notify) VaultIsland.show('Username copied');
   }
 
   static Future<void> openWebsite(
     BuildContext context,
     PasswordEntry entry,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     if (!await ExternalUrl.open(entry.website)) {
-      showVaultSnackBar(messenger, "Couldn't open this website");
+      VaultIsland.show("Couldn't open this website");
     }
   }
 
-  /// Deletes right away and offers an undo, instead of a confirm dialog.
-  static void delete(BuildContext context, WidgetRef ref, PasswordEntry entry) {
-    final messenger = ScaffoldMessenger.of(context);
+  static Future<bool> confirmDelete(
+    BuildContext context,
+    PasswordEntry entry,
+  ) => ConfirmSheet.show(
+    context,
+    title: 'Delete this login?',
+    message: 'The saved password is gone for good once the undo runs out.',
+    undoable: true,
+    preview: ConfirmPreview(
+      leading: LetterAvatar(
+        text: entry.host.isEmpty ? entry.title : entry.host,
+        size: 44,
+      ),
+      title: entry.title,
+      subtitle: entry.username.isEmpty ? entry.host : entry.username,
+    ),
+  );
+
+  /// Asks first (unless [confirmed], e.g. after a swipe already asked),
+  /// then deletes with a short undo. Returns whether it was deleted.
+  static Future<bool> delete(
+    BuildContext context,
+    WidgetRef ref,
+    PasswordEntry entry, {
+    bool confirmed = false,
+  }) async {
     final controller = ref.read(passwordsControllerProvider.notifier);
-    HapticFeedback.mediumImpact();
+    if (!confirmed && !await confirmDelete(context, entry)) return false;
     controller.delete(entry);
-    showVaultSnackBar(
-      messenger,
+    VaultIsland.show(
       'Password deleted',
       actionLabel: 'Undo',
       onAction: () => controller.restore(entry),
     );
+    return true;
   }
 }
