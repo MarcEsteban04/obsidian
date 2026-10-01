@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
 /// Letter tile standing in for a site icon. Fetching real favicons would
-/// leak browsing to the network, so each host gets a stable colour instead.
-class LinkAvatar extends StatelessWidget {
-  const LinkAvatar({super.key, required this.host, this.size = 46});
+/// leak activity to the network, so each name gets a stable colour instead.
+class LetterAvatar extends StatelessWidget {
+  const LetterAvatar({super.key, required this.text, this.size = 46});
 
-  final String host;
+  /// Source of the letter and colour, e.g. a host or a title.
+  final String text;
   final double size;
 
   static const _palette = [
@@ -19,9 +20,9 @@ class LinkAvatar extends StatelessWidget {
     Color(0xFFFF9F6B),
   ];
 
-  static Color colorFor(String host) {
+  static Color colorFor(String text) {
     var hash = 0;
-    for (final unit in host.codeUnits) {
+    for (final unit in text.codeUnits) {
       hash = (hash * 31 + unit) & 0x7fffffff;
     }
     return _palette[hash % _palette.length];
@@ -29,8 +30,8 @@ class LinkAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = host.isEmpty ? AppColors.textMuted : colorFor(host);
-    final letter = host.isEmpty ? '?' : host.characters.first.toUpperCase();
+    final color = text.isEmpty ? AppColors.textMuted : colorFor(text);
+    final letter = text.isEmpty ? '?' : text.characters.first.toUpperCase();
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),

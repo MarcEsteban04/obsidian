@@ -32,6 +32,14 @@ abstract final class RelativeDate {
     return full(date, now: current);
   }
 
+  /// [format] for use mid-sentence: "changed just now", "changed Oct 2".
+  static String inline(DateTime date, {DateTime? now}) {
+    final label = format(date, now: now);
+    return label == 'Just now' || label == 'Yesterday'
+        ? label.toLowerCase()
+        : label;
+  }
+
   /// "Oct 2", or "Oct 2, 2025" outside the current year.
   static String full(DateTime date, {DateTime? now}) {
     final current = now ?? DateTime.now();

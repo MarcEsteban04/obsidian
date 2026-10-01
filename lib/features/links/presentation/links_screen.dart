@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/glass_text_field.dart';
 import '../../../core/widgets/section_page.dart';
+import '../../../core/widgets/swipe_to_delete.dart';
 import '../application/links_controller.dart';
 import '../domain/link_item.dart';
 import 'link_actions.dart';
@@ -212,8 +213,9 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
         sliver: SliverList.separated(
           itemCount: visible.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (context, i) => _SwipeToDelete(
-            link: visible[i],
+          itemBuilder: (context, i) => SwipeToDelete(
+            itemKey: ValueKey(visible[i].id),
+            onDelete: () => LinkActions.delete(context, ref, visible[i]),
             child: LinkCard(
               link: visible[i],
               onTap: () => LinkDetailsSheet.show(context, visible[i]),
@@ -226,44 +228,5 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
         ),
       ),
     ];
-  }
-}
-
-/// Swipe a card left to delete it (with undo).
-class _SwipeToDelete extends ConsumerWidget {
-  const _SwipeToDelete({required this.link, required this.child});
-
-  final LinkItem link;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Dismissible(
-      key: ValueKey(link.id),
-      direction: DismissDirection.endToStart,
-      onDismissed: (_) => LinkActions.delete(context, ref, link),
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          color: AppColors.danger.withValues(alpha: 0.14),
-          border: Border.all(color: AppColors.danger.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Delete',
-              style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(color: AppColors.danger),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
-          ],
-        ),
-      ),
-      child: child,
-    );
   }
 }

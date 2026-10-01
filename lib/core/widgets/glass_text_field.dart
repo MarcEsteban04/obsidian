@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Flat frosted text field. The border lights up violet while focused and
 /// red when [errorText] is set.
@@ -21,6 +22,8 @@ class GlassTextField extends StatefulWidget {
     this.focusNode,
     this.onChanged,
     this.onSubmitted,
+    this.secret = false,
+    this.obscured = true,
   });
 
   final TextEditingController controller;
@@ -37,6 +40,12 @@ class GlassTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+
+  /// Password-style input: monospace, no autocorrect or suggestions.
+  final bool secret;
+
+  /// Whether a [secret] field is currently masked.
+  final bool obscured;
 
   @override
   State<GlassTextField> createState() => _GlassTextFieldState();
@@ -114,7 +123,17 @@ class _GlassTextFieldState extends State<GlassTextField> {
                   maxLines: widget.maxLines,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: text.bodyLarge,
+                  obscureText: widget.secret && widget.obscured,
+                  // Secrets never feed autocorrect or the keyboard's memory.
+                  autocorrect: !widget.secret,
+                  enableSuggestions: !widget.secret,
+                  enableIMEPersonalizedLearning: !widget.secret,
+                  style: widget.secret
+                      ? text.bodyLarge?.copyWith(
+                          fontFamily: AppTheme.monoFamily,
+                          letterSpacing: 0.5,
+                        )
+                      : text.bodyLarge,
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,

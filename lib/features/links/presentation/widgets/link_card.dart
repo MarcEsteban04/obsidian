@@ -4,8 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/relative_date.dart';
 import '../../../../core/widgets/pressable.dart';
 import '../../domain/link_item.dart';
-import 'favorite_button.dart';
-import 'link_avatar.dart';
+import '../../../../core/widgets/favorite_button.dart';
+import '../../../../core/widgets/letter_avatar.dart';
 
 /// One saved link in the list.
 class LinkCard extends StatelessWidget {
@@ -39,7 +39,7 @@ class LinkCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LinkAvatar(host: link.host),
+            LetterAvatar(text: link.host),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

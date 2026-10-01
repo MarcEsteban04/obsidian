@@ -10,6 +10,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/links/presentation/link_editor_screen.dart';
 import '../features/links/presentation/links_screen.dart';
 import '../features/memories/presentation/memories_screen.dart';
+import '../features/passwords/presentation/password_editor_screen.dart';
 import '../features/passwords/presentation/passwords_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
@@ -73,6 +74,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => _slideUp(
           state,
           LinkEditorScreen(linkId: int.tryParse(state.pathParameters['id']!)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.passwordNew,
+        pageBuilder: (_, state) =>
+            _slideUp(state, const PasswordEditorScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.passwordEditPattern,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          PasswordEditorScreen(
+            entryId: int.tryParse(state.pathParameters['id']!),
+          ),
         ),
       ),
     ],

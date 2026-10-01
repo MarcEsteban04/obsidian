@@ -14,6 +14,9 @@ abstract final class AppRoutes {
   static const linkNew = '/link/new';
   static const linkEditPattern = '/link/:id';
   static String linkEdit(int id) => '/link/$id';
+  static const passwordNew = '/password/new';
+  static const passwordEditPattern = '/password/:id';
+  static String passwordEdit(int id) => '/password/$id';
 
   /// Screens reachable before a PIN exists.
   static const onboarding = {welcome, setup};

@@ -39,6 +39,25 @@ abstract final class AppDatabase {
         ''')
         ..execute('CREATE INDEX idx_links_created_at ON links (created_at)');
     },
+    // v2: passwords.
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE passwords (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            title               TEXT    NOT NULL,
+            username            TEXT    NOT NULL DEFAULT '',
+            password            TEXT    NOT NULL,
+            website             TEXT    NOT NULL DEFAULT '',
+            note                TEXT    NOT NULL DEFAULT '',
+            is_favorite         INTEGER NOT NULL DEFAULT 0,
+            created_at          INTEGER NOT NULL,
+            updated_at          INTEGER NOT NULL,
+            password_changed_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('CREATE INDEX idx_passwords_title ON passwords (title)');
+    },
   ];
 
   static Future<Database> open(FlutterSecureStorage secureStore) async {

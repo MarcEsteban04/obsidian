@@ -74,6 +74,8 @@ class _GlowButtonState extends State<GlowButton>
       label: widget.label,
       excludeSemantics: true,
       child: GestureDetector(
+        // The whole button is the target, not just its label.
+        behavior: HitTestBehavior.opaque,
         onTapDown: onPressed == null ? null : (_) => _setPressed(true),
         onTapUp: onPressed == null ? null : (_) => _setPressed(false),
         onTapCancel: onPressed == null ? null : () => _setPressed(false),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/utils/external_url.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
 import '../application/links_controller.dart';
 import '../domain/link_item.dart';
@@ -11,19 +11,21 @@ import '../domain/link_item.dart';
 abstract final class LinkActions {
   static Future<void> open(BuildContext context, LinkItem link) async {
     final messenger = ScaffoldMessenger.of(context);
-    final uri = Uri.tryParse(link.url);
-    final opened =
-        uri != null &&
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!opened) {
+    if (!await ExternalUrl.open(link.url)) {
       showVaultSnackBar(messenger, "Couldn't open this link");
     }
   }
 
-  static Future<void> copy(BuildContext context, LinkItem link) async {
+  /// Pass `notify: false` where the caller confirms in place instead
+  /// (snackbars are hidden behind open sheets).
+  static Future<void> copy(
+    BuildContext context,
+    LinkItem link, {
+    bool notify = true,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: link.url));
-    showVaultSnackBar(messenger, 'Link copied');
+    if (notify) showVaultSnackBar(messenger, 'Link copied');
   }
 
   /// Deletes right away and offers an undo, instead of a confirm dialog.

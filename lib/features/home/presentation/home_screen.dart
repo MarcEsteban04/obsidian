@@ -9,6 +9,7 @@ import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../links/application/links_controller.dart';
+import '../../passwords/application/passwords_controller.dart';
 import 'widgets/protection_card.dart';
 import 'widgets/space_card.dart';
 import 'widgets/vault_status_card.dart';
@@ -64,8 +65,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // PIN, auto-lock and offline storage are always on; biometrics is opt-in.
     final activeProtections = 3 + (auth.biometricsEnabled ? 1 : 0);
     final linkCount = ref.watch(linksControllerProvider).value?.length ?? 0;
-    // Memories and passwords join this total once they're built.
-    final totalItems = linkCount;
+    // Memories join this total once they are built.
+    final passwordCount =
+        ref.watch(passwordsControllerProvider).value?.length ?? 0;
+    final totalItems = linkCount + passwordCount;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -163,7 +166,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 icon: Icons.key_rounded,
                 color: AppColors.passwords,
                 title: 'Passwords',
-                caption: 'Nothing saved yet',
+                caption: passwordCount == 0
+                    ? 'Nothing saved yet'
+                    : '${_count(passwordCount, 'login')} saved',
                 onTap: () => context.go(AppRoutes.passwords),
               ),
             ),

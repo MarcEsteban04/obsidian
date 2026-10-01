@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/url_utils.dart';
 import '../../../core/widgets/aurora_background.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/glass_text_field.dart';
 import '../../../core/widgets/glow_button.dart';
@@ -15,7 +16,7 @@ import '../../../core/widgets/vault_snack_bar.dart';
 import '../application/links_controller.dart';
 import '../domain/link_item.dart';
 import 'link_actions.dart';
-import 'widgets/link_avatar.dart';
+import '../../../core/widgets/letter_avatar.dart';
 
 /// Create a link, or edit one when [linkId] is given.
 class LinkEditorScreen extends ConsumerStatefulWidget {
@@ -173,7 +174,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                       favorite: _favorite,
                     ),
                     const SizedBox(height: AppSpacing.xl + 4),
-                    const _Label('Address'),
+                    const FieldLabel('Address'),
                     Focus(
                       onFocusChange: (focused) {
                         if (!focused) setState(() => _urlTouched = true);
@@ -192,7 +193,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
-                    const _Label('Title', optional: true),
+                    const FieldLabel('Title', optional: true),
                     GlassTextField(
                       controller: _title,
                       hint: host.isEmpty ? 'Defaults to the site name' : host,
@@ -201,7 +202,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
-                    const _Label('Note', optional: true),
+                    const FieldLabel('Note', optional: true),
                     GlassTextField(
                       controller: _note,
                       hint: 'Why is this worth keeping?',
@@ -211,7 +212,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                       maxLines: 6,
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
-                    _FavoriteToggle(
+                    FavoriteToggle(
                       value: _favorite,
                       onChanged: (value) => setState(() => _favorite = value),
                     ),
@@ -273,7 +274,7 @@ class _Preview extends StatelessWidget {
       ),
       child: Row(
         children: [
-          LinkAvatar(host: host, size: 52),
+          LetterAvatar(text: host, size: 52),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -312,36 +313,6 @@ class _Preview extends StatelessWidget {
   }
 }
 
-class _Label extends StatelessWidget {
-  const _Label(this.text, {this.optional = false});
-
-  final String text;
-  final bool optional;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.sm),
-      child: Row(
-        children: [
-          Text(
-            text,
-            style: theme.labelLarge?.copyWith(color: AppColors.textSecondary),
-          ),
-          if (optional) ...[
-            const SizedBox(width: 6),
-            Text(
-              'Optional',
-              style: theme.labelSmall?.copyWith(color: AppColors.textMuted),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 class _PasteChip extends StatelessWidget {
   const _PasteChip({required this.onTap});
 
@@ -374,53 +345,6 @@ class _PasteChip extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FavoriteToggle extends StatelessWidget {
-  const _FavoriteToggle({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        color: Colors.white.withValues(alpha: 0.04),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            value ? Icons.star_rounded : Icons.star_outline_rounded,
-            color: value ? AppColors.favorite : AppColors.textMuted,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Favorite',
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  'Keep it in your Favorites filter',
-                  style: text.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch(value: value, onChanged: onChanged),
-        ],
       ),
     );
   }

@@ -8,6 +8,9 @@ abstract final class AppTheme {
   /// Bundled in `assets/fonts` so the app never fetches anything online.
   static const fontFamily = 'Manrope';
 
+  /// System monospace, for passwords where every character must be legible.
+  static const monoFamily = 'monospace';
+
   static const systemOverlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
@@ -160,6 +163,20 @@ abstract final class AppTheme {
           color: AppColors.textSecondary,
           height: 1.45,
         ),
+      ),
+      sliderTheme: SliderThemeData(
+        trackHeight: 6,
+        activeTrackColor: AppColors.accent,
+        inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
+        thumbColor: Colors.white,
+        overlayColor: AppColors.accent.withValues(alpha: 0.18),
+        // Flat thumb: no elevation shadow.
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 11,
+          elevation: 0,
+          pressedElevation: 0,
+        ),
+        showValueIndicator: ShowValueIndicator.never,
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.accentBright,

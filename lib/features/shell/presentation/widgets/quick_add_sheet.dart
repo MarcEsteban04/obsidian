@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/widgets/glass_sheet.dart';
 import '../../../../core/widgets/pressable.dart';
 
 /// Glass bottom sheet listing what can be added to the vault.
@@ -12,13 +12,7 @@ class QuickAddSheet extends StatelessWidget {
   const QuickAddSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.6),
-      elevation: 0,
-      builder: (_) => const QuickAddSheet(),
-    );
+    return showGlassSheet<void>(context, builder: (_) => const QuickAddSheet());
   }
 
   /// A null [route] means the feature hasn't been built yet.
@@ -42,7 +36,7 @@ class QuickAddSheet extends StatelessWidget {
       color: AppColors.passwords,
       title: 'Password',
       subtitle: 'Store an account login',
-      route: null,
+      route: AppRoutes.passwordNew,
     ),
   ];
 
@@ -50,51 +44,32 @@ class QuickAddSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return SafeArea(
-      minimum: const EdgeInsets.all(AppSpacing.md),
-      child: GlassPanel(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text('Add to your vault', style: text.headlineSmall),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'What would you like to keep safe?',
-              style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            for (final option in _options) ...[
-              _OptionTile(
-                icon: option.icon,
-                color: option.color,
-                title: option.title,
-                subtitle: option.subtitle,
-                onTap: option.route == null
-                    ? null
-                    : () {
-                        final router = GoRouter.of(context);
-                        Navigator.pop(context);
-                        router.push(option.route!);
-                      },
-              ),
-              const SizedBox(height: AppSpacing.sm + 2),
-            ],
-          ],
+    return GlassSheet(
+      children: [
+        Text('Add to your vault', style: text.headlineSmall),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'What would you like to keep safe?',
+          style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
-      ),
+        const SizedBox(height: AppSpacing.xl),
+        for (final option in _options) ...[
+          _OptionTile(
+            icon: option.icon,
+            color: option.color,
+            title: option.title,
+            subtitle: option.subtitle,
+            onTap: option.route == null
+                ? null
+                : () {
+                    final router = GoRouter.of(context);
+                    Navigator.pop(context);
+                    router.push(option.route!);
+                  },
+          ),
+          const SizedBox(height: AppSpacing.sm + 2),
+        ],
+      ],
     );
   }
 }

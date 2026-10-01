@@ -8,6 +8,7 @@ A personal, offline vault for the things that matter: important links, memory ph
 - SQLite (SQLCipher, AES-256) for app data; the key lives in the Android Keystore
 - PIN hashed with PBKDF2-HMAC-SHA256; secrets held in the Android Keystore via `flutter_secure_storage`
 - Optional biometric unlock via `local_auth`
+- Copied passwords are wiped from the clipboard after 30 seconds
 
 ## Structure
 
@@ -20,7 +21,8 @@ lib/
     auth/     PIN setup, login, auto-lock
     home/     Vault dashboard
     shell/    Floating tab bar + quick add
-    links/    Saved links (data / application / presentation)
+    links/    Saved links
+    passwords/ Logins, vault health, password generator
 ```
 
 ## Run
