@@ -21,7 +21,7 @@ class SparkleField extends StatefulWidget {
   const SparkleField({
     super.key,
     this.count = 20,
-    this.color = AppColors.accentBright,
+    this.color = AppColors.ink,
     this.seed = 7,
   });
 

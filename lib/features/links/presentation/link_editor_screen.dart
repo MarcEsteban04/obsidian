@@ -7,11 +7,11 @@ import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/url_utils.dart';
-import '../../../core/widgets/aurora_background.dart';
+import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/form_fields.dart';
-import '../../../core/widgets/glass_icon_button.dart';
-import '../../../core/widgets/glass_text_field.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/circle_icon_button.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
 import '../application/links_controller.dart';
 import '../domain/link_item.dart';
@@ -122,7 +122,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -135,7 +135,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                 ),
                 child: Row(
                   children: [
-                    GlassIconButton(
+                    CircleIconButton(
                       icon: Icons.close_rounded,
                       tooltip: 'Close',
                       onPressed: () => context.pop(),
@@ -150,7 +150,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                       ),
                     ),
                     if (_isEdit)
-                      GlassIconButton(
+                      CircleIconButton(
                         icon: Icons.delete_outline_rounded,
                         tooltip: 'Delete link',
                         onPressed: _delete,
@@ -179,7 +179,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                       onFocusChange: (focused) {
                         if (!focused) setState(() => _urlTouched = true);
                       },
-                      child: GlassTextField(
+                      child: AppTextField(
                         controller: _url,
                         autofocus: !_isEdit,
                         hint: 'example.com/article',
@@ -194,7 +194,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Title', optional: true),
-                    GlassTextField(
+                    AppTextField(
                       controller: _title,
                       hint: host.isEmpty ? 'Defaults to the site name' : host,
                       prefixIcon: Icons.title_rounded,
@@ -203,7 +203,7 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Note', optional: true),
-                    GlassTextField(
+                    AppTextField(
                       controller: _note,
                       hint: 'Why is this worth keeping?',
                       prefixIcon: Icons.notes_rounded,
@@ -226,10 +226,9 @@ class _LinkEditorScreenState extends ConsumerState<LinkEditorScreen> {
                   AppSpacing.page,
                   AppSpacing.lg,
                 ),
-                child: GlowButton(
+                child: PrimaryButton(
                   label: _isEdit ? 'Save changes' : 'Save link',
                   icon: Icons.check_rounded,
-                  glow: false,
                   onPressed: _valid && !_saving ? _save : null,
                 ),
               ),
@@ -262,15 +261,7 @@ class _Preview extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.links.withValues(alpha: 0.12),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        border: Border.all(color: AppColors.links.withValues(alpha: 0.25)),
+        color: AppColors.surface,
       ),
       child: Row(
         children: [
@@ -295,7 +286,7 @@ class _Preview extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall?.copyWith(
-                    color: empty ? AppColors.textMuted : AppColors.links,
+                    color: empty ? AppColors.textMuted : AppColors.ink,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -305,7 +296,7 @@ class _Preview extends StatelessWidget {
           AnimatedOpacity(
             opacity: favorite ? 1 : 0,
             duration: const Duration(milliseconds: 200),
-            child: const Icon(Icons.star_rounded, color: AppColors.favorite),
+            child: const Icon(Icons.star_rounded, color: AppColors.ink),
           ),
         ],
       ),
@@ -321,7 +312,7 @@ class _PasteChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.links.withValues(alpha: 0.14),
+      color: AppColors.ink,
       shape: const StadiumBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -334,13 +325,13 @@ class _PasteChip extends StatelessWidget {
               const Icon(
                 Icons.content_paste_rounded,
                 size: 15,
-                color: AppColors.links,
+                color: AppColors.onInk,
               ),
               const SizedBox(width: 5),
               Text(
                 'Paste',
                 style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: AppColors.links),
+                    ?.copyWith(color: AppColors.onInk),
               ),
             ],
           ),

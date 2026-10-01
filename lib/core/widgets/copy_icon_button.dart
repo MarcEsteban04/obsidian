@@ -55,7 +55,7 @@ class _CopyIconButtonState extends State<CopyIconButton> {
           _copied ? Icons.check_rounded : Icons.copy_rounded,
           key: ValueKey(_copied),
           size: 20,
-          color: _copied ? AppColors.success : AppColors.accentBright,
+          color: _copied ? AppColors.success : AppColors.ink,
         ),
       ),
     );

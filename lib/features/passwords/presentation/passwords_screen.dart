@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/glass_text_field.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/section_page.dart';
 import '../../../core/widgets/swipe_to_delete.dart';
 import '../application/password_health.dart';
@@ -101,7 +101,7 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
                       children: [
                         PasswordHealthCard(health: health),
                         const SizedBox(height: AppSpacing.lg),
-                        GlassTextField(
+                        AppTextField(
                           controller: _search,
                           hint: 'Search names, usernames, sites',
                           prefixIcon: Icons.search_rounded,
@@ -171,9 +171,7 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
       return const [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.passwords),
-          ),
+          child: Center(child: CircularProgressIndicator(color: AppColors.ink)),
         ),
       ];
     }
@@ -184,7 +182,7 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
           child: Center(
             child: EmptyState(
               icon: Icons.key_rounded,
-              color: AppColors.passwords,
+              color: AppColors.ink,
               title: 'No passwords yet',
               message:
                   'Store usernames, passwords and notes for your accounts. '
@@ -199,13 +197,13 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
       final (icon, color, title, message) = switch (_filter) {
         _ when _query.isNotEmpty => (
           Icons.search_off_rounded,
-          AppColors.passwords,
+          AppColors.ink,
           'No matches',
           'Nothing matches "$_query".',
         ),
         PasswordFilter.favorites => (
           Icons.star_outline_rounded,
-          AppColors.favorite,
+          AppColors.ink,
           'No favorites yet',
           'Star a login in its details to pin it here.',
         ),
@@ -217,7 +215,7 @@ class _PasswordsScreenState extends ConsumerState<PasswordsScreen> {
         ),
         PasswordFilter.all => (
           Icons.search_off_rounded,
-          AppColors.passwords,
+          AppColors.ink,
           'No matches',
           'Nothing to show.',
         ),

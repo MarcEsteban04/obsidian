@@ -8,8 +8,8 @@ import '../../../../core/security/secure_clipboard.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/filter_pill.dart';
-import '../../../../core/widgets/glass_sheet.dart';
-import '../../../../core/widgets/glow_button.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/primary_button.dart';
 import 'colored_password.dart';
 import '../../../../core/widgets/strength_meter.dart';
 
@@ -18,7 +18,7 @@ class PasswordGeneratorSheet extends StatefulWidget {
   const PasswordGeneratorSheet({super.key});
 
   static Future<String?> show(BuildContext context) {
-    return showGlassSheet<String>(
+    return showAppSheet<String>(
       context,
       builder: (_) => const PasswordGeneratorSheet(),
     );
@@ -73,7 +73,7 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return GlassSheet(
+    return AppSheet(
       children: [
         Text('Generate password', style: text.headlineSmall),
         const SizedBox(height: AppSpacing.xs),
@@ -87,8 +87,8 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            color: Colors.white.withValues(alpha: 0.04),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             children: [
@@ -168,36 +168,35 @@ class _PasswordGeneratorSheetState extends State<PasswordGeneratorSheet> {
             FilterPill(
               label: 'A–Z',
               active: _recipe.uppercase,
-              color: AppColors.accentBright,
+              color: AppColors.ink,
               onTap: () =>
                   _update(_recipe.copyWith(uppercase: !_recipe.uppercase)),
             ),
             FilterPill(
               label: 'a–z',
               active: _recipe.lowercase,
-              color: AppColors.accentBright,
+              color: AppColors.ink,
               onTap: () =>
                   _update(_recipe.copyWith(lowercase: !_recipe.lowercase)),
             ),
             FilterPill(
               label: '0–9',
               active: _recipe.digits,
-              color: AppColors.links,
+              color: AppColors.ink,
               onTap: () => _update(_recipe.copyWith(digits: !_recipe.digits)),
             ),
             FilterPill(
               label: '!@#',
               active: _recipe.symbols,
-              color: AppColors.memories,
+              color: AppColors.ink,
               onTap: () => _update(_recipe.copyWith(symbols: !_recipe.symbols)),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.xl),
-        GlowButton(
+        PrimaryButton(
           label: 'Use this password',
           icon: Icons.check_rounded,
-          glow: false,
           onPressed: () => Navigator.pop(context, _password),
         ),
       ],
@@ -219,10 +218,10 @@ class _ToolButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.05),
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        side: BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -230,7 +229,7 @@ class _ToolButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 13),
           child: IconTheme(
-            data: const IconThemeData(color: AppColors.accentBright),
+            data: const IconThemeData(color: AppColors.ink),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

@@ -22,8 +22,7 @@ class ImportProgressBanner extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        color: AppColors.memories.withValues(alpha: 0.1),
-        border: Border.all(color: AppColors.memories.withValues(alpha: 0.3)),
+        color: AppColors.surface,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,7 +33,7 @@ class ImportProgressBanner extends StatelessWidget {
                 dimension: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.memories,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(width: 10),
@@ -57,8 +56,8 @@ class ImportProgressBanner extends StatelessWidget {
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 5,
-                color: AppColors.memories,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                color: AppColors.ink,
+                backgroundColor: AppColors.surfaceHighlight,
               ),
             ),
           ),

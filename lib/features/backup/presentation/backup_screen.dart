@@ -8,8 +8,8 @@ import '../../../core/security/lock_suspension.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/form_fields.dart';
-import '../../../core/widgets/glass_text_field.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/strength_meter.dart';
 import '../application/last_backup.dart';
 import '../data/backup_service.dart';
@@ -125,7 +125,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           SizedBox(height: AppSpacing.xxxl),
           FlowHero(
             icon: Icons.lock_rounded,
-            color: AppColors.accentBright,
+            color: AppColors.ink,
             title: 'Sealing your vault…',
             message:
                 'Encrypting every link, password and photo with your '
@@ -137,10 +137,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       _Phase.done => FlowScaffold(
         title: 'Back up vault',
         onClose: () => context.pop(),
-        action: GlowButton(
+        action: PrimaryButton(
           label: 'Done',
           icon: Icons.check_rounded,
-          glow: false,
           onPressed: () => context.pop(),
         ),
         children: [
@@ -156,7 +155,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           const SizedBox(height: AppSpacing.xl),
           const Callout(
             icon: Icons.key_rounded,
-            color: AppColors.favorite,
+            color: AppColors.ink,
             text:
                 'You’ll need your backup password to restore it. It isn’t '
                 'stored anywhere, so write it down if you might forget it.',
@@ -170,16 +169,15 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     return FlowScaffold(
       title: 'Back up vault',
       onClose: () => context.pop(),
-      action: GlowButton(
+      action: PrimaryButton(
         label: 'Create backup',
         icon: Icons.download_rounded,
-        glow: false,
         onPressed: _valid ? _create : null,
       ),
       children: [
         const FlowHero(
           icon: Icons.cloud_download_outlined,
-          color: AppColors.accentBright,
+          color: AppColors.ink,
           title: 'One file, fully encrypted',
           message:
               'Your links, passwords and photos, sealed with a password you '
@@ -187,7 +185,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ),
         const SizedBox(height: AppSpacing.xl + 4),
         const FieldLabel('Backup password'),
-        GlassTextField(
+        AppTextField(
           controller: _password,
           secret: true,
           obscured: _obscured,
@@ -219,7 +217,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ),
         const SizedBox(height: AppSpacing.lg + 4),
         const FieldLabel('Confirm password'),
-        GlassTextField(
+        AppTextField(
           controller: _confirm,
           secret: true,
           obscured: _obscured,
@@ -237,7 +235,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           icon: _error == null
               ? Icons.warning_amber_rounded
               : Icons.error_outline_rounded,
-          color: _error == null ? AppColors.favorite : AppColors.danger,
+          color: _error == null ? AppColors.ink : AppColors.danger,
           text:
               _error ??
               'If you forget this password, the backup can’t be opened. '

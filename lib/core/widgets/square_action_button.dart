@@ -24,10 +24,16 @@ class SquareActionButton extends StatelessWidget {
     return Tooltip(
       message: label,
       child: Material(
-        color: color.withValues(alpha: 0.08),
+        color: color == AppColors.ink
+            ? AppColors.surface
+            : color.withValues(alpha: 0.08),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: color.withValues(alpha: 0.18)),
+          side: BorderSide(
+            color: color == AppColors.ink
+                ? AppColors.border
+                : color.withValues(alpha: 0.2),
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

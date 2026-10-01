@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Frosted-glass numeric keypad: 1–9, then [leading] · 0 · backspace.
+/// Numeric keypad: 1–9, then [leading] · 0 · backspace.
 /// Long-press backspace to clear everything.
 class PinKeypad extends StatelessWidget {
   const PinKeypad({
@@ -48,10 +48,14 @@ class PinKeypad extends StatelessWidget {
         final keyWidth = math.min((constraints.maxWidth - _gap * 2) / 3, 100.0);
         final size = Size(keyWidth, keyHeight);
 
-        Widget digit(String value) => _GlassKey(
+        Widget digit(String value) => _Key(
           size: size,
           onTap: enabled ? () => onDigit(value) : null,
-          child: _DigitLabel(digit: value, letters: _letters[value]),
+          builder: (pressed) => _DigitLabel(
+            digit: value,
+            letters: _letters[value],
+            pressed: pressed,
+          ),
         );
 
         Widget row(List<Widget> keys) => Padding(
@@ -98,10 +102,11 @@ class PinKeypad extends StatelessWidget {
 }
 
 class _DigitLabel extends StatelessWidget {
-  const _DigitLabel({required this.digit, this.letters});
+  const _DigitLabel({required this.digit, required this.pressed, this.letters});
 
   final String digit;
   final String? letters;
+  final bool pressed;
 
   @override
   Widget build(BuildContext context) {
@@ -114,13 +119,14 @@ class _DigitLabel extends StatelessWidget {
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             height: 1.1,
+            color: pressed ? AppColors.onInk : AppColors.ink,
           ),
         ),
         if (letters != null)
           Text(
             letters!,
             style: text.labelSmall?.copyWith(
-              color: AppColors.textMuted,
+              color: pressed ? AppColors.onInkMuted : AppColors.textMuted,
               fontSize: 9.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.6,
@@ -132,23 +138,21 @@ class _DigitLabel extends StatelessWidget {
   }
 }
 
-/// Squircle glass key that sinks and lights up violet while pressed.
-class _GlassKey extends StatefulWidget {
-  const _GlassKey({
-    required this.size,
-    required this.onTap,
-    required this.child,
-  });
+/// Squircle key: a light grey well that flips to solid ink while pressed.
+class _Key extends StatefulWidget {
+  const _Key({required this.size, required this.onTap, required this.builder});
 
   final Size size;
   final VoidCallback? onTap;
-  final Widget child;
+
+  /// Builds the label; `pressed` is true while the key is held down.
+  final Widget Function(bool pressed) builder;
 
   @override
-  State<_GlassKey> createState() => _GlassKeyState();
+  State<_Key> createState() => _KeyState();
 }
 
-class _GlassKeyState extends State<_GlassKey> {
+class _KeyState extends State<_Key> {
   bool _pressed = false;
 
   void _setPressed(bool value) {
@@ -174,37 +178,14 @@ class _GlassKeyState extends State<_GlassKey> {
         duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
+          duration: const Duration(milliseconds: 110),
           width: widget.size.width,
           height: widget.size.height,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: _pressed
-                  ? [
-                      AppColors.accent.withValues(alpha: 0.32),
-                      AppColors.accentDeep.withValues(alpha: 0.22),
-                    ]
-                  : [
-                      Colors.white.withValues(alpha: 0.07),
-                      Colors.white.withValues(alpha: 0.025),
-                    ],
-            ),
-            border: Border.all(
-              color: _pressed
-                  ? AppColors.accentBright.withValues(alpha: 0.55)
-                  : Colors.white.withValues(alpha: 0.08),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: _pressed ? 0.4 : 0),
-                blurRadius: 22,
-              ),
-            ],
+            color: _pressed ? AppColors.ink : AppColors.surface,
           ),
-          child: widget.child,
+          child: widget.builder(_pressed),
         ),
       ),
     );

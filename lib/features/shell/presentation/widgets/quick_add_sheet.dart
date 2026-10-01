@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/glass_sheet.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/sheet_option_tile.dart';
 
 enum QuickAddAction { link, memory, password }
@@ -13,7 +13,7 @@ class QuickAddSheet extends StatelessWidget {
   const QuickAddSheet({super.key});
 
   static Future<QuickAddAction?> show(BuildContext context) {
-    return showGlassSheet<QuickAddAction>(
+    return showAppSheet<QuickAddAction>(
       context,
       builder: (_) => const QuickAddSheet(),
     );
@@ -23,21 +23,21 @@ class QuickAddSheet extends StatelessWidget {
     (
       action: QuickAddAction.link,
       icon: Icons.link_rounded,
-      color: AppColors.links,
+      color: AppColors.ink,
       title: 'Link',
       subtitle: 'Save a URL with a note',
     ),
     (
       action: QuickAddAction.memory,
       icon: Icons.photo_library_rounded,
-      color: AppColors.memories,
+      color: AppColors.ink,
       title: 'Memory',
       subtitle: 'Keep photos somewhere safe',
     ),
     (
       action: QuickAddAction.password,
       icon: Icons.key_rounded,
-      color: AppColors.passwords,
+      color: AppColors.ink,
       title: 'Password',
       subtitle: 'Store an account login',
     ),
@@ -47,7 +47,7 @@ class QuickAddSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return GlassSheet(
+    return AppSheet(
       children: [
         Text('Add to your vault', style: text.headlineSmall),
         const SizedBox(height: AppSpacing.xs),

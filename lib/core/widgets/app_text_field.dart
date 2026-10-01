@@ -5,8 +5,8 @@ import '../theme/app_theme.dart';
 
 /// Flat frosted text field. The border lights up violet while focused and
 /// red when [errorText] is set.
-class GlassTextField extends StatefulWidget {
-  const GlassTextField({
+class AppTextField extends StatefulWidget {
+  const AppTextField({
     super.key,
     required this.controller,
     this.hint,
@@ -48,10 +48,10 @@ class GlassTextField extends StatefulWidget {
   final bool obscured;
 
   @override
-  State<GlassTextField> createState() => _GlassTextFieldState();
+  State<AppTextField> createState() => _AppTextFieldState();
 }
 
-class _GlassTextFieldState extends State<GlassTextField> {
+class _AppTextFieldState extends State<AppTextField> {
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
   bool _focused = false;
 
@@ -74,11 +74,12 @@ class _GlassTextFieldState extends State<GlassTextField> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final hasError = widget.errorText != null;
+    // Grey well at rest; a crisp ink outline on white while focused.
     final edge = hasError
-        ? AppColors.danger.withValues(alpha: 0.7)
+        ? AppColors.danger
         : _focused
-        ? AppColors.accent.withValues(alpha: 0.7)
-        : Colors.white.withValues(alpha: 0.08);
+        ? AppColors.ink
+        : AppColors.surface;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,8 +89,8 @@ class _GlassTextFieldState extends State<GlassTextField> {
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: Colors.white.withValues(alpha: _focused ? 0.06 : 0.04),
-            border: Border.all(color: edge, width: _focused ? 1.4 : 1),
+            color: _focused ? AppColors.background : AppColors.surface,
+            border: Border.all(color: edge, width: 1.5),
           ),
           child: Row(
             crossAxisAlignment: widget.maxLines > 1
@@ -106,9 +107,7 @@ class _GlassTextFieldState extends State<GlassTextField> {
                   child: Icon(
                     widget.prefixIcon,
                     size: 20,
-                    color: _focused
-                        ? AppColors.accentBright
-                        : AppColors.textMuted,
+                    color: _focused ? AppColors.ink : AppColors.textMuted,
                   ),
                 ),
               Expanded(

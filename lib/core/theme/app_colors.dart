@@ -1,41 +1,36 @@
 import 'package:flutter/material.dart';
 
-/// Obsidian palette — volcanic glass lit from within by Guardian violet.
+/// Obsidian palette — black ink on white paper.
+///
+/// Monochrome by design: greys carry hierarchy, red and green carry status,
+/// and the purple Guardian mascot is the only brand colour.
 abstract final class AppColors {
-  // Surfaces, from deepest to most raised. Faintly violet-tinted blacks.
-  static const background = Color(0xFF07060B);
-  static const surface = Color(0xFF121019);
-  static const surfaceRaised = Color(0xFF1A1724);
-  static const surfaceHighlight = Color(0xFF231F30);
-  static const border = Color(0xFF2B2638);
+  // Paper: page and surfaces, from flattest to most raised.
+  static const background = Colors.white;
+  static const surface = Color(0xFFF6F6F6);
+  static const surfaceRaised = Color(0xFFF0F0F0);
+  static const surfaceHighlight = Color(0xFFE8E8E8);
+  static const border = Color(0xFFE6E6E6);
 
-  // Text.
-  static const textPrimary = Color(0xFFF4F2FA);
-  static const textSecondary = Color(0xFFA6A1B8);
-  static const textMuted = Color(0xFF686377);
+  // Ink: text, icons and primary actions.
+  static const ink = Color(0xFF0A0A0A);
+  static const inkSoft = Color(0xFF262626);
+  static const textPrimary = ink;
+  static const textSecondary = Color(0xFF666666);
+  static const textMuted = Color(0xFFA3A3A3);
 
-  // Brand accent, matched to the Guardian mascot's glow.
-  static const accent = Color(0xFF9061F9);
-  static const accentBright = Color(0xFFC0A6FF);
-  static const accentDeep = Color(0xFF6A3DF0);
-  static const magenta = Color(0xFFC26BFF);
-  static const onAccent = Colors.white;
+  /// Content placed on [ink] surfaces (buttons, nav, inverted cards).
+  static const onInk = Colors.white;
+  static const onInkMuted = Color(0xFF8C8C8C);
 
-  static const accentGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFA47CFF), accentDeep],
+  /// The barely-there sheen on black buttons and the nav bar.
+  static const inkGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [inkSoft, ink],
   );
 
-  // Section accents — each vault area has its own hue.
-  static const links = Color(0xFF5CC8FF);
-  static const memories = Color(0xFFFF8FB1);
-  static const passwords = Color(0xFFA98BFF);
-
-  /// Starred items.
-  static const favorite = Color(0xFFFFC46B);
-
-  // Feedback.
-  static const danger = Color(0xFFFF5C70);
-  static const success = Color(0xFF3DDC97);
+  // Status — the only colours besides the mascot.
+  static const danger = Color(0xFFE5484D);
+  static const success = Color(0xFF1F9D55);
 }

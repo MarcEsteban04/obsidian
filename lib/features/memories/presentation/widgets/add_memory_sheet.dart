@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/glass_sheet.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/sheet_option_tile.dart';
 
 enum MemorySource { gallery, camera }
@@ -12,7 +12,7 @@ class AddMemorySheet extends StatelessWidget {
   const AddMemorySheet({super.key});
 
   static Future<MemorySource?> show(BuildContext context) {
-    return showGlassSheet<MemorySource>(
+    return showAppSheet<MemorySource>(
       context,
       builder: (_) => const AddMemorySheet(),
     );
@@ -22,7 +22,7 @@ class AddMemorySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return GlassSheet(
+    return AppSheet(
       children: [
         Text('Add memories', style: text.headlineSmall),
         const SizedBox(height: AppSpacing.xs),
@@ -33,7 +33,7 @@ class AddMemorySheet extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         SheetOptionTile(
           icon: Icons.photo_library_rounded,
-          color: AppColors.memories,
+          color: AppColors.ink,
           title: 'Choose from gallery',
           subtitle: 'Pick one or many photos',
           onTap: () => Navigator.pop(context, MemorySource.gallery),
@@ -41,7 +41,7 @@ class AddMemorySheet extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm + 2),
         SheetOptionTile(
           icon: Icons.photo_camera_rounded,
-          color: AppColors.links,
+          color: AppColors.ink,
           title: 'Take a photo',
           subtitle: 'Straight into the vault',
           onTap: () => Navigator.pop(context, MemorySource.camera),

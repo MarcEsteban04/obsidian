@@ -13,7 +13,7 @@ class ObsidianApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Obsidian',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => AutoLock(child: child!),
     );

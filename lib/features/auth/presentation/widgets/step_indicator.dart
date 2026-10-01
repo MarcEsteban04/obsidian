@@ -26,18 +26,9 @@ class StepIndicator extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(100),
-                gradient: i <= current ? AppColors.accentGradient : null,
                 color: i <= current
-                    ? null
-                    : Colors.white.withValues(alpha: 0.12),
-                boxShadow: i == current
-                    ? [
-                        BoxShadow(
-                          color: AppColors.accent.withValues(alpha: 0.6),
-                          blurRadius: 10,
-                        ),
-                      ]
-                    : null,
+                    ? AppColors.ink
+                    : AppColors.surfaceHighlight,
               ),
             ),
         ],

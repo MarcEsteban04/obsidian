@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../security/password_strength.dart';
+import '../theme/app_colors.dart';
 
 /// Four-segment bar that fills and recolours with password strength.
 class StrengthMeter extends StatelessWidget {
@@ -31,7 +32,7 @@ class StrengthMeter extends StatelessWidget {
                         borderRadius: BorderRadius.circular(100),
                         color: i < filled
                             ? strength.color
-                            : Colors.white.withValues(alpha: 0.08),
+                            : AppColors.surfaceHighlight,
                       ),
                     ),
                   ),

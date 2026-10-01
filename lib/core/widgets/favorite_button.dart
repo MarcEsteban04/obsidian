@@ -10,11 +10,15 @@ class FavoriteButton extends StatelessWidget {
     required this.isFavorite,
     required this.onPressed,
     this.size = 22,
+    this.activeColor = AppColors.ink,
   });
 
   final bool isFavorite;
   final VoidCallback onPressed;
   final double size;
+
+  /// Star colour when on; white for dark surfaces.
+  final Color activeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,7 @@ class FavoriteButton extends StatelessWidget {
               isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
               key: ValueKey(isFavorite),
               size: size,
-              color: isFavorite ? AppColors.favorite : AppColors.textMuted,
+              color: isFavorite ? activeColor : AppColors.textMuted,
             ),
           ),
         ),

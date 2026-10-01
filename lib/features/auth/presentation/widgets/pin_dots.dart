@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Glass capsule of PIN slots. Entered digits become glowing gems; the
-/// gems ripple while the PIN is being checked and turn red on rejection.
+/// Capsule of PIN slots. Entered digits fill with ink; while the PIN is
+/// being checked a wave rolls across them, and they turn red on rejection.
 class PinDots extends StatefulWidget {
   const PinDots({
     super.key,
@@ -25,7 +25,7 @@ class PinDots extends StatefulWidget {
 }
 
 class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
-  late final _ripple = AnimationController(
+  late final _wave = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
   );
@@ -33,10 +33,10 @@ class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(PinDots oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.busy && !_ripple.isAnimating) {
-      _ripple.repeat();
-    } else if (!widget.busy && _ripple.isAnimating) {
-      _ripple
+    if (widget.busy && !_wave.isAnimating) {
+      _wave.repeat();
+    } else if (!widget.busy && _wave.isAnimating) {
+      _wave
         ..stop()
         ..value = 0;
     }
@@ -44,33 +44,28 @@ class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _ripple.dispose();
+    _wave.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final typing = widget.filled > 0;
     final edge = widget.error
-        ? AppColors.danger.withValues(alpha: 0.6)
-        : typing
-        ? AppColors.accent.withValues(alpha: 0.4)
-        : Colors.white.withValues(alpha: 0.08);
-    final glow = widget.error
-        ? AppColors.danger.withValues(alpha: 0.28)
-        : AppColors.accent.withValues(alpha: typing ? 0.2 : 0);
+        ? AppColors.danger
+        : widget.filled > 0
+        ? AppColors.ink
+        : AppColors.border;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      duration: const Duration(milliseconds: 220),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: Colors.white.withValues(alpha: 0.035),
-        border: Border.all(color: edge),
-        boxShadow: [BoxShadow(color: glow, blurRadius: 28)],
+        borderRadius: BorderRadius.circular(100),
+        color: AppColors.background,
+        border: Border.all(color: edge, width: 1.5),
       ),
       child: AnimatedBuilder(
-        animation: _ripple,
+        animation: _wave,
         builder: (context, _) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -80,16 +75,15 @@ class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
                 child: _Slot(
                   active: i < widget.filled || widget.error,
                   error: widget.error,
-                  // Wave travelling left to right across the gems.
-                  pulse: widget.busy
-                      ? (math.sin(
-                                  (_ripple.value - i / widget.length) *
-                                      2 *
-                                      math.pi,
-                                ) +
-                                1) /
-                            2
-                      : 1,
+                  // A bump travelling left to right while checking.
+                  lift: widget.busy
+                      ? math.max(
+                          0,
+                          math.sin(
+                            (_wave.value - i / widget.length) * 2 * math.pi,
+                          ),
+                        )
+                      : 0,
                 ),
               ),
           ],
@@ -100,49 +94,35 @@ class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
 }
 
 class _Slot extends StatelessWidget {
-  const _Slot({required this.active, required this.error, required this.pulse});
+  const _Slot({required this.active, required this.error, required this.lift});
 
   final bool active;
   final bool error;
-  final double pulse;
+  final double lift;
 
   @override
   Widget build(BuildContext context) {
-    final color = error ? AppColors.danger : AppColors.accent;
+    final color = error ? AppColors.danger : AppColors.ink;
     return SizedBox.square(
       dimension: 16,
       child: Center(
-        child: AnimatedScale(
-          scale: active ? 1 : 0.7,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutBack,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: active
-                  ? (error
-                        ? const LinearGradient(
-                            colors: [Color(0xFFFF8A98), AppColors.danger],
-                          )
-                        : AppColors.accentGradient)
-                  : null,
-              border: active
-                  ? null
-                  : Border.all(
-                      color: AppColors.textMuted.withValues(alpha: 0.8),
-                      width: 1.5,
-                    ),
-              boxShadow: active
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.35 + 0.35 * pulse),
-                        blurRadius: 8 + 8 * pulse,
-                      ),
-                    ]
-                  : null,
+        child: Transform.translate(
+          offset: Offset(0, -4 * lift),
+          child: AnimatedScale(
+            scale: active ? 1 : 0.72,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutBack,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 15,
+              height: 15,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: active ? color : Colors.transparent,
+                border: active
+                    ? null
+                    : Border.all(color: AppColors.textMuted, width: 1.6),
+              ),
             ),
           ),
         ),

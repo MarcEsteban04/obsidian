@@ -49,41 +49,18 @@ class _QuickAddButtonState extends State<QuickAddButton> {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              gradient: AppColors.accentGradient,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+              borderRadius: BorderRadius.circular(size / 2),
+              gradient: AppColors.inkGradient,
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Glassy top highlight.
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.25),
-                          Colors.white.withValues(alpha: 0),
-                        ],
-                        stops: const [0, 0.5],
-                      ),
-                    ),
-                  ),
-                ),
-                AnimatedRotation(
-                  turns: widget.open ? 0.125 : 0,
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutBack,
-                  child: const Icon(
-                    Icons.add_rounded,
-                    size: 36,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
+            child: AnimatedRotation(
+              turns: widget.open ? 0.125 : 0,
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutBack,
+              child: const Icon(
+                Icons.add_rounded,
+                size: 34,
+                color: AppColors.onInk,
+              ),
             ),
           ),
         ),

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/glass_text_field.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/section_page.dart';
 import '../../../core/widgets/swipe_to_delete.dart';
 import '../application/links_controller.dart';
@@ -91,7 +91,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        GlassTextField(
+                        AppTextField(
                           controller: _search,
                           hint: 'Search titles, sites, notes',
                           prefixIcon: Icons.search_rounded,
@@ -157,9 +157,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
       return const [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.links),
-          ),
+          child: Center(child: CircularProgressIndicator(color: AppColors.ink)),
         ),
       ];
     }
@@ -170,7 +168,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
           child: Center(
             child: EmptyState(
               icon: Icons.link_rounded,
-              color: AppColors.links,
+              color: AppColors.ink,
               title: 'No links yet',
               message:
                   'Save articles, docs and sites you never want to lose, '
@@ -192,7 +190,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
               icon: favoritesOnly
                   ? Icons.star_outline_rounded
                   : Icons.search_off_rounded,
-              color: favoritesOnly ? AppColors.favorite : AppColors.links,
+              color: favoritesOnly ? AppColors.ink : AppColors.ink,
               title: favoritesOnly ? 'No favorites yet' : 'No matches',
               message: favoritesOnly
                   ? 'Tap the star on a link to pin it here.'

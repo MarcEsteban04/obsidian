@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/aurora_background.dart';
+import '../../../core/widgets/app_background.dart';
 import '../../memories/presentation/memory_actions.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/quick_add_button.dart';
@@ -57,7 +57,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       backgroundColor: AppColors.background,
       // Keep the floating nav pinned to the bottom; the keyboard covers it.
       resizeToAvoidBottomInset: false,
-      body: AuroraBackground(
+      body: AppBackground(
         child: Stack(
           children: [
             widget.navigationShell,

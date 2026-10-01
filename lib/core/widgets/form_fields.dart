@@ -52,14 +52,13 @@ class FavoriteToggle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        color: Colors.white.withValues(alpha: 0.04),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        color: AppColors.surface,
       ),
       child: Row(
         children: [
           Icon(
             value ? Icons.star_rounded : Icons.star_outline_rounded,
-            color: value ? AppColors.favorite : AppColors.textMuted,
+            color: value ? AppColors.ink : AppColors.textMuted,
           ),
           const SizedBox(width: 12),
           Expanded(

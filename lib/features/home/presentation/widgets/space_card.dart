@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/pressable.dart';
 
-/// Bento tile for one vault space, lit by its section colour.
+/// Bento tile for one vault space: ink icon tile, pale watermark glyph.
 /// [wide] lays it out as a horizontal strip instead of a tall tile.
 class SpaceCard extends StatelessWidget {
   const SpaceCard({
     super.key,
     required this.icon,
-    required this.color,
     required this.title,
     required this.caption,
     required this.onTap,
@@ -17,7 +16,6 @@ class SpaceCard extends StatelessWidget {
   });
 
   final IconData icon;
-  final Color color;
   final String title;
   final String caption;
   final VoidCallback onTap;
@@ -33,22 +31,21 @@ class SpaceCard extends StatelessWidget {
       height: 46,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
-        color: color.withValues(alpha: 0.16),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        color: AppColors.ink,
       ),
-      child: Icon(icon, color: color, size: 23),
+      child: Icon(icon, color: AppColors.onInk, size: 22),
     );
     final arrow = Container(
       width: 32,
       height: 32,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: 0.06),
+        border: Border.all(color: AppColors.border),
       ),
       child: const Icon(
         Icons.arrow_outward_rounded,
         size: 17,
-        color: AppColors.textSecondary,
+        color: AppColors.ink,
       ),
     );
     final labels = Column(
@@ -77,38 +74,13 @@ class SpaceCard extends StatelessWidget {
           height: wide ? 96 : 168,
           decoration: BoxDecoration(
             borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.surfaceRaised.withValues(alpha: 0.92),
-                AppColors.surface.withValues(alpha: 0.92),
-              ],
-            ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            color: AppColors.background,
+            border: Border.all(color: AppColors.border),
           ),
           child: ClipRRect(
             borderRadius: radius,
             child: Stack(
               children: [
-                // Coloured light pooling in the top-left corner.
-                Positioned(
-                  top: -60,
-                  left: -60,
-                  child: Container(
-                    width: 180,
-                    height: 180,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          color.withValues(alpha: 0.26),
-                          color.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
                 // Oversized watermark glyph.
                 Positioned(
                   right: wide ? 44 : -18,
@@ -118,7 +90,7 @@ class SpaceCard extends StatelessWidget {
                     child: Icon(
                       icon,
                       size: wide ? 100 : 112,
-                      color: color.withValues(alpha: 0.07),
+                      color: AppColors.surface,
                     ),
                   ),
                 ),

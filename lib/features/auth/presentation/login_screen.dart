@@ -128,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ? PinKeypadAction(
                 icon: Icons.fingerprint_rounded,
                 label: 'Unlock with biometrics',
-                color: AppColors.accentBright,
+                color: AppColors.ink,
                 onTap: _auth.unlockWithBiometrics,
               )
             : null,

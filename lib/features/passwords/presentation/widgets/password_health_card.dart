@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../application/password_health.dart';
 
-/// At-a-glance security overview: saved, weak and reused counts.
+/// Ink overview card: saved, weak and reused counts at a glance.
 class PasswordHealthCard extends StatelessWidget {
   const PasswordHealthCard({super.key, required this.health});
 
@@ -19,15 +19,7 @@ class PasswordHealthCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.passwords.withValues(alpha: 0.14),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        border: Border.all(color: AppColors.passwords.withValues(alpha: 0.25)),
+        gradient: AppColors.inkGradient,
       ),
       child: Column(
         children: [
@@ -38,7 +30,7 @@ class PasswordHealthCard extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(13),
-                  color: tone.withValues(alpha: 0.14),
+                  color: tone.withValues(alpha: 0.18),
                 ),
                 child: Icon(
                   healthy
@@ -57,6 +49,7 @@ class PasswordHealthCard extends StatelessWidget {
                       'Vault health',
                       style: text.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
+                        color: AppColors.onInk,
                       ),
                     ),
                     Text(
@@ -66,7 +59,7 @@ class PasswordHealthCard extends StatelessWidget {
                                 '${health.attentionCount == 1 ? 'login needs' : 'logins need'} '
                                 'attention.',
                       style: text.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.onInkMuted,
                       ),
                     ),
                   ],
@@ -80,7 +73,7 @@ class PasswordHealthCard extends StatelessWidget {
               _Stat(
                 label: 'Saved',
                 value: health.total,
-                color: AppColors.textPrimary,
+                color: AppColors.onInk,
               ),
               const _Divider(),
               _Stat(
@@ -128,7 +121,7 @@ class _Stat extends StatelessWidget {
           ),
           Text(
             label,
-            style: text.labelMedium?.copyWith(color: AppColors.textMuted),
+            style: text.labelMedium?.copyWith(color: AppColors.onInkMuted),
           ),
         ],
       ),
@@ -144,7 +137,7 @@ class _Divider extends StatelessWidget {
     return Container(
       width: 1,
       height: 34,
-      color: Colors.white.withValues(alpha: 0.08),
+      color: Colors.white.withValues(alpha: 0.12),
     );
   }
 }

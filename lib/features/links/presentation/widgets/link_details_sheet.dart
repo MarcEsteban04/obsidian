@@ -8,8 +8,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/relative_date.dart';
 import '../../../../core/widgets/copy_icon_button.dart';
 import '../../../../core/widgets/favorite_button.dart';
-import '../../../../core/widgets/glass_sheet.dart';
-import '../../../../core/widgets/glow_button.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/letter_avatar.dart';
 import '../../../../core/widgets/square_action_button.dart';
 import '../../application/links_controller.dart';
@@ -23,7 +23,7 @@ class LinkDetailsSheet extends ConsumerWidget {
   final int linkId;
 
   static Future<void> show(BuildContext context, LinkItem link) {
-    return showGlassSheet<void>(
+    return showAppSheet<void>(
       context,
       builder: (_) => LinkDetailsSheet(linkId: link.id!),
     );
@@ -42,7 +42,7 @@ class LinkDetailsSheet extends ConsumerWidget {
 
     final edited = link.updatedAt.difference(link.createdAt).inSeconds > 1;
 
-    return GlassSheet(
+    return AppSheet(
       children: [
         Row(
           children: [
@@ -65,7 +65,7 @@ class LinkDetailsSheet extends ConsumerWidget {
                   Text(
                     link.host,
                     style: text.bodyMedium?.copyWith(
-                      color: AppColors.links,
+                      color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -104,10 +104,9 @@ class LinkDetailsSheet extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: GlowButton(
+              child: PrimaryButton(
                 label: 'Open link',
                 icon: Icons.open_in_new_rounded,
-                glow: false,
                 onPressed: () => LinkActions.open(context, link),
               ),
             ),
@@ -151,8 +150,8 @@ class _UrlBox extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: Colors.white.withValues(alpha: 0.04),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [

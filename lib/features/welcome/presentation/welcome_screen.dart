@@ -6,18 +6,18 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/aurora_background.dart';
-import '../../../core/widgets/glass_panel.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/obsidian_mark.dart';
+import '../../../core/widgets/paper_panel.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/reveal.dart';
 import 'vault_pillars.dart';
 import 'widgets/guardian_hero.dart';
 import 'widgets/pillar_chips.dart';
 import 'widgets/pillar_headline.dart';
 
-/// First-run introduction: the Guardian mascot over a living aurora, and a
-/// glass panel that cycles through what the vault protects.
+/// First-run introduction: the Guardian on a quiet stage, above an ink
+/// panel that cycles through what the vault protects.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -82,7 +82,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -105,7 +105,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
                 child: _reveal(
                   0.2,
-                  GlassPanel(
+                  PaperPanel(
+                    inverted: true,
                     padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +123,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             'Links, photos and passwords in one private '
                             'vault, locked behind your PIN.',
                             style: text.bodyLarge?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: AppColors.onInkMuted,
                               height: 1.45,
                             ),
                           ),
@@ -138,8 +139,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         const SizedBox(height: AppSpacing.xl),
                         _reveal(
                           0.56,
-                          GlowButton(
+                          PrimaryButton(
                             label: 'Get started',
+                            inverted: true,
                             onPressed: () => context.push(AppRoutes.setup),
                           ),
                         ),
@@ -173,44 +175,37 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const ObsidianMark(size: 26, glow: false),
+          const ObsidianMark(size: 26),
           const SizedBox(width: 10),
           Text(
             'Obsidian',
             style: text.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+              letterSpacing: -0.3,
             ),
           ),
           const Spacer(),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
-              color: Colors.white.withValues(alpha: 0.05),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              color: AppColors.background,
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
                 Container(
                   width: 7,
                   height: 7,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.success,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.success.withValues(alpha: 0.7),
-                        blurRadius: 8,
-                      ),
-                    ],
                   ),
                 ),
                 const SizedBox(width: 7),
                 Text(
                   'Offline vault',
                   style: text.labelMedium?.copyWith(
-                    color: AppColors.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -234,13 +229,13 @@ class _Footnote extends StatelessWidget {
         const Icon(
           Icons.verified_user_outlined,
           size: 14,
-          color: AppColors.textMuted,
+          color: AppColors.onInkMuted,
         ),
         const SizedBox(width: 6),
         Text(
           'No account · No cloud · Just you',
           style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(color: AppColors.textMuted),
+              ?.copyWith(color: AppColors.onInkMuted),
         ),
       ],
     );

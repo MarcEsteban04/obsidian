@@ -136,40 +136,44 @@ class _GuardianHeroState extends State<GuardianHero>
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
-            // Slowly turning god-rays behind everything.
+            // Slowly turning orbit rings behind everything.
             Positioned.fill(
+              // Clipped so the rings never run under the top bar or panel.
               child: IgnorePointer(
-                child: CustomPaint(painter: _RaysPainter(_rays, width)),
+                child: ClipRect(
+                  child: CustomPaint(painter: _OrbitPainter(_rays, width)),
+                ),
               ),
             ),
-            // Breathing aura.
+            // Breathing stage disc.
             AnimatedBuilder(
               animation: _idle,
               builder: (context, _) {
                 final pulse = (math.sin(_idle.value * 2 * math.pi) + 1) / 2;
                 return IgnorePointer(
-                  child: Container(
-                    width: width * 1.1,
-                    height: width * 1.1,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          AppColors.accent.withValues(
-                            alpha: 0.3 + 0.15 * pulse,
-                          ),
-                          AppColors.accentDeep.withValues(alpha: 0.08),
-                          AppColors.accentDeep.withValues(alpha: 0),
-                        ],
-                        stops: const [0, 0.55, 1],
+                  child: Transform.scale(
+                    scale: 0.97 + 0.03 * pulse,
+                    child: Container(
+                      width: width * 0.86,
+                      height: width * 0.86,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.surface,
+                        border: Border.all(color: AppColors.border),
                       ),
                     ),
                   ),
                 );
               },
             ),
-            const Positioned.fill(child: SparkleField(count: 22, seed: 11)),
-            // Pool of light + shadow on the "floor", shrinking as it rises.
+            const Positioned.fill(
+              child: SparkleField(
+                count: 18,
+                seed: 11,
+                color: AppColors.textMuted,
+              ),
+            ),
+            // Flat contact shadow on the "floor", shrinking as it rises.
             Positioned(
               top: mascotTop + height * 0.9,
               child: AnimatedBuilder(
@@ -178,25 +182,15 @@ class _GuardianHeroState extends State<GuardianHero>
                   final lift =
                       (math.sin(_idle.value * 2 * math.pi) + 1) / 2 +
                       _hop.transform(_poke.value) / 30;
-                  final scale = 1 - 0.12 * lift.clamp(0, 1.5);
+                  final scale = 1 - 0.14 * lift.clamp(0, 1.5);
                   return Transform.scale(
                     scaleX: scale,
                     child: Container(
-                      width: width * 0.6,
-                      height: 26,
+                      width: width * 0.5,
+                      height: 14,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(100),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.accent.withValues(alpha: 0.45),
-                            blurRadius: 30,
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.6),
-                            blurRadius: 14,
-                            spreadRadius: -4,
-                          ),
-                        ],
+                        color: AppColors.surfaceHighlight,
                       ),
                     ),
                   );
@@ -278,90 +272,62 @@ class _SpeechBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.45)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.35),
-            blurRadius: 24,
-          ),
-        ],
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(100),
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(color: AppColors.onInk, fontWeight: FontWeight.w700),
       ),
     );
   }
 }
 
-/// Soft rotating rays of violet light, fading out towards the edges.
-class _RaysPainter extends CustomPainter {
-  _RaysPainter(this.animation, this.heroWidth) : super(repaint: animation);
+/// Three hairline orbits turning at different speeds, each carrying a few
+/// small ink beads, like a calm planetarium around the Guardian.
+class _OrbitPainter extends CustomPainter {
+  _OrbitPainter(this.animation, this.heroWidth) : super(repaint: animation);
 
   final Animation<double> animation;
   final double heroWidth;
 
-  static const _rayCount = 12;
-
-  static final (List<Color>, List<double>) _sweep = () {
-    final colors = <Color>[];
-    final stops = <double>[];
-    for (var i = 0; i < _rayCount; i++) {
-      colors
-        ..add(AppColors.accent.withValues(alpha: 0))
-        ..add(AppColors.accent.withValues(alpha: 0.13));
-      stops
-        ..add(i / _rayCount)
-        ..add((i + 0.5) / _rayCount);
-    }
-    colors.add(AppColors.accent.withValues(alpha: 0));
-    stops.add(1);
-    return (colors, stops);
-  }();
+  // Radius (× hero width), turns per cycle (sign = direction), bead count.
+  static const _orbits = [
+    (radius: 0.5, speed: 1, beads: 2),
+    (radius: 0.61, speed: -1, beads: 3),
+    (radius: 0.72, speed: 2, beads: 1),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = heroWidth * 0.85;
-    final rect = Rect.fromCircle(center: Offset.zero, radius: radius);
+    final center = Offset(size.width / 2, size.height / 2);
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = AppColors.border;
 
-    canvas
-      ..save()
-      ..translate(size.width / 2, size.height / 2)
-      ..rotate(animation.value * 2 * math.pi)
-      ..saveLayer(rect, Paint());
-    canvas
-      ..drawCircle(
-        Offset.zero,
-        radius,
-        Paint()
-          ..shader = SweepGradient(
-            colors: _sweep.$1,
-            stops: _sweep.$2,
-          ).createShader(rect),
-      )
-      ..drawCircle(
-        Offset.zero,
-        radius,
-        Paint()
-          ..blendMode = BlendMode.dstIn
-          ..shader = const RadialGradient(
-            colors: [Colors.white, Colors.white, Colors.transparent],
-            stops: [0, 0.3, 1],
-          ).createShader(rect),
-      )
-      ..restore()
-      ..restore();
+    for (final (i, orbit) in _orbits.indexed) {
+      final r = orbit.radius * heroWidth;
+      canvas.drawCircle(center, r, ring);
+
+      final turn = animation.value * orbit.speed * 2 * math.pi;
+      for (var b = 0; b < orbit.beads; b++) {
+        final angle = turn + b * 2 * math.pi / orbit.beads + i;
+        final bead = center + Offset(math.cos(angle), math.sin(angle)) * r;
+        canvas.drawCircle(
+          bead,
+          i == 1 ? 3.5 : 2.5,
+          Paint()..color = i == 1 ? AppColors.ink : AppColors.textMuted,
+        );
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(_RaysPainter oldDelegate) =>
+  bool shouldRepaint(_OrbitPainter oldDelegate) =>
       oldDelegate.heroWidth != heroWidth;
 }
 
@@ -372,9 +338,9 @@ class _BurstPainter extends CustomPainter {
   final Animation<double> animation;
 
   static const _colors = [
-    AppColors.accentBright,
-    AppColors.memories,
-    AppColors.links,
+    AppColors.ink,
+    AppColors.textMuted,
+    AppColors.inkSoft,
   ];
 
   static final _particles = List.generate(16, (i) {

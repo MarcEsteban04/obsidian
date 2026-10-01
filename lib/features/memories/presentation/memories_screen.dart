@@ -8,7 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/filter_pill.dart';
-import '../../../core/widgets/glass_icon_button.dart';
+import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/section_page.dart';
 import '../application/memories_controller.dart';
 import '../domain/memory_item.dart';
@@ -76,7 +76,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                       : '${items.length} '
                             '${items.length == 1 ? 'photo' : 'photos'}, '
                             'encrypted on this phone.',
-                  trailing: GlassIconButton(
+                  trailing: CircleIconButton(
                     icon: Icons.add_photo_alternate_outlined,
                     tooltip: 'Add memories',
                     onPressed: () => MemoryActions.add(context, ref),
@@ -115,7 +115,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                         label: 'All',
                         count: items.length,
                         active: !_favoritesOnly,
-                        color: AppColors.memories,
+                        color: AppColors.ink,
                         onTap: () => setState(() => _favoritesOnly = false),
                       ),
                       FilterPill(
@@ -123,7 +123,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                         icon: Icons.star_rounded,
                         count: favorites,
                         active: _favoritesOnly,
-                        color: AppColors.favorite,
+                        color: AppColors.ink,
                         onTap: () => setState(() => _favoritesOnly = true),
                       ),
                     ],
@@ -146,7 +146,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
               const SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: CircularProgressIndicator(color: AppColors.memories),
+                  child: CircularProgressIndicator(color: AppColors.ink),
                 ),
               )
             else if (items.isEmpty && progress == null)
@@ -155,7 +155,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                 child: Center(
                   child: EmptyState(
                     icon: Icons.photo_library_rounded,
-                    color: AppColors.memories,
+                    color: AppColors.ink,
                     title: 'No memories yet',
                     message:
                         'Tuck away the photos you treasure, kept apart from '
@@ -171,7 +171,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
                   child: EmptyState(
                     compact: true,
                     icon: Icons.star_outline_rounded,
-                    color: AppColors.favorite,
+                    color: AppColors.ink,
                     title: 'No favorites yet',
                     message: 'Open a photo and tap the star to pin it here.',
                   ),

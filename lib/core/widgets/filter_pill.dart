@@ -4,13 +4,15 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 
 /// Selectable filter pill with an optional icon and live count badge.
+/// Active pills turn solid ink, or solid [color] when a status colour is
+/// given (e.g. red for "Needs attention").
 class FilterPill extends StatelessWidget {
   const FilterPill({
     super.key,
     required this.label,
     required this.active,
-    required this.color,
     required this.onTap,
+    this.color = AppColors.ink,
     this.count,
     this.icon,
   });
@@ -25,6 +27,7 @@ class FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final foreground = active ? AppColors.onInk : AppColors.ink;
 
     return Semantics(
       button: true,
@@ -35,42 +38,26 @@ class FilterPill extends StatelessWidget {
           onTap();
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          padding: EdgeInsets.fromLTRB(14, 8, count == null ? 14 : 8, 8),
+          padding: EdgeInsets.fromLTRB(14, 9, count == null ? 14 : 9, 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(100),
-            color: active
-                ? color.withValues(alpha: 0.14)
-                : Colors.white.withValues(alpha: 0.04),
-            border: Border.all(
-              color: active
-                  ? color.withValues(alpha: 0.5)
-                  : Colors.white.withValues(alpha: 0.08),
-            ),
+            color: active ? color : AppColors.background,
+            border: Border.all(color: active ? color : AppColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 16,
-                  color: active ? color : AppColors.textSecondary,
-                ),
+                Icon(icon, size: 16, color: foreground),
                 const SizedBox(width: 5),
               ],
-              Text(
-                label,
-                style: text.labelLarge?.copyWith(
-                  color: active
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                ),
-              ),
+              Text(label, style: text.labelLarge?.copyWith(color: foreground)),
               if (count != null) ...[
                 const SizedBox(width: 8),
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
                   constraints: const BoxConstraints(minWidth: 22),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -79,15 +66,15 @@ class FilterPill extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(100),
                     color: active
-                        ? color.withValues(alpha: 0.22)
-                        : Colors.white.withValues(alpha: 0.06),
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : AppColors.surface,
                   ),
                   child: Text(
                     '$count',
                     textAlign: TextAlign.center,
                     style: text.labelSmall?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: active ? color : AppColors.textMuted,
+                      color: active ? AppColors.onInk : AppColors.textSecondary,
                     ),
                   ),
                 ),

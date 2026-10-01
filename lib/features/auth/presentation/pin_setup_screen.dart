@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/aurora_background.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../application/auth_controller.dart';
 import 'widgets/pin_entry.dart';
 import 'widgets/pin_screen_layout.dart';
@@ -150,7 +150,7 @@ class _BiometricsStep extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.page),
@@ -176,7 +176,7 @@ class _BiometricsStep extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                GlowButton(
+                PrimaryButton(
                   label: 'Enable biometrics',
                   icon: Icons.fingerprint_rounded,
                   onPressed: busy ? null : onEnable,
@@ -247,8 +247,8 @@ class _FingerprintOrbState extends State<_FingerprintOrb>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.accent.withValues(
-                          alpha: 0.45 * math.pow(1 - t, 2).toDouble(),
+                        color: AppColors.ink.withValues(
+                          alpha: 0.35 * math.pow(1 - t, 2).toDouble(),
                         ),
                         width: 1.5,
                       ),
@@ -262,30 +262,14 @@ class _FingerprintOrbState extends State<_FingerprintOrb>
         child: Container(
           width: _size,
           height: _size,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.accent.withValues(alpha: 0.35),
-                AppColors.accentDeep.withValues(alpha: 0.15),
-              ],
-            ),
-            border: Border.all(
-              color: AppColors.accentBright.withValues(alpha: 0.45),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.45),
-                blurRadius: 48,
-              ),
-            ],
+            color: AppColors.ink,
           ),
           child: const Icon(
             Icons.fingerprint_rounded,
-            size: 60,
-            color: AppColors.accentBright,
+            size: 58,
+            color: AppColors.onInk,
           ),
         ),
       ),

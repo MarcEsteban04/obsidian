@@ -42,37 +42,35 @@ class EmptyState extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      color.withValues(alpha: 0.28),
-                      color.withValues(alpha: 0),
-                    ],
+              // Concentric hairline rings, like ripples around the tile.
+              for (final scale in [1.0, 0.76, 0.52])
+                Container(
+                  width: orb * scale,
+                  height: orb * scale,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scale == 0.52 ? AppColors.surface : null,
+                    border: Border.all(
+                      color: AppColors.border.withValues(
+                        alpha: scale == 1.0 ? 0.6 : 1,
+                      ),
+                    ),
                   ),
                 ),
-                child: const SizedBox.expand(),
-              ),
               Positioned.fill(
-                child: SparkleField(count: compact ? 6 : 10, color: color),
+                child: SparkleField(
+                  count: compact ? 5 : 8,
+                  color: AppColors.textMuted,
+                ),
               ),
               Container(
-                width: tile,
-                height: tile,
+                width: tile * 0.72,
+                height: tile * 0.72,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(tile / 3),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      color.withValues(alpha: 0.24),
-                      color.withValues(alpha: 0.06),
-                    ],
-                  ),
-                  border: Border.all(color: color.withValues(alpha: 0.4)),
+                  borderRadius: BorderRadius.circular(tile / 4),
+                  color: color,
                 ),
-                child: Icon(icon, size: tile * 0.46, color: color),
+                child: Icon(icon, size: tile * 0.34, color: AppColors.onInk),
               ),
             ],
           ),
@@ -97,20 +95,16 @@ class EmptyState extends StatelessWidget {
         if (hint != null) ...[
           const SizedBox(height: AppSpacing.xl),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
-              color: Colors.white.withValues(alpha: 0.05),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              color: AppColors.background,
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.add_rounded,
-                  size: 16,
-                  color: AppColors.accentBright,
-                ),
+                const Icon(Icons.add_rounded, size: 16, color: AppColors.ink),
                 const SizedBox(width: 6),
                 Text(
                   hint!,

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/aurora_background.dart';
-import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/guardian_avatar.dart';
 
-/// Shared frame for PIN screens: aurora backdrop, glass top bar with an
+/// Shared frame for PIN screens: dotted paper backdrop, a top bar with an
 /// optional back button and step indicator, the Guardian, title, an
 /// animated status line, and the keypad below.
 class PinScreenLayout extends StatelessWidget {
@@ -41,7 +41,7 @@ class PinScreenLayout extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
@@ -55,7 +55,7 @@ class PinScreenLayout extends StatelessWidget {
                         dimension: 46,
                         child: onBack == null
                             ? null
-                            : GlassIconButton(
+                            : CircleIconButton(
                                 icon: Icons.arrow_back_rounded,
                                 tooltip: 'Back',
                                 onPressed: onBack!,

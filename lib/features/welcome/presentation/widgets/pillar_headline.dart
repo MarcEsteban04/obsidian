@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/gradient_text.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../vault_pillars.dart';
 
 /// `Guard your {links|memories|passwords}.` — the last word rolls between
-/// pillars, tinted in each pillar's colour.
+/// pillars in white, over a quieter grey lead-in. Sits on an ink panel.
 class PillarHeadline extends StatelessWidget {
   const PillarHeadline({super.key, required this.pillar});
 
@@ -29,7 +29,10 @@ class PillarHeadline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Guard your', style: style),
+          Text(
+            'Guard your',
+            style: style?.copyWith(color: AppColors.onInkMuted),
+          ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 480),
             switchInCurve: Curves.easeOutCubic,
@@ -62,16 +65,10 @@ class PillarHeadline extends StatelessWidget {
                 child: child,
               );
             },
-            child: GradientText(
+            child: Text(
               '${pillar.word}.',
               key: currentKey,
-              style: style,
-              gradient: LinearGradient(
-                colors: [
-                  pillar.color,
-                  Color.lerp(pillar.color, Colors.white, 0.5)!,
-                ],
-              ),
+              style: style?.copyWith(color: AppColors.onInk),
             ),
           ),
         ],

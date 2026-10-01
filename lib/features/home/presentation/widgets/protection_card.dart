@@ -25,8 +25,8 @@ class ProtectionCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        color: AppColors.surface.withValues(alpha: 0.88),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        color: AppColors.background,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -92,7 +92,7 @@ class _ProtectionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final color = on ? AppColors.success : AppColors.textMuted;
+    final color = on ? AppColors.ink : AppColors.textMuted;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
@@ -104,7 +104,7 @@ class _ProtectionRow extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(13),
-              color: color.withValues(alpha: 0.13),
+              color: AppColors.surface,
             ),
             child: Icon(icon, size: 20, color: color),
           ),

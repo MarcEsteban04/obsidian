@@ -13,8 +13,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/relative_date.dart';
 import '../../../../core/widgets/copy_icon_button.dart';
 import '../../../../core/widgets/favorite_button.dart';
-import '../../../../core/widgets/glass_sheet.dart';
-import '../../../../core/widgets/glow_button.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/letter_avatar.dart';
 import '../../../../core/widgets/square_action_button.dart';
 import '../../application/password_health.dart';
@@ -34,7 +34,7 @@ class PasswordDetailsSheet extends ConsumerStatefulWidget {
   static const revealFor = Duration(seconds: 30);
 
   static Future<void> show(BuildContext context, PasswordEntry entry) {
-    return showGlassSheet<void>(
+    return showAppSheet<void>(
       context,
       builder: (_) => PasswordDetailsSheet(entryId: entry.id!),
     );
@@ -80,7 +80,7 @@ class _PasswordDetailsSheetState extends ConsumerState<PasswordDetailsSheet> {
     final reusedWith = ref.watch(passwordHealthProvider).reuseCounts[entry.id];
     final subtitle = entry.host.isNotEmpty ? entry.host : entry.username;
 
-    return GlassSheet(
+    return AppSheet(
       children: [
         Row(
           children: [
@@ -106,7 +106,7 @@ class _PasswordDetailsSheetState extends ConsumerState<PasswordDetailsSheet> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodyMedium?.copyWith(
-                        color: AppColors.passwords,
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -182,7 +182,7 @@ class _PasswordDetailsSheetState extends ConsumerState<PasswordDetailsSheet> {
                 label: 'Website',
                 value: Text(
                   entry.host,
-                  style: text.bodyLarge?.copyWith(color: AppColors.links),
+                  style: text.bodyLarge?.copyWith(color: AppColors.ink),
                 ),
                 actions: [
                   _RowAction(
@@ -237,10 +237,9 @@ class _PasswordDetailsSheetState extends ConsumerState<PasswordDetailsSheet> {
         Row(
           children: [
             Expanded(
-              child: GlowButton(
+              child: PrimaryButton(
                 label: 'Copy password',
                 icon: Icons.copy_rounded,
-                glow: false,
                 onPressed: () {
                   // Close first so the "copied" snackbar isn't hidden
                   // behind this sheet.
@@ -288,8 +287,8 @@ class _FieldGroup extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        color: Colors.white.withValues(alpha: 0.04),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -352,7 +351,7 @@ class _RowAction extends StatelessWidget {
         HapticFeedback.selectionClick();
         onTap();
       },
-      icon: Icon(icon, size: 20, color: AppColors.accentBright),
+      icon: Icon(icon, size: 20, color: AppColors.ink),
     );
   }
 }

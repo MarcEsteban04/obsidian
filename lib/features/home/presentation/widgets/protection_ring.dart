@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Circular gauge that sweeps up to [value] (0–1) with a shield inside.
+/// White gauge on ink that sweeps up to [value] (0–1), shield inside.
 class ProtectionRing extends StatelessWidget {
   const ProtectionRing({super.key, required this.value, this.size = 52});
 
@@ -24,7 +24,7 @@ class ProtectionRing extends StatelessWidget {
         child: Icon(
           Icons.shield_rounded,
           size: size * 0.4,
-          color: AppColors.accentBright,
+          color: AppColors.onInk,
         ),
       ),
     );
@@ -49,7 +49,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = _stroke
-        ..color = Colors.white.withValues(alpha: 0.08),
+        ..color = Colors.white.withValues(alpha: 0.14),
     );
     if (progress <= 0) return;
 
@@ -62,10 +62,7 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = _stroke
         ..strokeCap = StrokeCap.round
-        ..shader = const SweepGradient(
-          colors: [AppColors.accentBright, AppColors.magenta, AppColors.accent],
-          transform: GradientRotation(-math.pi / 2),
-        ).createShader(rect),
+        ..color = AppColors.onInk,
     );
   }
 

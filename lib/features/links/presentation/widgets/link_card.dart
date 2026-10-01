@@ -33,8 +33,8 @@ class LinkCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          color: AppColors.surface.withValues(alpha: 0.9),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          color: AppColors.background,
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +62,7 @@ class LinkCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodySmall?.copyWith(
-                            color: AppColors.links,
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

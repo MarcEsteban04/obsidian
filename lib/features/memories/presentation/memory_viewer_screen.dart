@@ -9,7 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/favorite_button.dart';
-import '../../../core/widgets/glass_icon_button.dart';
+import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/pressable.dart';
 import '../application/memories_controller.dart';
 import '../application/memory_images.dart';
@@ -108,7 +108,8 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
               alignment: Alignment.topCenter,
               child: Row(
                 children: [
-                  GlassIconButton(
+                  CircleIconButton(
+                    onDark: true,
                     icon: Icons.close_rounded,
                     tooltip: 'Close',
                     onPressed: () => context.pop(),
@@ -121,13 +122,14 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
                           RelativeDate.full(item.createdAt),
                           style: text.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
+                            color: AppColors.onInk,
                           ),
                         ),
                         Text(
                           '${index + 1} of ${items.length} · '
                           '${_size(item.sizeBytes)}',
                           style: text.labelMedium?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: AppColors.onInkMuted,
                           ),
                         ),
                       ],
@@ -136,6 +138,7 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
                   _GlassCircle(
                     child: FavoriteButton(
                       size: 24,
+                      activeColor: AppColors.onInk,
                       isFavorite: item.isFavorite,
                       onPressed: () => ref
                           .read(memoriesControllerProvider.notifier)
@@ -362,9 +365,7 @@ class _CaptionBar extends StatelessWidget {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: text.bodyMedium?.copyWith(
-                          color: empty
-                              ? AppColors.textMuted
-                              : AppColors.textPrimary,
+                          color: empty ? AppColors.onInkMuted : AppColors.onInk,
                           height: 1.4,
                         ),
                       ),
@@ -373,7 +374,7 @@ class _CaptionBar extends StatelessWidget {
                     const Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      color: AppColors.textSecondary,
+                      color: AppColors.onInkMuted,
                     ),
                   ],
                 ),
@@ -381,7 +382,8 @@ class _CaptionBar extends StatelessWidget {
             ),
           ),
         ),
-        GlassIconButton(
+        CircleIconButton(
+          onDark: true,
           icon: Icons.delete_outline_rounded,
           tooltip: 'Delete memory',
           size: 52,

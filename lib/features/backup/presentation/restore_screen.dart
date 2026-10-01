@@ -11,8 +11,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/form_fields.dart';
-import '../../../core/widgets/glass_text_field.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
@@ -180,16 +180,15 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     return FlowScaffold(
       title: 'Restore',
       onClose: () => context.pop(),
-      action: GlowButton(
+      action: PrimaryButton(
         label: _busy ? 'Reading…' : 'Choose backup file',
         icon: Icons.folder_open_rounded,
-        glow: false,
         onPressed: _busy ? null : _pickFile,
       ),
       children: [
         const FlowHero(
           icon: Icons.settings_backup_restore_rounded,
-          color: AppColors.links,
+          color: AppColors.ink,
           title: 'Restore from a backup',
           message:
               'Pick an Obsidian backup file, unlock it with its password, '
@@ -211,23 +210,22 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     return FlowScaffold(
       title: 'Restore',
       onClose: _busy ? null : _back,
-      action: GlowButton(
+      action: PrimaryButton(
         label: _busy ? 'Unlocking…' : 'Unlock backup',
         icon: Icons.lock_open_rounded,
-        glow: false,
         onPressed: _busy || _password.text.isEmpty ? null : _unlock,
       ),
       children: [
         FlowHero(
           icon: Icons.lock_rounded,
-          color: AppColors.links,
+          color: AppColors.ink,
           title: 'Enter backup password',
           message: _fileName ?? 'Backup file',
           busy: _busy,
         ),
         const SizedBox(height: AppSpacing.xl + 4),
         const FieldLabel('Backup password'),
-        GlassTextField(
+        AppTextField(
           controller: _password,
           secret: true,
           obscured: _obscured,
@@ -267,10 +265,9 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     return FlowScaffold(
       title: 'Restore',
       onClose: _back,
-      action: GlowButton(
+      action: PrimaryButton(
         label: 'Replace my vault',
         icon: Icons.settings_backup_restore_rounded,
-        glow: false,
         onPressed: _restore,
       ),
       children: [
@@ -285,21 +282,21 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
           rows: [
             (
               icon: Icons.link_rounded,
-              color: AppColors.links,
+              color: AppColors.ink,
               label: 'Links',
               backup: c.links.length,
               now: current.links,
             ),
             (
               icon: Icons.key_rounded,
-              color: AppColors.passwords,
+              color: AppColors.ink,
               label: 'Passwords',
               backup: c.passwords.length,
               now: current.passwords,
             ),
             (
               icon: Icons.photo_library_rounded,
-              color: AppColors.memories,
+              color: AppColors.ink,
               label: 'Memories',
               backup: c.memories.length,
               now: current.memories,
@@ -330,7 +327,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         const SizedBox(height: AppSpacing.xxxl),
         FlowHero(
           icon: Icons.settings_backup_restore_rounded,
-          color: AppColors.links,
+          color: AppColors.ink,
           title: 'Restoring your vault…',
           message: total == 0
               ? 'Almost there.'
@@ -358,8 +355,8 @@ class _Comparison extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        color: AppColors.surface.withValues(alpha: 0.88),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        color: AppColors.background,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [

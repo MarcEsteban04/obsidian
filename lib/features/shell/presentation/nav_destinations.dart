@@ -25,24 +25,24 @@ const navDestinations = [
     label: 'Home',
     icon: Icons.home_outlined,
     activeIcon: Icons.home_rounded,
-    color: AppColors.accentBright,
+    color: AppColors.ink,
   ),
   NavDestination(
     label: 'Links',
     icon: Icons.link_rounded,
     activeIcon: Icons.link_rounded,
-    color: AppColors.links,
+    color: AppColors.ink,
   ),
   NavDestination(
     label: 'Memories',
     icon: Icons.photo_library_outlined,
     activeIcon: Icons.photo_library_rounded,
-    color: AppColors.memories,
+    color: AppColors.ink,
   ),
   NavDestination(
     label: 'Passwords',
     icon: Icons.key_outlined,
     activeIcon: Icons.key_rounded,
-    color: AppColors.passwords,
+    color: AppColors.ink,
   ),
 ];

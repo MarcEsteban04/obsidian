@@ -6,9 +6,9 @@ import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/relative_date.dart';
-import '../../../core/widgets/aurora_background.dart';
-import '../../../core/widgets/glass_icon_button.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/circle_icon_button.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/guardian_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auto_lock_options.dart';
@@ -58,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -71,7 +71,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    GlassIconButton(
+                    CircleIconButton(
                       icon: Icons.close_rounded,
                       tooltip: 'Close',
                       onPressed: () => context.pop(),
@@ -140,13 +140,13 @@ class SettingsScreen extends ConsumerWidget {
                       children: [
                         SettingsTile(
                           icon: Icons.link_rounded,
-                          color: AppColors.links,
+                          color: AppColors.ink,
                           title: 'Links',
                           subtitle: _count(links.length, 'link'),
                         ),
                         SettingsTile(
                           icon: Icons.photo_library_rounded,
-                          color: AppColors.memories,
+                          color: AppColors.ink,
                           title: 'Memories',
                           subtitle: memories.isEmpty
                               ? 'No photos'
@@ -155,7 +155,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         SettingsTile(
                           icon: Icons.key_rounded,
-                          color: AppColors.passwords,
+                          color: AppColors.ink,
                           title: 'Passwords',
                           subtitle: _count(passwords.length, 'login'),
                         ),
@@ -168,7 +168,7 @@ class SettingsScreen extends ConsumerWidget {
                         SettingsTile(
                           icon: Icons.cloud_download_outlined,
                           color: lastBackup == null
-                              ? AppColors.favorite
+                              ? AppColors.ink
                               : AppColors.success,
                           title: 'Back up vault',
                           subtitle: lastBackup == null
@@ -178,7 +178,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         SettingsTile(
                           icon: Icons.settings_backup_restore_rounded,
-                          color: AppColors.links,
+                          color: AppColors.ink,
                           title: 'Restore from backup',
                           subtitle: 'Replace this vault with a backup file',
                           onTap: () => context.push(AppRoutes.restore),
@@ -188,10 +188,9 @@ class SettingsScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.xl + 4),
                     const _ProtectionSummary(),
                     const SizedBox(height: AppSpacing.xl),
-                    GlowButton(
+                    PrimaryButton(
                       label: 'Lock vault now',
                       icon: Icons.lock_outline_rounded,
-                      glow: false,
                       onPressed: ref.read(authControllerProvider.notifier).lock,
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -248,22 +247,14 @@ class _ProtectionSummary extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.accent.withValues(alpha: 0.14),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.28)),
+        gradient: AppColors.inkGradient,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const GuardianAvatar(size: 64),
+              const GuardianAvatar(size: 64, onDark: true),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -273,12 +264,13 @@ class _ProtectionSummary extends StatelessWidget {
                       'How your vault is protected',
                       style: text.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
+                        color: AppColors.onInk,
                       ),
                     ),
                     Text(
                       'Everything stays on this phone, locked.',
                       style: text.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.onInkMuted,
                       ),
                     ),
                   ],
@@ -293,7 +285,7 @@ class _ProtectionSummary extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(item.icon, size: 18, color: AppColors.accentBright),
+                  Icon(item.icon, size: 18, color: AppColors.onInk),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text.rich(
@@ -303,14 +295,14 @@ class _ProtectionSummary extends StatelessWidget {
                             text: '${item.title}. ',
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: AppColors.onInk,
                             ),
                           ),
                           TextSpan(text: item.detail),
                         ],
                       ),
                       style: text.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.onInkMuted,
                         height: 1.45,
                       ),
                     ),

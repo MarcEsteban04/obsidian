@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/glass_sheet.dart';
-import '../../../../core/widgets/glass_text_field.dart';
-import '../../../../core/widgets/glow_button.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/primary_button.dart';
 
 /// Edits a memory's caption. Pops with the new caption, or null.
 class CaptionSheet extends StatefulWidget {
@@ -13,7 +13,7 @@ class CaptionSheet extends StatefulWidget {
   final String initial;
 
   static Future<String?> show(BuildContext context, String initial) {
-    return showGlassSheet<String>(
+    return showAppSheet<String>(
       context,
       builder: (_) => CaptionSheet(initial: initial),
     );
@@ -38,7 +38,7 @@ class _CaptionSheetState extends State<CaptionSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return GlassSheet(
+    return AppSheet(
       children: [
         Text('Caption', style: text.headlineSmall),
         const SizedBox(height: AppSpacing.xs),
@@ -47,7 +47,7 @@ class _CaptionSheetState extends State<CaptionSheet> {
           style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.lg + 4),
-        GlassTextField(
+        AppTextField(
           controller: _controller,
           autofocus: true,
           hint: 'Sunset at the lake, summer 2026',
@@ -57,10 +57,9 @@ class _CaptionSheetState extends State<CaptionSheet> {
           maxLines: 4,
         ),
         const SizedBox(height: AppSpacing.lg + 4),
-        GlowButton(
+        PrimaryButton(
           label: 'Save caption',
           icon: Icons.check_rounded,
-          glow: false,
           onPressed: _save,
         ),
       ],

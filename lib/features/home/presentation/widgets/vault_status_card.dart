@@ -4,8 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/guardian_avatar.dart';
 import 'protection_ring.dart';
 
-/// Hero card: vault status and protection score, with the Guardian
-/// breaking out over the top edge.
+/// Hero card: an ink panel with the vault's status and protection score,
+/// and the purple Guardian breaking out over its top edge.
 class VaultStatusCard extends StatelessWidget {
   const VaultStatusCard({
     super.key,
@@ -30,13 +30,7 @@ class VaultStatusCard extends StatelessWidget {
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2E1D5E), Color(0xFF181129), Color(0xFF100D18)],
-              stops: [0, 0.55, 1],
-            ),
-            border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+            gradient: AppColors.inkGradient,
           ),
           child: Row(
             children: [
@@ -49,9 +43,9 @@ class VaultStatusCard extends StatelessWidget {
                     Text(
                       'Locked tight,\njust for you.',
                       style: text.headlineSmall?.copyWith(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
+                        fontSize: 25,
+                        height: 1.12,
+                        color: AppColors.onInk,
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -68,12 +62,13 @@ class VaultStatusCard extends StatelessWidget {
                               '$activeProtections of $totalProtections',
                               style: text.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
+                                color: AppColors.onInk,
                               ),
                             ),
                             Text(
                               'protections on',
                               style: text.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
+                                color: AppColors.onInkMuted,
                               ),
                             ),
                           ],
@@ -87,7 +82,11 @@ class VaultStatusCard extends StatelessWidget {
             ],
           ),
         ),
-        const Positioned(right: -12, top: 0, child: GuardianAvatar(size: 172)),
+        const Positioned(
+          right: -12,
+          top: 0,
+          child: GuardianAvatar(size: 172, backdrop: false),
+        ),
       ],
     );
   }
@@ -102,8 +101,8 @@ class _SecuredPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(100),
-        color: AppColors.success.withValues(alpha: 0.12),
-        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+        color: Colors.white.withValues(alpha: 0.08),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -119,10 +118,8 @@ class _SecuredPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             'Vault secured',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppColors.success,
-              fontWeight: FontWeight.w800,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: AppColors.onInk, fontWeight: FontWeight.w800),
           ),
         ],
       ),

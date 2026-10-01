@@ -29,7 +29,7 @@ class LinksFilterBar extends StatelessWidget {
           label: 'All',
           count: allCount,
           active: filter == LinkFilter.all,
-          color: AppColors.links,
+          color: AppColors.ink,
           onTap: () => onChanged(LinkFilter.all),
         ),
         FilterPill(
@@ -37,7 +37,7 @@ class LinksFilterBar extends StatelessWidget {
           icon: Icons.star_rounded,
           count: favoriteCount,
           active: filter == LinkFilter.favorites,
-          color: AppColors.favorite,
+          color: AppColors.ink,
           onTap: () => onChanged(LinkFilter.favorites),
         ),
       ],

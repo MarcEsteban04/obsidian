@@ -5,16 +5,28 @@ import 'package:flutter/material.dart';
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 
-/// Compact Guardian for headers and cards: floats on a breathing aura and
+/// Compact Guardian for headers and cards: floats over a breathing disc and
 /// shakes its head whenever [wiggleTrigger] changes.
 class GuardianAvatar extends StatefulWidget {
-  const GuardianAvatar({super.key, this.size = 140, this.wiggleTrigger = 0});
+  const GuardianAvatar({
+    super.key,
+    this.size = 140,
+    this.wiggleTrigger = 0,
+    this.backdrop = true,
+    this.onDark = false,
+  });
 
   /// Width of the mascot artwork.
   final double size;
 
   /// Bump this value to make the Guardian shake its head (e.g. wrong PIN).
   final int wiggleTrigger;
+
+  /// Draw the grey stage disc behind the mascot.
+  final bool backdrop;
+
+  /// Use a translucent white disc, for ink cards.
+  final bool onDark;
 
   @override
   State<GuardianAvatar> createState() => _GuardianAvatarState();
@@ -72,17 +84,24 @@ class _GuardianAvatarState extends State<GuardianAvatar>
             animation: _idle,
             builder: (context, _) {
               final pulse = (math.sin(_idle.value * 2 * math.pi) + 1) / 2;
+              if (!widget.backdrop) return const SizedBox.shrink();
+              // A quiet disc that breathes, so the mascot sits on a stage.
               return IgnorePointer(
-                child: Container(
-                  width: size * 1.2,
-                  height: size * 1.2,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.accent.withValues(alpha: 0.3 + 0.14 * pulse),
-                        AppColors.accentDeep.withValues(alpha: 0),
-                      ],
+                child: Transform.scale(
+                  scale: 0.96 + 0.04 * pulse,
+                  child: Container(
+                    width: size * 0.96,
+                    height: size * 0.96,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: widget.onDark
+                          ? Colors.white.withValues(alpha: 0.07)
+                          : AppColors.surface,
+                      border: Border.all(
+                        color: widget.onDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : AppColors.border,
+                      ),
                     ),
                   ),
                 ),

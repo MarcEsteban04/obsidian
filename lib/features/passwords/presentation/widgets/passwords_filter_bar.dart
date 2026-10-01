@@ -34,7 +34,7 @@ class PasswordsFilterBar extends StatelessWidget {
             label: 'All',
             count: allCount,
             active: filter == PasswordFilter.all,
-            color: AppColors.passwords,
+            color: AppColors.ink,
             onTap: () => onChanged(PasswordFilter.all),
           ),
           FilterPill(
@@ -42,7 +42,7 @@ class PasswordsFilterBar extends StatelessWidget {
             icon: Icons.star_rounded,
             count: favoriteCount,
             active: filter == PasswordFilter.favorites,
-            color: AppColors.favorite,
+            color: AppColors.ink,
             onTap: () => onChanged(PasswordFilter.favorites),
           ),
           FilterPill(

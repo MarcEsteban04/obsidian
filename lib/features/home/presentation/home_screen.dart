@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/glass_icon_button.dart';
+import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../links/application/links_controller.dart';
@@ -95,7 +95,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         Text(
                           _greeting(),
                           style: text.labelLarge?.copyWith(
-                            color: AppColors.accentBright,
+                            color: AppColors.textSecondary,
                             letterSpacing: 0.3,
                           ),
                         ),
@@ -107,13 +107,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ],
                     ),
                   ),
-                  GlassIconButton(
+                  CircleIconButton(
                     icon: Icons.settings_outlined,
                     tooltip: 'Settings',
                     onPressed: () => context.push(AppRoutes.settings),
                   ),
                   const SizedBox(width: AppSpacing.sm + 2),
-                  GlassIconButton(
+                  CircleIconButton(
                     icon: Icons.lock_outline_rounded,
                     tooltip: 'Lock vault',
                     onPressed: ref.read(authControllerProvider.notifier).lock,
@@ -145,7 +145,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Expanded(
                     child: SpaceCard(
                       icon: Icons.link_rounded,
-                      color: AppColors.links,
                       title: 'Links',
                       caption: linkCount == 0
                           ? 'Nothing saved yet'
@@ -157,7 +156,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Expanded(
                     child: SpaceCard(
                       icon: Icons.photo_library_rounded,
-                      color: AppColors.memories,
                       title: 'Memories',
                       caption: memoryCount == 0
                           ? 'Nothing saved yet'
@@ -174,7 +172,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               SpaceCard(
                 wide: true,
                 icon: Icons.key_rounded,
-                color: AppColors.passwords,
                 title: 'Passwords',
                 caption: passwordCount == 0
                     ? 'Nothing saved yet'

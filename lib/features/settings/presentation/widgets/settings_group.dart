@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/glass_sheet.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// Titled card of settings rows separated by hairlines.
 class SettingsGroup extends StatelessWidget {
@@ -24,8 +24,8 @@ class SettingsGroup extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            color: AppColors.surface.withValues(alpha: 0.88),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            color: AppColors.background,
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             children: [
@@ -50,7 +50,7 @@ class SettingsTile extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
-    this.color = AppColors.accentBright,
+    this.color = AppColors.ink,
   });
 
   final IconData icon;

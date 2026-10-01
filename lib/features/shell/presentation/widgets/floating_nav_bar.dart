@@ -1,13 +1,11 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../nav_destinations.dart';
 
-/// Floating frosted-glass pill of tabs. A tinted indicator springs to the
-/// active tab and takes on that section's colour.
+/// Floating ink pill of tabs. A white indicator springs to the active tab,
+/// which inverts to ink-on-white.
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     super.key,
@@ -18,75 +16,59 @@ class FloatingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onSelected;
 
-  static const height = 76.0;
+  static const height = 72.0;
   static const _inset = 6.0;
   static const _radius = height / 2;
 
   @override
   Widget build(BuildContext context) {
-    final active = navDestinations[currentIndex];
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: Container(
-          height: height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(_radius),
-            color: const Color(0xFF15121E).withValues(alpha: 0.82),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final itemWidth =
-                  (constraints.maxWidth - _inset * 2) / navDestinations.length;
-              return Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 480),
-                    curve: Curves.easeOutBack,
-                    left: _inset + itemWidth * currentIndex,
-                    top: _inset,
-                    bottom: _inset,
-                    width: itemWidth,
-                    child: TweenAnimationBuilder<Color?>(
-                      tween: ColorTween(end: active.color),
-                      duration: const Duration(milliseconds: 360),
-                      builder: (context, color, _) => DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(_radius - _inset),
-                          color: color!.withValues(alpha: 0.15),
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.3),
-                          ),
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_radius),
+        gradient: AppColors.inkGradient,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final itemWidth =
+              (constraints.maxWidth - _inset * 2) / navDestinations.length;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutBack,
+                left: _inset + itemWidth * currentIndex,
+                top: _inset,
+                bottom: _inset,
+                width: itemWidth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(_radius - _inset),
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _inset),
+                child: Row(
+                  children: [
+                    for (final (i, destination) in navDestinations.indexed)
+                      Expanded(
+                        child: _NavItem(
+                          destination: destination,
+                          active: i == currentIndex,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onSelected(i);
+                          },
                         ),
                       ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _inset),
-                    child: Row(
-                      children: [
-                        for (final (i, destination) in navDestinations.indexed)
-                          Expanded(
-                            child: _NavItem(
-                              destination: destination,
-                              active: i == currentIndex,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                onSelected(i);
-                              },
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -105,7 +87,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? destination.color : AppColors.textMuted;
+    final color = active ? AppColors.ink : AppColors.onInkMuted;
 
     return Semantics(
       button: true,
@@ -119,26 +101,26 @@ class _NavItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedScale(
-              scale: active ? 1.12 : 1,
-              duration: const Duration(milliseconds: 300),
+              scale: active ? 1.06 : 1,
+              duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutBack,
               child: TweenAnimationBuilder<Color?>(
                 tween: ColorTween(end: color),
-                duration: const Duration(milliseconds: 260),
+                duration: const Duration(milliseconds: 220),
                 builder: (context, c, _) => Icon(
                   active ? destination.activeIcon : destination.icon,
-                  size: 24,
+                  size: 23,
                   color: c,
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 260),
+              duration: const Duration(milliseconds: 220),
               style: Theme.of(context).textTheme.labelMedium!.copyWith(
                 fontSize: 11,
                 letterSpacing: -0.1,
-                color: active ? destination.color : AppColors.textMuted,
+                color: color,
                 fontWeight: active ? FontWeight.w800 : FontWeight.w600,
               ),
               child: Text(destination.label, maxLines: 1),

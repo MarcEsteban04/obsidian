@@ -6,8 +6,8 @@ import '../theme/app_colors.dart';
 
 enum PasswordStrength {
   weak('Weak', AppColors.danger),
-  fair('Fair', Color(0xFFFF9F6B)),
-  good('Good', AppColors.favorite),
+  fair('Fair', Color(0xFF8C8C8C)),
+  good('Good', AppColors.ink),
   strong('Strong', AppColors.success);
 
   const PasswordStrength(this.label, this.color);

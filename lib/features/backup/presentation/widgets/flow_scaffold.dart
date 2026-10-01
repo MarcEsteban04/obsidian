@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/aurora_background.dart';
-import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
 
 /// Frame for multi-step flows: close button and title on top, scrolling
 /// content, and an action pinned above the keyboard.
@@ -27,7 +27,7 @@ class FlowScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -44,7 +44,7 @@ class FlowScaffold extends StatelessWidget {
                       dimension: 46,
                       child: onClose == null
                           ? null
-                          : GlassIconButton(
+                          : CircleIconButton(
                               icon: Icons.close_rounded,
                               tooltip: 'Close',
                               onPressed: onClose!,
@@ -128,12 +128,8 @@ class FlowHero extends StatelessWidget {
               Container(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(alpha: 0.14),
-                  border: Border.all(color: color.withValues(alpha: 0.4)),
-                ),
-                child: Icon(icon, size: 38, color: color),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+                child: Icon(icon, size: 36, color: AppColors.onInk),
               ),
             ],
           ),

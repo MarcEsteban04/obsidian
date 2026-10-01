@@ -52,49 +52,35 @@ class _PillarChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = pillar.color;
+    // On the ink panel: the active chip flips to white with ink text.
+    final foreground = active ? AppColors.ink : AppColors.onInkMuted;
     return Semantics(
       button: true,
       selected: active,
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 320),
+          duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(100),
-            color: active
-                ? color.withValues(alpha: 0.16)
-                : Colors.white.withValues(alpha: 0.04),
+            color: active ? Colors.white : Colors.transparent,
             border: Border.all(
               color: active
-                  ? color.withValues(alpha: 0.55)
-                  : Colors.white.withValues(alpha: 0.08),
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.18),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: active ? 0.3 : 0),
-                blurRadius: 18,
-              ),
-            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                pillar.icon,
-                size: 16,
-                color: active ? color : AppColors.textSecondary,
-              ),
+              Icon(pillar.icon, size: 16, color: foreground),
               const SizedBox(width: 6),
               AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 320),
-                style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                  color: active
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                ),
+                duration: const Duration(milliseconds: 280),
+                style: Theme.of(context).textTheme.labelLarge!
+                    .copyWith(color: foreground),
                 child: Text(pillar.label),
               ),
             ],

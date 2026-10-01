@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import 'glass_panel.dart';
+import 'paper_panel.dart';
 
-/// Shows [builder]'s content as a floating glass bottom sheet above
-/// everything, including the nav bar.
-Future<T?> showGlassSheet<T>(
+/// Shows [builder]'s content as a floating sheet above everything,
+/// including the nav bar.
+Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
@@ -15,16 +15,16 @@ Future<T?> showGlassSheet<T>(
     useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.6),
+    barrierColor: AppColors.ink.withValues(alpha: 0.32),
     elevation: 0,
     builder: builder,
   );
 }
 
-/// Content frame for [showGlassSheet]: inset glass panel with a drag handle.
+/// Content frame for [showAppSheet]: inset white panel with a drag handle.
 /// Rises with the keyboard so fields inside stay visible.
-class GlassSheet extends StatelessWidget {
-  const GlassSheet({super.key, required this.children});
+class AppSheet extends StatelessWidget {
+  const AppSheet({super.key, required this.children});
 
   final List<Widget> children;
 
@@ -34,8 +34,8 @@ class GlassSheet extends StatelessWidget {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         minimum: const EdgeInsets.all(AppSpacing.md),
-        child: GlassPanel(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: PaperPanel(
+          padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,10 +59,10 @@ class SheetHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: 40,
+        width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.2),
+          color: AppColors.surfaceHighlight,
           borderRadius: BorderRadius.circular(100),
         ),
       ),
@@ -72,18 +72,19 @@ class SheetHandle extends StatelessWidget {
 
 /// Small spaced-out caps label, e.g. "NOTE".
 class EyebrowText extends StatelessWidget {
-  const EyebrowText(this.text, {super.key});
+  const EyebrowText(this.text, {super.key, this.color = AppColors.textMuted});
 
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Text(
       text.toUpperCase(),
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: AppColors.textMuted,
+        color: color,
         fontWeight: FontWeight.w800,
-        letterSpacing: 1.4,
+        letterSpacing: 1.6,
       ),
     );
   }

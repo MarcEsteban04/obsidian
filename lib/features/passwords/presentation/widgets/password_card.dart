@@ -37,8 +37,8 @@ class PasswordCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          color: AppColors.surface.withValues(alpha: 0.9),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          color: AppColors.background,
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -65,7 +65,7 @@ class PasswordCard extends StatelessWidget {
                         const Icon(
                           Icons.star_rounded,
                           size: 15,
-                          color: AppColors.favorite,
+                          color: AppColors.ink,
                         ),
                       ],
                     ],
@@ -100,7 +100,7 @@ class PasswordCard extends StatelessWidget {
               icon: const Icon(
                 Icons.copy_rounded,
                 size: 20,
-                color: AppColors.accentBright,
+                color: AppColors.ink,
               ),
             ),
           ],

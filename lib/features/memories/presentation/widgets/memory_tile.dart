@@ -73,12 +73,12 @@ class MemoryTile extends StatelessWidget {
                       padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.black.withValues(alpha: 0.45),
+                        color: Colors.white,
                       ),
                       child: const Icon(
                         Icons.star_rounded,
                         size: 15,
-                        color: AppColors.favorite,
+                        color: AppColors.ink,
                       ),
                     ),
                   ),

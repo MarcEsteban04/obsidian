@@ -11,19 +11,22 @@ abstract final class AppTheme {
   /// System monospace, for passwords where every character must be legible.
   static const monoFamily = 'monospace';
 
+  /// Dark status-bar icons on the white page.
   static const systemOverlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: AppColors.surface,
-    systemNavigationBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: AppColors.background,
+    systemNavigationBarIconBrightness: Brightness.dark,
   );
 
-  static ThemeData get dark {
-    const scheme = ColorScheme.dark(
-      primary: AppColors.accent,
-      onPrimary: AppColors.onAccent,
-      secondary: AppColors.accentBright,
-      surface: AppColors.surface,
+  static ThemeData get light {
+    const scheme = ColorScheme.light(
+      primary: AppColors.ink,
+      onPrimary: AppColors.onInk,
+      secondary: AppColors.ink,
+      onSecondary: AppColors.onInk,
+      surface: AppColors.background,
       onSurface: AppColors.textPrimary,
       onSurfaceVariant: AppColors.textSecondary,
       surfaceContainerHighest: AppColors.surfaceHighlight,
@@ -33,28 +36,31 @@ abstract final class AppTheme {
     );
 
     final baseText = ThemeData(
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       fontFamily: fontFamily,
     ).textTheme;
+    // Editorial hierarchy: heavy, tightly tracked headlines over calm body.
     final textTheme = baseText
         .copyWith(
           displaySmall: baseText.displaySmall?.copyWith(
             fontWeight: FontWeight.w800,
-            letterSpacing: -1,
+            letterSpacing: -1.6,
           ),
           headlineMedium: baseText.headlineMedium?.copyWith(
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.8,
+            letterSpacing: -1.2,
           ),
           headlineSmall: baseText.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.7,
           ),
           titleLarge: baseText.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
           ),
           titleMedium: baseText.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
           labelLarge: baseText.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
@@ -67,12 +73,14 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       fontFamily: fontFamily,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       textTheme: textTheme,
       splashFactory: InkSparkle.splashFactory,
+      highlightColor: AppColors.ink.withValues(alpha: 0.04),
+      splashColor: AppColors.ink.withValues(alpha: 0.06),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
@@ -81,22 +89,8 @@ abstract final class AppTheme {
         systemOverlayStyle: systemOverlay,
         titleTextStyle: textTheme.titleLarge,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.surface,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.surfaceHighlight,
-        height: 72,
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: states.contains(WidgetState.selected)
-                ? AppColors.textPrimary
-                : AppColors.textMuted,
-          ),
-        ),
-      ),
       cardTheme: CardThemeData(
-        color: AppColors.surface,
+        color: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -105,71 +99,52 @@ abstract final class AppTheme {
           side: const BorderSide(color: AppColors.border),
         ),
       ),
-      listTileTheme: const ListTileThemeData(
-        iconColor: AppColors.textSecondary,
-        contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.onAccent
-              : AppColors.textSecondary,
-        ),
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.accent
+          (states) => states.contains(WidgetState.disabled)
+              ? AppColors.surfaceRaised
+              : states.contains(WidgetState.selected)
+              ? AppColors.ink
               : AppColors.surfaceHighlight,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
-        ),
+        thumbIcon: const WidgetStatePropertyAll(null),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accentBright,
+          foregroundColor: AppColors.ink,
           textStyle: textTheme.labelLarge,
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: AppColors.ink),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.surfaceHighlight,
-        contentTextStyle: textTheme.bodyMedium,
-        actionTextColor: AppColors.accentBright,
+        backgroundColor: AppColors.ink,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: AppColors.onInk,
+          fontWeight: FontWeight.w600,
+        ),
+        actionTextColor: AppColors.onInk,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
       ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surfaceRaised,
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w800,
-        ),
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.textSecondary,
-          height: 1.45,
-        ),
+        modalElevation: 0,
       ),
       sliderTheme: SliderThemeData(
         trackHeight: 6,
-        activeTrackColor: AppColors.accent,
-        inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
-        thumbColor: Colors.white,
-        overlayColor: AppColors.accent.withValues(alpha: 0.18),
+        activeTrackColor: AppColors.ink,
+        inactiveTrackColor: AppColors.surfaceHighlight,
+        thumbColor: AppColors.ink,
+        overlayColor: AppColors.ink.withValues(alpha: 0.08),
         // Flat thumb: no elevation shadow.
         thumbShape: const RoundSliderThumbShape(
           enabledThumbRadius: 11,
@@ -178,10 +153,20 @@ abstract final class AppTheme {
         ),
         showValueIndicator: ShowValueIndicator.never,
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.ink,
+      ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: AppColors.accentBright,
-        selectionColor: AppColors.accent.withValues(alpha: 0.35),
-        selectionHandleColor: AppColors.accent,
+        cursorColor: AppColors.ink,
+        selectionColor: AppColors.ink.withValues(alpha: 0.14),
+        selectionHandleColor: AppColors.ink,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: AppColors.ink,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        textStyle: textTheme.labelMedium?.copyWith(color: AppColors.onInk),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.border,

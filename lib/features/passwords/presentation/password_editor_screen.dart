@@ -7,11 +7,11 @@ import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/url_utils.dart';
-import '../../../core/widgets/aurora_background.dart';
+import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/form_fields.dart';
-import '../../../core/widgets/glass_icon_button.dart';
-import '../../../core/widgets/glass_text_field.dart';
-import '../../../core/widgets/glow_button.dart';
+import '../../../core/widgets/circle_icon_button.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/letter_avatar.dart';
 import '../../../core/widgets/vault_snack_bar.dart';
 import '../application/passwords_controller.dart';
@@ -136,7 +136,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: AuroraBackground(
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -149,7 +149,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                 ),
                 child: Row(
                   children: [
-                    GlassIconButton(
+                    CircleIconButton(
                       icon: Icons.close_rounded,
                       tooltip: 'Close',
                       onPressed: () => context.pop(),
@@ -164,7 +164,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                       ),
                     ),
                     if (_isEdit)
-                      GlassIconButton(
+                      CircleIconButton(
                         icon: Icons.delete_outline_rounded,
                         tooltip: 'Delete password',
                         onPressed: _delete,
@@ -191,7 +191,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xl + 4),
                     const FieldLabel('Name'),
-                    GlassTextField(
+                    AppTextField(
                       controller: _title,
                       autofocus: !_isEdit,
                       hint: 'e.g. Netflix, Gmail, Bank',
@@ -201,7 +201,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Username or email', optional: true),
-                    GlassTextField(
+                    AppTextField(
                       controller: _username,
                       hint: 'you@example.com',
                       prefixIcon: Icons.person_outline_rounded,
@@ -210,7 +210,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Password'),
-                    GlassTextField(
+                    AppTextField(
                       controller: _password,
                       secret: true,
                       obscured: _obscured,
@@ -256,7 +256,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                       onFocusChange: (focused) {
                         if (!focused) setState(() => _websiteTouched = true);
                       },
-                      child: GlassTextField(
+                      child: AppTextField(
                         controller: _website,
                         hint: 'netflix.com',
                         prefixIcon: Icons.public_rounded,
@@ -267,7 +267,7 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Note', optional: true),
-                    GlassTextField(
+                    AppTextField(
                       controller: _note,
                       hint: 'Recovery codes, security questions, PIN hints…',
                       prefixIcon: Icons.notes_rounded,
@@ -290,10 +290,9 @@ class _PasswordEditorScreenState extends ConsumerState<PasswordEditorScreen> {
                   AppSpacing.page,
                   AppSpacing.lg,
                 ),
-                child: GlowButton(
+                child: PrimaryButton(
                   label: _isEdit ? 'Save changes' : 'Save password',
                   icon: Icons.check_rounded,
-                  glow: false,
                   onPressed: _valid && !_saving ? _save : null,
                 ),
               ),
@@ -326,15 +325,7 @@ class _Preview extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.passwords.withValues(alpha: 0.14),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        border: Border.all(color: AppColors.passwords.withValues(alpha: 0.28)),
+        color: AppColors.surface,
       ),
       child: Row(
         children: [
@@ -365,7 +356,7 @@ class _Preview extends StatelessWidget {
                   style: text.bodySmall?.copyWith(
                     color: subtitle.isEmpty
                         ? AppColors.textMuted
-                        : AppColors.passwords,
+                        : AppColors.ink,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -375,7 +366,7 @@ class _Preview extends StatelessWidget {
           AnimatedOpacity(
             opacity: favorite ? 1 : 0,
             duration: const Duration(milliseconds: 200),
-            child: const Icon(Icons.star_rounded, color: AppColors.favorite),
+            child: const Icon(Icons.star_rounded, color: AppColors.ink),
           ),
         ],
       ),
@@ -391,7 +382,7 @@ class _GenerateChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.passwords.withValues(alpha: 0.16),
+      color: AppColors.ink,
       shape: const StadiumBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -407,13 +398,13 @@ class _GenerateChip extends StatelessWidget {
               const Icon(
                 Icons.auto_awesome_rounded,
                 size: 15,
-                color: AppColors.passwords,
+                color: AppColors.onInk,
               ),
               const SizedBox(width: 5),
               Text(
                 'Generate',
                 style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: AppColors.passwords),
+                    ?.copyWith(color: AppColors.onInk),
               ),
             ],
           ),

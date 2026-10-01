@@ -37,15 +37,8 @@ class SheetOptionTile extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  color.withValues(alpha: 0.1),
-                  Colors.white.withValues(alpha: 0.02),
-                ],
-              ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+              color: AppColors.background,
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
@@ -54,10 +47,9 @@ class SheetOptionTile extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    color: color.withValues(alpha: 0.16),
-                    border: Border.all(color: color.withValues(alpha: 0.35)),
+                    color: color,
                   ),
-                  child: Icon(icon, color: color),
+                  child: Icon(icon, color: AppColors.onInk, size: 22),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -92,7 +84,7 @@ class SheetOptionTile extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(100),
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.border,
                     ),
                     child: Text(
                       'Soon',

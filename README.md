@@ -2,6 +2,8 @@
 
 A personal, offline vault for the things that matter: important links, memory photos, and account credentials. Everything stays on the device.
 
+Design: black & white. White paper, ink type and controls, red/green for status only, and the purple Guardian mascot as the one splash of colour. Flat, no shadows.
+
 ## Stack
 
 - Flutter (Android-first), Riverpod, go_router
