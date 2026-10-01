@@ -155,13 +155,13 @@ class _IslandState extends State<_Island> with SingleTickerProviderStateMixin {
     _timer = Timer(next.duration, () => VaultIsland.dismiss(next.id));
   }
 
-  Future<void> _close() async {
+  /// Folds and fades together, so an empty pill never lingers.
+  void _close() {
     if (!_visible) return;
-    setState(() => _open = false);
-    await Future<void>.delayed(const Duration(milliseconds: 280));
-    if (mounted && VaultIsland._current.value == null) {
-      setState(() => _visible = false);
-    }
+    setState(() {
+      _open = false;
+      _visible = false;
+    });
   }
 
   void _act() {

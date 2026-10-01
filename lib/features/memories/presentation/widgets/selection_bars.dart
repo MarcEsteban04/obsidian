@@ -70,6 +70,7 @@ class SelectionActionBar extends StatelessWidget {
     required this.allFavorite,
     required this.onMove,
     required this.onFavorite,
+    required this.onSave,
     required this.onDelete,
   });
 
@@ -82,6 +83,7 @@ class SelectionActionBar extends StatelessWidget {
   final bool allFavorite;
   final VoidCallback onMove;
   final VoidCallback onFavorite;
+  final VoidCallback onSave;
   final VoidCallback onDelete;
 
   @override
@@ -120,6 +122,11 @@ class SelectionActionBar extends StatelessWidget {
                           : Icons.star_outline_rounded,
                       label: allFavorite ? 'Unstar' : 'Favorite',
                       onTap: onFavorite,
+                    ),
+                    _Action(
+                      icon: Icons.download_rounded,
+                      label: 'Save',
+                      onTap: onSave,
                     ),
                     _Action(
                       icon: Icons.delete_outline_rounded,

@@ -105,6 +105,10 @@ mixin MemorySelection<T extends ConsumerStatefulWidget> on ConsumerState<T> {
                 await MemoryActions.favoriteMany(context, ref, picked);
                 clearSelection();
               },
+              onSave: () async {
+                await MemoryActions.saveToGallery(context, ref, picked);
+                if (mounted) clearSelection();
+              },
               onDelete: () async {
                 if (await MemoryActions.deleteMany(context, ref, picked)) {
                   clearSelection();

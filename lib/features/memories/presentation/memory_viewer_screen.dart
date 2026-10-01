@@ -152,6 +152,19 @@ class _MemoryViewerScreenState extends ConsumerState<MemoryViewerScreen> {
                     ),
                   ),
                   _GlassCircle(
+                    child: IconButton(
+                      tooltip: 'Save to phone',
+                      onPressed: () =>
+                          MemoryActions.saveToGallery(context, ref, [item]),
+                      icon: const Icon(
+                        Icons.download_rounded,
+                        color: AppColors.onInk,
+                        size: 23,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _GlassCircle(
                     child: FavoriteButton(
                       size: 24,
                       activeColor: AppColors.onInk,

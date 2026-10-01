@@ -1,6 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Face unlock scans your face on-device with the front camera. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Saving photos to the gallery; only needed on Android 10 and older.
+         The camera plugin caps this at 28; saving needs it on 29 too. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:replace="android:maxSdkVersion" />
     <!-- Only Obsidia (the AI assistant) talks to the network. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application

@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/vault_island.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -36,6 +37,18 @@ class _MemoryFolderScreenState extends ConsumerState<MemoryFolderScreen>
     final option = await FolderOptionsSheet.show(context, name: folder.name);
     if (option == null || !mounted) return;
     switch (option) {
+      case FolderOption.save:
+        final photos = (ref.read(memoriesControllerProvider).value ?? const [])
+            .where((m) => m.folderId == folderId)
+            .toList();
+        if (photos.isEmpty) {
+          VaultIsland.show(
+            'This folder has no photos yet',
+            tone: IslandTone.info,
+          );
+          return;
+        }
+        await MemoryActions.saveToGallery(context, ref, photos);
       case FolderOption.rename:
         await MemoryActions.renameFolder(context, ref, folder);
       case FolderOption.delete:

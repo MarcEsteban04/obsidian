@@ -8,9 +8,10 @@ import '../theme/app_spacing.dart';
 import 'app_sheet.dart';
 import 'pressable.dart';
 
-/// "Are you sure?" before anything is deleted: a warning orb that gives
-/// one shake, the question, a preview of exactly what goes, and a clear
-/// red action beside Cancel. Resolves to true only on confirm.
+/// "Are you sure?" before anything is deleted (or leaves the vault): a
+/// warning orb that gives one shake, the question, a preview of exactly
+/// what it affects, and a clear action beside Cancel. Resolves to true
+/// only on confirm.
 class ConfirmSheet extends StatefulWidget {
   const ConfirmSheet({
     super.key,
@@ -20,6 +21,7 @@ class ConfirmSheet extends StatefulWidget {
     required this.icon,
     this.preview,
     this.undoable = false,
+    this.destructive = true,
   });
 
   final String title;
@@ -33,6 +35,9 @@ class ConfirmSheet extends StatefulWidget {
   /// Mentions the few seconds of Undo that follow.
   final bool undoable;
 
+  /// Red for deleting; ink for other "are you sure"s (e.g. exporting).
+  final bool destructive;
+
   static Future<bool> show(
     BuildContext context, {
     required String title,
@@ -41,6 +46,7 @@ class ConfirmSheet extends StatefulWidget {
     IconData icon = Icons.delete_outline_rounded,
     Widget? preview,
     bool undoable = false,
+    bool destructive = true,
   }) async {
     HapticFeedback.selectionClick();
     final confirmed = await showAppSheet<bool>(
@@ -52,6 +58,7 @@ class ConfirmSheet extends StatefulWidget {
         icon: icon,
         preview: preview,
         undoable: undoable,
+        destructive: destructive,
       ),
     );
     return confirmed ?? false;
@@ -97,7 +104,10 @@ class _ConfirmSheetState extends State<ConfirmSheet>
               final angle = math.sin(t * math.pi * 6) * (1 - t) * 0.22;
               return Transform.rotate(angle: angle, child: child);
             },
-            child: _WarningOrb(icon: widget.icon),
+            child: _WarningOrb(
+              icon: widget.icon,
+              color: widget.destructive ? AppColors.danger : AppColors.ink,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg + 4),
@@ -156,7 +166,7 @@ class _ConfirmSheetState extends State<ConfirmSheet>
             Expanded(
               child: _SheetButton(
                 label: widget.confirmLabel,
-                danger: true,
+                color: widget.destructive ? AppColors.danger : AppColors.ink,
                 onTap: () {
                   HapticFeedback.mediumImpact();
                   Navigator.pop(context, true);
@@ -170,11 +180,12 @@ class _ConfirmSheetState extends State<ConfirmSheet>
   }
 }
 
-/// Red icon in a soft disc, ringed like a ripple.
+/// Icon in a soft tinted disc, ringed like a ripple.
 class _WarningOrb extends StatelessWidget {
-  const _WarningOrb({required this.icon});
+  const _WarningOrb({required this.icon, required this.color});
 
   final IconData icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +194,8 @@ class _WarningOrb extends StatelessWidget {
       height: 88,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.danger.withValues(alpha: 0.06),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.14)),
+        color: color.withValues(alpha: 0.06),
+        border: Border.all(color: color.withValues(alpha: 0.14)),
       ),
       alignment: Alignment.center,
       child: Container(
@@ -192,9 +203,9 @@ class _WarningOrb extends StatelessWidget {
         height: 60,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.danger.withValues(alpha: 0.12),
+          color: color.withValues(alpha: 0.1),
         ),
-        child: Icon(icon, size: 28, color: AppColors.danger),
+        child: Icon(icon, size: 28, color: color),
       ),
     );
   }
@@ -275,15 +286,13 @@ class ConfirmIconTile extends StatelessWidget {
 }
 
 class _SheetButton extends StatelessWidget {
-  const _SheetButton({
-    required this.label,
-    required this.onTap,
-    this.danger = false,
-  });
+  const _SheetButton({required this.label, required this.onTap, this.color});
 
   final String label;
   final VoidCallback onTap;
-  final bool danger;
+
+  /// Fill of the main action; null for the plain Cancel style.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -293,7 +302,7 @@ class _SheetButton extends StatelessWidget {
         height: 56,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(100),
-          color: danger ? AppColors.danger : AppColors.surface,
+          color: color ?? AppColors.surface,
         ),
         alignment: Alignment.center,
         child: Text(
@@ -301,7 +310,7 @@ class _SheetButton extends StatelessWidget {
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
             fontSize: 15.5,
             fontWeight: FontWeight.w800,
-            color: danger ? AppColors.onInk : AppColors.ink,
+            color: color == null ? AppColors.ink : AppColors.onInk,
           ),
         ),
       ),

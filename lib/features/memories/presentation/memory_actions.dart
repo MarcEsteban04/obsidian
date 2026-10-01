@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gal/gal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/security/lock_suspension.dart';
+import '../../../core/storage/encrypted_media_store.dart';
 import '../../../core/utils/relative_date.dart';
 import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/vault_island.dart';
@@ -256,6 +258,78 @@ abstract final class MemoryActions {
     await folders.delete(folder);
     VaultIsland.show('Folder deleted');
     return true;
+  }
+
+  /// Album the saved copies land in, in the phone's gallery.
+  static const _album = 'Obsidian';
+
+  /// Copies [items] out of the vault into the phone's gallery, after
+  /// saying plainly that the copies won't be protected.
+  static Future<void> saveToGallery(
+    BuildContext context,
+    WidgetRef ref,
+    List<MemoryItem> items,
+  ) async {
+    if (items.isEmpty) return;
+    final store = ref.read(mediaStoreProvider);
+    final one = items.length == 1;
+    final caption = one ? items.single.caption : '';
+
+    final confirmed = await ConfirmSheet.show(
+      context,
+      title: one ? 'Save to your phone?' : 'Save ${items.length} photos?',
+      message:
+          'A copy goes to your gallery, in an "$_album" album. Outside the '
+          "vault it isn't encrypted, and other apps can see it.",
+      icon: Icons.download_rounded,
+      confirmLabel: 'Save',
+      destructive: false,
+      preview: ConfirmPreview(
+        leading: PhotoStack(items: items),
+        title: one
+            ? (caption.isEmpty ? 'Photo' : caption)
+            : _photos(items.length),
+        subtitle: 'Gallery › $_album',
+      ),
+    );
+    if (!confirmed) return;
+
+    // The permission prompt (older Android only) can background the app.
+    final allowed = await LockSuspension.during(
+      () => Gal.requestAccess(toAlbum: true),
+    );
+    if (!allowed) {
+      VaultIsland.show("Couldn't save: allow Obsidian to add photos");
+      return;
+    }
+
+    if (!one) {
+      VaultIsland.show(
+        'Saving ${_photos(items.length)}…',
+        tone: IslandTone.info,
+      );
+    }
+    var saved = 0;
+    for (final item in items) {
+      try {
+        await Gal.putImageBytes(
+          await store.readFull(item.fileId),
+          album: _album,
+          name: 'obsidian_${item.createdAt.millisecondsSinceEpoch}',
+        );
+        saved++;
+      } on Object {
+        // Counted below; one bad file shouldn't stop the rest.
+      }
+    }
+
+    final failed = items.length - saved;
+    VaultIsland.show(switch ((saved, failed)) {
+      (_, 0) when one => 'Saved to Gallery · $_album',
+      (_, 0) => 'Saved ${_photos(saved)} to Gallery · $_album',
+      (0, _) => "Couldn't save ${one ? 'the photo' : 'the photos'}",
+      _ => "Saved ${_photos(saved)} · couldn't save $failed",
+    });
   }
 
   /// [deleteMany] for one photo.

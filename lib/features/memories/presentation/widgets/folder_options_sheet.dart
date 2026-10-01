@@ -5,9 +5,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/sheet_option_tile.dart';
 
-enum FolderOption { rename, delete }
+enum FolderOption { save, rename, delete }
 
-/// Rename or delete a folder, from the folder screen's more button.
+/// Save, rename or delete a folder, from the folder screen's more button.
 class FolderOptionsSheet extends StatelessWidget {
   const FolderOptionsSheet({super.key, required this.name});
 
@@ -41,6 +41,14 @@ class FolderOptionsSheet extends StatelessWidget {
           style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.xl),
+        SheetOptionTile(
+          icon: Icons.download_rounded,
+          color: AppColors.ink,
+          title: 'Save to phone',
+          subtitle: 'Copy its photos to your gallery',
+          onTap: () => Navigator.pop(context, FolderOption.save),
+        ),
+        const SizedBox(height: AppSpacing.sm + 2),
         SheetOptionTile(
           icon: Icons.edit_outlined,
           color: AppColors.ink,
