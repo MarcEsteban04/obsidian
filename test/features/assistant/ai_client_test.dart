@@ -72,6 +72,30 @@ void main() {
     expect(asked, ['first.test', 'second.test']);
   });
 
+  test('only reaches the last provider once the others hit limits', () async {
+    const last = AiProvider(
+      name: 'Last',
+      baseUrl: 'https://last.test/v1',
+      model: 'm3',
+      apiKey: 'k3',
+    );
+    final asked = <String>[];
+    final client = AiClient(
+      [_first, _second, last],
+      httpClient: () => MockClient.streaming((request, _) async {
+        asked.add(request.url.host);
+        if (request.url.host == 'last.test') return _sse(['From last']);
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('{"error":{"message":"rate limit"}}')),
+          429,
+        );
+      }),
+    );
+
+    expect(await client.stream(_question).join(), 'From last');
+    expect(asked, ['first.test', 'second.test', 'last.test']);
+  });
+
   test('reports why when every provider fails', () async {
     final client = AiClient(
       [_first],

@@ -324,7 +324,7 @@ class _NoKeyNotice extends StatelessWidget {
             style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           Text(
-            'Add a Groq, OpenAI or Gemini key to .env.local, then run the app '
+            'Add a Groq, Gemini or OpenAI key to .env.local, then run the app '
             'with --dart-define-from-file=.env.local.',
             style: text.bodySmall?.copyWith(
               color: AppColors.textSecondary,

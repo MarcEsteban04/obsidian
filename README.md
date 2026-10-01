@@ -13,7 +13,7 @@ Design: black & white. White paper, ink type and controls, red/green for status 
 - Copied passwords are wiped from the clipboard after 30 seconds
 - Photos are AES-256-GCM encrypted on disk (separate Keystore key); picker temp copies are purged
 - Backups: one `.obsidian` file, AES-256-GCM with a PBKDF2 key from a backup password; restore is all-or-nothing
-- Obsidia (AI assistant): streams from Groq, then OpenAI, then Gemini as fallbacks. It is sent names and metadata only, never passwords, usernames or note contents, and the chat is wiped when the vault locks
+- Obsidia (AI assistant): streams from Groq, then Gemini; OpenAI is the last resort, used only when both fail or hit their limits. It is sent names and metadata only, never passwords, usernames or note contents, and the chat is wiped when the vault locks
 
 ## Structure
 
