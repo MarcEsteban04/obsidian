@@ -58,6 +58,26 @@ abstract final class AppDatabase {
         ''')
         ..execute('CREATE INDEX idx_passwords_title ON passwords (title)');
     },
+    // v3: memories (image bytes live encrypted on disk, keyed by file_id).
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE memories (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            file_id     TEXT    NOT NULL UNIQUE,
+            caption     TEXT    NOT NULL DEFAULT '',
+            is_favorite INTEGER NOT NULL DEFAULT 0,
+            width       INTEGER NOT NULL,
+            height      INTEGER NOT NULL,
+            size_bytes  INTEGER NOT NULL,
+            created_at  INTEGER NOT NULL,
+            updated_at  INTEGER NOT NULL
+          )
+        ''')
+        ..execute(
+          'CREATE INDEX idx_memories_created_at ON memories (created_at)',
+        );
+    },
   ];
 
   static Future<Database> open(FlutterSecureStorage secureStore) async {

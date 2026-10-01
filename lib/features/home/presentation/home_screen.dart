@@ -9,6 +9,7 @@ import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../links/application/links_controller.dart';
+import '../../memories/application/memories_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import 'widgets/protection_card.dart';
 import 'widgets/space_card.dart';
@@ -65,10 +66,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // PIN, auto-lock and offline storage are always on; biometrics is opt-in.
     final activeProtections = 3 + (auth.biometricsEnabled ? 1 : 0);
     final linkCount = ref.watch(linksControllerProvider).value?.length ?? 0;
-    // Memories join this total once they are built.
     final passwordCount =
         ref.watch(passwordsControllerProvider).value?.length ?? 0;
-    final totalItems = linkCount + passwordCount;
+    final memoryCount =
+        ref.watch(memoriesControllerProvider).value?.length ?? 0;
+    final totalItems = linkCount + passwordCount + memoryCount;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -151,7 +153,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       icon: Icons.photo_library_rounded,
                       color: AppColors.memories,
                       title: 'Memories',
-                      caption: 'Nothing saved yet',
+                      caption: memoryCount == 0
+                          ? 'Nothing saved yet'
+                          : '${_count(memoryCount, 'photo')} saved',
                       onTap: () => context.go(AppRoutes.memories),
                     ),
                   ),

@@ -9,6 +9,7 @@ A personal, offline vault for the things that matter: important links, memory ph
 - PIN hashed with PBKDF2-HMAC-SHA256; secrets held in the Android Keystore via `flutter_secure_storage`
 - Optional biometric unlock via `local_auth`
 - Copied passwords are wiped from the clipboard after 30 seconds
+- Photos are AES-256-GCM encrypted on disk (separate Keystore key); picker temp copies are purged
 
 ## Structure
 
@@ -23,6 +24,7 @@ lib/
     shell/    Floating tab bar + quick add
     links/    Saved links
     passwords/ Logins, vault health, password generator
+    memories/ Encrypted photo gallery and viewer
 ```
 
 ## Run

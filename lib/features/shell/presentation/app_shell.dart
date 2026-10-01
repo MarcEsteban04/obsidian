@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/aurora_background.dart';
+import '../../memories/presentation/memory_actions.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/quick_add_button.dart';
 import 'widgets/quick_add_sheet.dart';
 
 /// Unlocked app frame: one shared aurora behind every tab, with the
 /// floating nav bar and quick-add button hovering over the content.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   bool _quickAddOpen = false;
 
   void _onTab(int index) {
@@ -32,8 +35,20 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _openQuickAdd() async {
     setState(() => _quickAddOpen = true);
-    await QuickAddSheet.show(context);
-    if (mounted) setState(() => _quickAddOpen = false);
+    final action = await QuickAddSheet.show(context);
+    if (!mounted) return;
+    setState(() => _quickAddOpen = false);
+
+    switch (action) {
+      case QuickAddAction.link:
+        context.push(AppRoutes.linkNew);
+      case QuickAddAction.password:
+        context.push(AppRoutes.passwordNew);
+      case QuickAddAction.memory:
+        await MemoryActions.add(context, ref, goToTab: true);
+      case null:
+        break;
+    }
   }
 
   @override

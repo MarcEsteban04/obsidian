@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// Keys for values kept in the platform keystore.
 abstract final class SecureKeys {
   static const databaseKey = 'obsidian.database_key';
+  static const mediaKey = 'obsidian.media_key';
   static const pinHash = 'obsidian.pin_hash';
   static const biometricsEnabled = 'obsidian.biometrics_enabled';
   static const failedAttempts = 'obsidian.failed_attempts';

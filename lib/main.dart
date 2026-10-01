@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'app/app.dart';
 import 'core/database/app_database.dart';
 import 'core/security/secure_store.dart';
+import 'core/storage/encrypted_media_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
 
@@ -16,8 +17,9 @@ Future<void> main() async {
 
   const secureStore = FlutterSecureStorage();
   final authRepository = AuthRepository(secureStore);
-  final (database, _) = await (
+  final (database, mediaStore, _) = await (
     AppDatabase.open(secureStore),
+    EncryptedMediaStore.open(secureStore),
     authRepository.load(),
   ).wait;
 
@@ -27,6 +29,7 @@ Future<void> main() async {
         secureStoreProvider.overrideWithValue(secureStore),
         authRepositoryProvider.overrideWithValue(authRepository),
         appDatabaseProvider.overrideWithValue(database),
+        mediaStoreProvider.overrideWithValue(mediaStore),
       ],
       child: const ObsidianApp(),
     ),

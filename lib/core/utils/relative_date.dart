@@ -40,6 +40,25 @@ abstract final class RelativeDate {
         : label;
   }
 
+  static const _monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// "October 2026".
+  static String monthYear(DateTime date) =>
+      '${_monthNames[date.month - 1]} ${date.year}';
+
   /// "Oct 2", or "Oct 2, 2025" outside the current year.
   static String full(DateTime date, {DateTime? now}) {
     final current = now ?? DateTime.now();
