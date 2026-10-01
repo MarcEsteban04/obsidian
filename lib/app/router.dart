@@ -7,6 +7,10 @@ import '../features/auth/application/auth_state.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/pin_setup_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/links/presentation/links_screen.dart';
+import '../features/memories/presentation/memories_screen.dart';
+import '../features/passwords/presentation/passwords_screen.dart';
+import '../features/shell/presentation/app_shell.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
 import 'routes.dart';
 
@@ -47,13 +51,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.login,
         pageBuilder: (_, state) => _fade(state, const LoginScreen()),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        pageBuilder: (_, state) => _fade(state, const HomeScreen()),
+      // Unlocked app: each tab keeps its own navigation stack and state.
+      StatefulShellRoute.indexedStack(
+        pageBuilder: (_, state, shell) =>
+            _fade(state, AppShell(navigationShell: shell)),
+        branches: [
+          _tab(AppRoutes.home, const HomeScreen()),
+          _tab(AppRoutes.links, const LinksScreen()),
+          _tab(AppRoutes.memories, const MemoriesScreen()),
+          _tab(AppRoutes.passwords, const PasswordsScreen()),
+        ],
       ),
     ],
   );
 });
+
+StatefulShellBranch _tab(String path, Widget screen) {
+  return StatefulShellBranch(
+    routes: [GoRoute(path: path, builder: (_, _) => screen)],
+  );
+}
 
 CustomTransitionPage<void> _fade(GoRouterState state, Widget child) {
   return CustomTransitionPage(

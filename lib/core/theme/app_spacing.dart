@@ -10,6 +10,9 @@ abstract final class AppSpacing {
 
   /// Horizontal page gutter.
   static const page = 20.0;
+
+  /// Bottom padding that keeps scrolling content clear of the floating nav.
+  static const navClearance = 132.0;
 }
 
 abstract final class AppRadius {

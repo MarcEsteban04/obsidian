@@ -1,89 +1,201 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/obsidian_mark.dart';
+import '../../../core/widgets/glass_icon_button.dart';
+import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
+import 'widgets/protection_card.dart';
+import 'widgets/space_card.dart';
+import 'widgets/vault_status_card.dart';
 
-/// Landing screen after unlock. Placeholder until the vault sections exist.
-class HomeScreen extends ConsumerWidget {
+/// Vault dashboard: status, spaces, and live protections.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
-  static const _sections = [
-    (icon: Icons.link_rounded, color: AppColors.links, title: 'Links'),
-    (
-      icon: Icons.photo_library_rounded,
-      color: AppColors.memories,
-      title: 'Memories',
-    ),
-    (
-      icon: Icons.key_rounded,
-      color: AppColors.credentials,
-      title: 'Credentials',
-    ),
-  ];
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1300),
+  )..forward();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
+
+  static String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  Future<void> _setBiometrics(bool enable) async {
+    final auth = ref.read(authControllerProvider.notifier);
+    // Prove the user can actually pass the prompt before turning it on.
+    if (enable && !await auth.confirmBiometrics()) return;
+    await auth.setBiometricsEnabled(enable);
+  }
+
+  Widget _reveal(double start, Widget child) => Reveal(
+    animation: _entrance,
+    start: start,
+    end: (start + 0.45).clamp(0, 1),
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final auth = ref.watch(authControllerProvider);
+    // PIN, auto-lock and offline storage are always on; biometrics is opt-in.
+    final activeProtections = 3 + (auth.biometricsEnabled ? 1 : 0);
 
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: AppSpacing.page,
-        title: const Row(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.navClearance,
+          ),
           children: [
-            ObsidianMark(size: 28, glow: false),
-            SizedBox(width: AppSpacing.md),
-            Text('Obsidian'),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Lock vault',
-            onPressed: ref.read(authControllerProvider.notifier).lock,
-            icon: const Icon(Icons.lock_outline_rounded),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.page),
-        children: [
-          Text('Your vault', style: text.headlineMedium),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Unlocked and ready.',
-            style: text.bodyLarge?.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          for (final s in _sections) ...[
-            Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
-                ),
-                leading: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: s.color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+            _reveal(
+              0,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _greeting(),
+                          style: text.labelLarge?.copyWith(
+                            color: AppColors.accentBright,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Your vault',
+                          style: text.headlineMedium?.copyWith(fontSize: 32),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Icon(s.icon, color: s.color),
-                ),
-                title: Text(s.title, style: text.titleMedium),
-                trailing: Text(
-                  'Coming soon',
-                  style: text.labelMedium?.copyWith(color: AppColors.textMuted),
-                ),
+                  GlassIconButton(
+                    icon: Icons.lock_outline_rounded,
+                    tooltip: 'Lock vault',
+                    onPressed: ref.read(authControllerProvider.notifier).lock,
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            _reveal(
+              0.1,
+              VaultStatusCard(
+                activeProtections: activeProtections,
+                totalProtections: 4,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            _reveal(
+              0.22,
+              const _SectionTitle('Your spaces', trailing: '0 items'),
+            ),
+            const SizedBox(height: 14),
+            _reveal(
+              0.28,
+              Row(
+                children: [
+                  Expanded(
+                    child: SpaceCard(
+                      icon: Icons.link_rounded,
+                      color: AppColors.links,
+                      title: 'Links',
+                      caption: 'Nothing saved yet',
+                      onTap: () => context.go(AppRoutes.links),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: SpaceCard(
+                      icon: Icons.photo_library_rounded,
+                      color: AppColors.memories,
+                      title: 'Memories',
+                      caption: 'Nothing saved yet',
+                      onTap: () => context.go(AppRoutes.memories),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _reveal(
+              0.34,
+              SpaceCard(
+                wide: true,
+                icon: Icons.key_rounded,
+                color: AppColors.passwords,
+                title: 'Passwords',
+                caption: 'Nothing saved yet',
+                onTap: () => context.go(AppRoutes.passwords),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            _reveal(0.42, const _SectionTitle('Protection')),
+            const SizedBox(height: 14),
+            _reveal(
+              0.48,
+              ProtectionCard(
+                biometricsEnabled: auth.biometricsEnabled,
+                biometricsAvailable: auth.biometricsAvailable,
+                onBiometricsChanged: _setBiometrics,
+              ),
+            ),
           ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title, {this.trailing});
+
+  final String title;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Text(
+          title,
+          style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const Spacer(),
+        if (trailing != null)
+          Text(
+            trailing!,
+            style: text.labelLarge?.copyWith(color: AppColors.textMuted),
+          ),
+      ],
     );
   }
 }

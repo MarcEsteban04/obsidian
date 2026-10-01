@@ -4,17 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/sparkle_field.dart';
 
 /// The Obsidian Guardian, alive: floating, glowing, and happy to be poked.
 class GuardianHero extends StatefulWidget {
   const GuardianHero({super.key});
-
-  static const asset = 'assets/images/guardian_mascot.png';
-
-  /// Width / height of the mascot artwork.
-  static const _aspect = 1000 / 952;
 
   @override
   State<GuardianHero> createState() => _GuardianHeroState();
@@ -131,9 +127,9 @@ class _GuardianHeroState extends State<GuardianHero>
       builder: (context, constraints) {
         final width = math.min(
           constraints.maxWidth * 0.88,
-          constraints.maxHeight * 0.86 * GuardianHero._aspect,
+          constraints.maxHeight * 0.86 * AppAssets.guardianAspect,
         );
-        final height = width / GuardianHero._aspect;
+        final height = width / AppAssets.guardianAspect;
         final mascotTop = (constraints.maxHeight - height) / 2;
 
         return Stack(
@@ -232,7 +228,7 @@ class _GuardianHeroState extends State<GuardianHero>
                 child: GestureDetector(
                   onTap: _onPoke,
                   child: Image.asset(
-                    GuardianHero.asset,
+                    AppAssets.guardianMascot,
                     width: width,
                     height: height,
                     filterQuality: FilterQuality.medium,

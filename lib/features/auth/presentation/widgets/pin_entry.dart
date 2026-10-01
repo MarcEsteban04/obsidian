@@ -77,6 +77,11 @@ class _PinEntryState extends State<PinEntry>
     setState(() => _pin = _pin.substring(0, _pin.length - 1));
   }
 
+  void _onClear() {
+    if (_busy || _pin.isEmpty) return;
+    setState(() => _pin = '');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -94,15 +99,19 @@ class _PinEntryState extends State<PinEntry>
             length: widget.length,
             filled: _pin.length,
             error: _error,
+            // Busy stays on through the error shake to block input; only
+            // ripple while actually checking.
+            busy: _busy && !_error,
           ),
         ),
-        const SizedBox(height: AppSpacing.xxxl),
+        const SizedBox(height: AppSpacing.xxl + 4),
         PinKeypad(
           enabled: widget.enabled,
           showBackspace: _pin.isNotEmpty,
           leading: widget.leading,
           onDigit: _onDigit,
           onBackspace: _onBackspace,
+          onClear: _onClear,
         ),
       ],
     );

@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../application/auth_controller.dart';
 import '../application/auth_state.dart';
 import '../application/lockout_policy.dart';
+import 'auto_lock.dart';
 import 'widgets/pin_entry.dart';
 import 'widgets/pin_keypad.dart';
 import 'widgets/pin_screen_layout.dart';
@@ -22,6 +23,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   Timer? _ticker;
   bool _promptedBiometrics = false;
+  int _errorTick = 0;
 
   AuthController get _auth => ref.read(authControllerProvider.notifier);
 
@@ -72,6 +74,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<bool> _onSubmit(String pin) async {
     final result = await _auth.unlockWithPin(pin);
     _syncTicker();
+    if (result != PinResult.success && mounted) {
+      setState(() => _errorTick++);
+    }
     return result == PinResult.success;
   }
 
@@ -84,7 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (auth.isLockedOut) {
       final remaining = auth.lockoutUntil!.difference(DateTime.now());
       return (
-        text: 'Too many attempts. Try again in ${_formatRemaining(remaining)}.',
+        text: 'Too many tries. Wait ${_formatRemaining(remaining)}.',
         isError: true,
       );
     }
@@ -92,12 +97,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final left = LockoutPolicy.freeAttempts - auth.failedAttempts;
       return (
         text: left > 0
-            ? 'Wrong PIN. $left ${left == 1 ? 'attempt' : 'attempts'} left.'
-            : 'Wrong PIN.',
+            ? 'Not quite. $left ${left == 1 ? 'try' : 'tries'} left.'
+            : 'Not quite. Try again.',
         isError: true,
       );
     }
-    return (text: 'Enter your PIN to unlock.', isError: false);
+    return (
+      text: auth.canUseBiometrics
+          ? 'Enter your PIN or use biometrics.'
+          : 'Enter your PIN to unlock.',
+      isError: false,
+    );
   }
 
   @override
@@ -109,18 +119,44 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Welcome back',
       message: message.text,
       isError: message.isError,
+      errorTick: _errorTick,
+      footer: const _SecuredFooter(),
       child: PinEntry(
         enabled: !auth.isLockedOut,
         onSubmit: _onSubmit,
         leading: auth.canUseBiometrics
-            ? PinKeypadIconKey(
+            ? PinKeypadAction(
                 icon: Icons.fingerprint_rounded,
-                tooltip: 'Unlock with biometrics',
+                label: 'Unlock with biometrics',
                 color: AppColors.accentBright,
                 onTap: _auth.unlockWithBiometrics,
               )
             : null,
       ),
+    );
+  }
+}
+
+class _SecuredFooter extends StatelessWidget {
+  const _SecuredFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          Icons.verified_user_outlined,
+          size: 14,
+          color: AppColors.textMuted,
+        ),
+        const SizedBox(width: 6),
+        Text(
+          'Auto-locks after ${AutoLock.timeout.inSeconds}s away',
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: AppColors.textMuted),
+        ),
+      ],
     );
   }
 }

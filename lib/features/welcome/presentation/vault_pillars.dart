@@ -33,8 +33,8 @@ const vaultPillars = [
   ),
   VaultPillar(
     word: 'passwords',
-    label: 'Credentials',
+    label: 'Passwords',
     icon: Icons.key_rounded,
-    color: AppColors.credentials,
+    color: AppColors.passwords,
   ),
 ];

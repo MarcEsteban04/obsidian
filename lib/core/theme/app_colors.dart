@@ -30,7 +30,7 @@ abstract final class AppColors {
   // Section accents — each vault area has its own hue.
   static const links = Color(0xFF5CC8FF);
   static const memories = Color(0xFFFF8FB1);
-  static const credentials = Color(0xFFA98BFF);
+  static const passwords = Color(0xFFA98BFF);
 
   // Feedback.
   static const danger = Color(0xFFFF5C70);

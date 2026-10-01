@@ -18,7 +18,9 @@ class GlowButton extends StatefulWidget {
 
   final String label;
   final IconData icon;
-  final VoidCallback onPressed;
+
+  /// Null disables the button.
+  final VoidCallback? onPressed;
 
   @override
   State<GlowButton> createState() => _GlowButtonState();
@@ -60,68 +62,77 @@ class _GlowButtonState extends State<GlowButton>
       letterSpacing: 0.2,
     );
 
+    final onPressed = widget.onPressed;
+
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: widget.label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        onTap: () {
-          HapticFeedback.mediumImpact();
-          widget.onPressed();
-        },
-        child: AnimatedScale(
-          scale: _pressed ? 0.97 : 1,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            height: 60,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: AppColors.accentGradient,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.accent.withValues(
-                    alpha: _pressed ? 0.3 : 0.55,
-                  ),
-                  blurRadius: _pressed ? 18 : 32,
-                  spreadRadius: -6,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Glassy highlight along the top edge.
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.22),
-                          Colors.white.withValues(alpha: 0),
-                        ],
-                        stops: const [0, 0.55],
-                      ),
+        onTapDown: onPressed == null ? null : (_) => _setPressed(true),
+        onTapUp: onPressed == null ? null : (_) => _setPressed(false),
+        onTapCancel: onPressed == null ? null : () => _setPressed(false),
+        onTap: onPressed == null
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                onPressed();
+              },
+        child: AnimatedOpacity(
+          opacity: onPressed == null ? 0.5 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: AnimatedScale(
+            scale: _pressed ? 0.97 : 1,
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              height: 60,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: AppColors.accentGradient,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.accent.withValues(
+                      alpha: _pressed ? 0.3 : 0.55,
                     ),
-                  ),
-                  CustomPaint(painter: _ShimmerPainter(_shimmer)),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(widget.label, style: labelStyle),
-                      const SizedBox(width: AppSpacing.sm + 2),
-                      Icon(widget.icon, color: Colors.white, size: 20),
-                    ],
+                    blurRadius: _pressed ? 18 : 32,
+                    spreadRadius: -6,
+                    offset: const Offset(0, 12),
                   ),
                 ],
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Glassy highlight along the top edge.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.22),
+                            Colors.white.withValues(alpha: 0),
+                          ],
+                          stops: const [0, 0.55],
+                        ),
+                      ),
+                    ),
+                    CustomPaint(painter: _ShimmerPainter(_shimmer)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(widget.label, style: labelStyle),
+                        const SizedBox(width: AppSpacing.sm + 2),
+                        Icon(widget.icon, color: Colors.white, size: 20),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

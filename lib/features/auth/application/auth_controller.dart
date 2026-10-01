@@ -81,6 +81,11 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
+  Future<void> setBiometricsEnabled(bool enabled) async {
+    await _repo.setBiometricsEnabled(enabled);
+    state = state.copyWith(biometricsEnabled: enabled);
+  }
+
   void lock() {
     if (state.status == AuthStatus.unlocked) {
       state = state.copyWith(status: AuthStatus.locked);
