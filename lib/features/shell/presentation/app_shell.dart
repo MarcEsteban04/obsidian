@@ -40,6 +40,8 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      // Keep the floating nav pinned to the bottom; the keyboard covers it.
+      resizeToAvoidBottomInset: false,
       body: AuroraBackground(
         child: Stack(
           children: [

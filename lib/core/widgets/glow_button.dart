@@ -14,10 +14,14 @@ class GlowButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon = Icons.arrow_forward_rounded,
+    this.glow = true,
   });
 
   final String label;
   final IconData icon;
+
+  /// Soft violet glow beneath the button. Off for flat screens.
+  final bool glow;
 
   /// Null disables the button.
   final VoidCallback? onPressed;
@@ -92,16 +96,18 @@ class _GlowButtonState extends State<GlowButton>
               decoration: BoxDecoration(
                 borderRadius: radius,
                 gradient: AppColors.accentGradient,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.accent.withValues(
-                      alpha: _pressed ? 0.3 : 0.55,
-                    ),
-                    blurRadius: _pressed ? 18 : 32,
-                    spreadRadius: -6,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+                boxShadow: widget.glow
+                    ? [
+                        BoxShadow(
+                          color: AppColors.accent.withValues(
+                            alpha: _pressed ? 0.3 : 0.55,
+                          ),
+                          blurRadius: _pressed ? 18 : 32,
+                          spreadRadius: -6,
+                          offset: const Offset(0, 12),
+                        ),
+                      ]
+                    : null,
               ),
               child: ClipRRect(
                 borderRadius: radius,

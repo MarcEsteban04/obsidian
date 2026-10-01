@@ -7,6 +7,7 @@ import '../features/auth/application/auth_state.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/pin_setup_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/links/presentation/link_editor_screen.dart';
 import '../features/links/presentation/links_screen.dart';
 import '../features/memories/presentation/memories_screen.dart';
 import '../features/passwords/presentation/passwords_screen.dart';
@@ -62,9 +63,46 @@ final routerProvider = Provider<GoRouter>((ref) {
           _tab(AppRoutes.passwords, const PasswordsScreen()),
         ],
       ),
+      // Editors slide up over the shell, hiding the nav bar.
+      GoRoute(
+        path: AppRoutes.linkNew,
+        pageBuilder: (_, state) => _slideUp(state, const LinkEditorScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.linkEditPattern,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          LinkEditorScreen(linkId: int.tryParse(state.pathParameters['id']!)),
+        ),
+      ),
     ],
   );
 });
+
+CustomTransitionPage<void> _slideUp(GoRouterState state, Widget child) {
+  return CustomTransitionPage(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 380),
+    reverseTransitionDuration: const Duration(milliseconds: 280),
+    transitionsBuilder: (_, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: curved.drive(
+            Tween(begin: const Offset(0, 0.08), end: Offset.zero),
+          ),
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
 StatefulShellBranch _tab(String path, Widget screen) {
   return StatefulShellBranch(

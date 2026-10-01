@@ -1,0 +1,76 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite_sqlcipher/sqflite.dart';
+
+import '../security/secure_store.dart';
+
+/// Opened once in `main.dart` and injected via an override.
+final appDatabaseProvider = Provider<Database>(
+  (ref) => throw UnimplementedError('AppDatabase must be opened in main()'),
+);
+
+/// The vault's encrypted SQLite database (SQLCipher).
+///
+/// The whole file is AES-256 encrypted with a random key generated on first
+/// launch and held in the platform keystore, never derived from the PIN.
+abstract final class AppDatabase {
+  static const _fileName = 'obsidian.db';
+
+  /// Schema steps, applied in order; the schema version is the list length.
+  /// Never edit a step that has run on a device — append a new one.
+  static final _migrations = <Future<void> Function(Batch batch)>[
+    // v1: links.
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE links (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            url         TEXT    NOT NULL,
+            title       TEXT    NOT NULL,
+            note        TEXT    NOT NULL DEFAULT '',
+            is_favorite INTEGER NOT NULL DEFAULT 0,
+            created_at  INTEGER NOT NULL,
+            updated_at  INTEGER NOT NULL
+          )
+        ''')
+        ..execute('CREATE INDEX idx_links_created_at ON links (created_at)');
+    },
+  ];
+
+  static Future<Database> open(FlutterSecureStorage secureStore) async {
+    final password = await _loadOrCreateKey(secureStore);
+    final path = p.join(await getDatabasesPath(), _fileName);
+
+    return openDatabase(
+      path,
+      password: password,
+      version: _migrations.length,
+      onCreate: (db, version) => _migrate(db, 0, version),
+      onUpgrade: _migrate,
+    );
+  }
+
+  static Future<void> _migrate(Database db, int from, int to) async {
+    final batch = db.batch();
+    for (var version = from; version < to; version++) {
+      await _migrations[version](batch);
+    }
+    await batch.commit(noResult: true);
+  }
+
+  static Future<String> _loadOrCreateKey(
+    FlutterSecureStorage secureStore,
+  ) async {
+    final stored = await secureStore.read(key: SecureKeys.databaseKey);
+    if (stored != null) return stored;
+
+    final random = Random.secure();
+    final key = base64Encode(List.generate(32, (_) => random.nextInt(256)));
+    await secureStore.write(key: SecureKeys.databaseKey, value: key);
+    return key;
+  }
+}

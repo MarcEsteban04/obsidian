@@ -1,0 +1,41 @@
+/// Compact, human dates: "Just now", "5m ago", "Yesterday", "Oct 2".
+abstract final class RelativeDate {
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  static String format(DateTime date, {DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final diff = current.difference(date);
+
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
+
+    final today = DateTime(current.year, current.month, current.day);
+    final day = DateTime(date.year, date.month, date.day);
+    final days = today.difference(day).inDays;
+
+    if (days == 0) return '${diff.inHours}h ago';
+    if (days == 1) return 'Yesterday';
+    if (days < 7) return '${days}d ago';
+    return full(date, now: current);
+  }
+
+  /// "Oct 2", or "Oct 2, 2025" outside the current year.
+  static String full(DateTime date, {DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final label = '${_months[date.month - 1]} ${date.day}';
+    return date.year == current.year ? label : '$label, ${date.year}';
+  }
+}

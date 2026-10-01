@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../links/application/links_controller.dart';
 import 'widgets/protection_card.dart';
 import 'widgets/space_card.dart';
 import 'widgets/vault_status_card.dart';
@@ -40,6 +41,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return 'Good evening';
   }
 
+  static String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
+
   Future<void> _setBiometrics(bool enable) async {
     final auth = ref.read(authControllerProvider.notifier);
     // Prove the user can actually pass the prompt before turning it on.
@@ -60,6 +63,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final auth = ref.watch(authControllerProvider);
     // PIN, auto-lock and offline storage are always on; biometrics is opt-in.
     final activeProtections = 3 + (auth.biometricsEnabled ? 1 : 0);
+    final linkCount = ref.watch(linksControllerProvider).value?.length ?? 0;
+    // Memories and passwords join this total once they're built.
+    final totalItems = linkCount;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -115,7 +121,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             const SizedBox(height: AppSpacing.xxl),
             _reveal(
               0.22,
-              const _SectionTitle('Your spaces', trailing: '0 items'),
+              _SectionTitle(
+                'Your spaces',
+                trailing: _count(totalItems, 'item'),
+              ),
             ),
             const SizedBox(height: 14),
             _reveal(
@@ -127,7 +136,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       icon: Icons.link_rounded,
                       color: AppColors.links,
                       title: 'Links',
-                      caption: 'Nothing saved yet',
+                      caption: linkCount == 0
+                          ? 'Nothing saved yet'
+                          : '${_count(linkCount, 'link')} saved',
                       onTap: () => context.go(AppRoutes.links),
                     ),
                   ),

@@ -32,6 +32,9 @@ abstract final class AppColors {
   static const memories = Color(0xFFFF8FB1);
   static const passwords = Color(0xFFA98BFF);
 
+  /// Starred items.
+  static const favorite = Color(0xFFFFC46B);
+
   // Feedback.
   static const danger = Color(0xFFFF5C70);
   static const success = Color(0xFF3DDC97);

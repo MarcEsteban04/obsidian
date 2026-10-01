@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'app/app.dart';
+import 'core/database/app_database.dart';
 import 'core/security/secure_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
@@ -15,13 +16,17 @@ Future<void> main() async {
 
   const secureStore = FlutterSecureStorage();
   final authRepository = AuthRepository(secureStore);
-  await authRepository.load();
+  final (database, _) = await (
+    AppDatabase.open(secureStore),
+    authRepository.load(),
+  ).wait;
 
   runApp(
     ProviderScope(
       overrides: [
         secureStoreProvider.overrideWithValue(secureStore),
         authRepositoryProvider.overrideWithValue(authRepository),
+        appDatabaseProvider.overrideWithValue(database),
       ],
       child: const ObsidianApp(),
     ),

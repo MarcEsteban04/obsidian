@@ -10,6 +10,11 @@ abstract final class AppRoutes {
   static const memories = '/memories';
   static const passwords = '/passwords';
 
+  // Full-screen editors shown above the shell.
+  static const linkNew = '/link/new';
+  static const linkEditPattern = '/link/:id';
+  static String linkEdit(int id) => '/link/$id';
+
   /// Screens reachable before a PIN exists.
   static const onboarding = {welcome, setup};
 }

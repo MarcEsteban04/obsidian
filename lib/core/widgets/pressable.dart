@@ -7,10 +7,12 @@ class Pressable extends StatefulWidget {
     super.key,
     required this.onTap,
     required this.child,
+    this.onLongPress,
     this.scale = 0.97,
   });
 
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Widget child;
   final double scale;
 
@@ -28,6 +30,7 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
+    final onLongPress = widget.onLongPress;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: onTap == null ? null : (_) => _setPressed(true),
@@ -38,6 +41,13 @@ class _PressableState extends State<Pressable> {
           : () {
               HapticFeedback.selectionClick();
               onTap();
+            },
+      onLongPress: onLongPress == null
+          ? null
+          : () {
+              _setPressed(false);
+              HapticFeedback.mediumImpact();
+              onLongPress();
             },
       child: AnimatedScale(
         scale: _pressed ? widget.scale : 1,

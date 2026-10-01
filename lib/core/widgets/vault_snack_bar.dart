@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_spacing.dart';
+
+/// Shows a floating snackbar that clears the floating nav bar.
+///
+/// Takes the messenger rather than a context so callers can grab it before
+/// navigating away and still show feedback afterwards.
+void showVaultSnackBar(
+  ScaffoldMessengerState messenger,
+  String message, {
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        margin: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.navClearance - 24,
+        ),
+        action: actionLabel == null
+            ? null
+            : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+      ),
+    );
+}
