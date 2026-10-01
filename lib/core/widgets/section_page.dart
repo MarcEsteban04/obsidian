@@ -115,12 +115,6 @@ class _EmptyState extends StatelessWidget {
                     ],
                   ),
                   border: Border.all(color: color.withValues(alpha: 0.4)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.3),
-                      blurRadius: 40,
-                    ),
-                  ],
                 ),
                 child: Icon(icon, size: 48, color: color),
               ),

@@ -44,29 +44,6 @@ class _AppShellState extends State<AppShell> {
         child: Stack(
           children: [
             widget.navigationShell,
-            // Fade content out beneath the floating nav so it never
-            // competes with the tabs.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 150 + MediaQuery.paddingOf(context).bottom,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppColors.background.withValues(alpha: 0),
-                        AppColors.background.withValues(alpha: 0.92),
-                      ],
-                      stops: const [0, 0.65],
-                    ),
-                  ),
-                ),
-              ),
-            ),
             Positioned(
               left: AppSpacing.lg,
               right: AppSpacing.lg,

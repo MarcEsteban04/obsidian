@@ -37,13 +37,6 @@ class VaultStatusCard extends StatelessWidget {
               stops: [0, 0.55, 1],
             ),
             border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.22),
-                blurRadius: 40,
-                offset: const Offset(0, 16),
-              ),
-            ],
           ),
           child: Row(
             children: [
@@ -118,15 +111,9 @@ class _SecuredPill extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.success,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.success.withValues(alpha: 0.8),
-                  blurRadius: 6,
-                ),
-              ],
             ),
           ),
           const SizedBox(width: 6),

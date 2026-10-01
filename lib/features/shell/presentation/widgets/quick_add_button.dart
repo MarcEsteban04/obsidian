@@ -52,14 +52,6 @@ class _QuickAddButtonState extends State<QuickAddButton> {
               borderRadius: BorderRadius.circular(28),
               gradient: AppColors.accentGradient,
               border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.accent.withValues(alpha: 0.55),
-                  blurRadius: 28,
-                  spreadRadius: -4,
-                  offset: const Offset(0, 10),
-                ),
-              ],
             ),
             child: Stack(
               alignment: Alignment.center,

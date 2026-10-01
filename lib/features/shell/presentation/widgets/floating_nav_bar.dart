@@ -26,87 +26,65 @@ class FloatingNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = navDestinations[currentIndex];
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_radius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.55),
-            blurRadius: 32,
-            offset: const Offset(0, 12),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(_radius),
+            color: const Color(0xFF15121E).withValues(alpha: 0.82),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_radius),
-              color: const Color(0xFF15121E).withValues(alpha: 0.82),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final itemWidth =
-                    (constraints.maxWidth - _inset * 2) /
-                    navDestinations.length;
-                return Stack(
-                  children: [
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 480),
-                      curve: Curves.easeOutBack,
-                      left: _inset + itemWidth * currentIndex,
-                      top: _inset,
-                      bottom: _inset,
-                      width: itemWidth,
-                      child: TweenAnimationBuilder<Color?>(
-                        tween: ColorTween(end: active.color),
-                        duration: const Duration(milliseconds: 360),
-                        builder: (context, color, _) => DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                              _radius - _inset,
-                            ),
-                            color: color!.withValues(alpha: 0.15),
-                            border: Border.all(
-                              color: color.withValues(alpha: 0.3),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: color.withValues(alpha: 0.18),
-                                blurRadius: 18,
-                              ),
-                            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final itemWidth =
+                  (constraints.maxWidth - _inset * 2) / navDestinations.length;
+              return Stack(
+                children: [
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 480),
+                    curve: Curves.easeOutBack,
+                    left: _inset + itemWidth * currentIndex,
+                    top: _inset,
+                    bottom: _inset,
+                    width: itemWidth,
+                    child: TweenAnimationBuilder<Color?>(
+                      tween: ColorTween(end: active.color),
+                      duration: const Duration(milliseconds: 360),
+                      builder: (context, color, _) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(_radius - _inset),
+                          color: color!.withValues(alpha: 0.15),
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.3),
                           ),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: _inset),
-                      child: Row(
-                        children: [
-                          for (final (i, destination)
-                              in navDestinations.indexed)
-                            Expanded(
-                              child: _NavItem(
-                                destination: destination,
-                                active: i == currentIndex,
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  onSelected(i);
-                                },
-                              ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _inset),
+                    child: Row(
+                      children: [
+                        for (final (i, destination) in navDestinations.indexed)
+                          Expanded(
+                            child: _NavItem(
+                              destination: destination,
+                              active: i == currentIndex,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                onSelected(i);
+                              },
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
-                  ],
-                );
-              },
-            ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
