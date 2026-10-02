@@ -48,11 +48,15 @@ An encrypted gallery, apart from your phone's camera roll.
 - **Folders** to organize trips, people and moments
 - **Multi-select**: move, favorite or delete many photos at once
 - Captions and favorites
+- **Save to phone**: copy one photo, a selection or a whole folder to an
+  "Obsidian" album in your gallery. It asks first, since that copy sits
+  outside the vault, unencrypted
 
 ### 🔑 Passwords
 - **Vault health** flags weak and reused passwords
 - Built-in **password generator**
-- Copied passwords **wipe themselves from the clipboard** after 30 seconds
+- Copied passwords **wipe themselves from the clipboard** after 30 seconds,
+  and are marked sensitive so Android 13+ keeps them out of its clipboard preview
 
 ### 📝 Secure notes
 For everything that isn't a link or a login: backup codes, Wi-Fi passwords, ID
@@ -103,9 +107,9 @@ whose own face unlock isn't available to apps. It needs a blink, so a photo
 won't pass, and your PIN is always one tap away.
 
 ### 🗑️ Recently deleted
-Nothing is gone the moment you delete it. Links, logins, notes, photos,
-cards and files wait in Recently deleted for 30 days, ready to restore, then are
-erased for good (photo files included).
+Nothing is gone the moment you delete it. Every delete asks first, and links,
+logins, notes, photos, cards and files then wait in Recently deleted for 30
+days, ready to restore, before they're erased for good (photo files included).
 
 ### 💾 Backup & restore
 The whole vault (photos, cards and files included) in a single `.obsidian` file, encrypted
@@ -129,7 +133,7 @@ never leaves you with half a vault.
 
 | You use… | What is sent | Never sent |
 |---|---|---|
-| Obsidia chat | Names, websites, dates and password-health flags | Passwords, usernames, note contents, card numbers, file contents |
+| Obsidia chat | Names, websites, dates, password-health flags and the notes you add to links and files | Passwords, usernames, secure note contents, card numbers, names on cards, file contents |
 | Import a file | The file's text (or the image) you chose to import | Anything else in your vault |
 | Fill in a card | The photos of that card | Anything else in your vault |
 | Anything else | Nothing | |
@@ -150,6 +154,7 @@ the purple crystal **Guardian**, the vault's mascot and Obsidia's face.
 - **SQLite** via `sqflite_sqlcipher`, with versioned migrations
 - `flutter_secure_storage` for Keystore-backed secrets
 - `camera` + `google_mlkit_face_detection` + `tflite_flutter` for Face unlock
+- `gal` to save photos to the phone's gallery
 - `pdfrx` to read and show PDFs, `archive` + `xml` to read Word and Excel
   files, `image` for photos
 - `http` streaming to OpenAI-compatible chat APIs for Obsidia
@@ -159,7 +164,8 @@ the purple crystal **Guardian**, the vault's mascot and Obsidia's face.
 ```
 lib/
   app/            App root, router, route paths
-  core/           Theme, database, security, utils, shared widgets
+  core/           Theme, database, security, encrypted storage, backup codec,
+                  document readers, platform channels, utils, shared widgets
   features/       One folder per feature (domain / data / application / presentation)
     welcome/      First-run introduction
     auth/         PIN setup, login, lockout, auto-lock
