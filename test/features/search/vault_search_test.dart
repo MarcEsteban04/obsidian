@@ -11,6 +11,8 @@ import 'package:obsidian/features/notes/domain/note_item.dart';
 import 'package:obsidian/features/passwords/application/passwords_controller.dart';
 import 'package:obsidian/features/passwords/domain/password_entry.dart';
 import 'package:obsidian/features/search/application/vault_search.dart';
+import 'package:obsidian/features/wallet/application/wallet_controller.dart';
+import 'package:obsidian/features/wallet/domain/wallet_card.dart';
 
 final _when = DateTime(2026, 10, 1);
 
@@ -73,6 +75,21 @@ class _Photos extends MemoriesController {
   Future<List<MemoryItem>> build() async => [];
 }
 
+class _Cards extends WalletController {
+  @override
+  Future<List<WalletCard>> build() async => [
+    WalletCard(
+      id: 1,
+      kind: CardKind.passport,
+      title: 'Philippine passport',
+      holder: 'Juan Dela Cruz',
+      number: 'P1234567A',
+      createdAt: _when,
+      updatedAt: _when,
+    ),
+  ];
+}
+
 void main() {
   late ProviderContainer container;
 
@@ -84,6 +101,7 @@ void main() {
         notesControllerProvider.overrideWith(_Notes.new),
         memoryFoldersControllerProvider.overrideWith(_Folders.new),
         memoriesControllerProvider.overrideWith(_Photos.new),
+        walletControllerProvider.overrideWith(_Cards.new),
       ],
     );
     await Future.wait([
@@ -92,6 +110,7 @@ void main() {
       container.read(notesControllerProvider.future),
       container.read(memoryFoldersControllerProvider.future),
       container.read(memoriesControllerProvider.future),
+      container.read(walletControllerProvider.future),
     ]);
   });
 
@@ -119,6 +138,12 @@ void main() {
   test('matches logins on title and username', () {
     expect(container.read(vaultSearchProvider('netflix')).logins, hasLength(1));
     expect(container.read(vaultSearchProvider('example')).logins, hasLength(1));
+  });
+
+  test('finds cards by name and kind, never by number or holder', () {
+    expect(container.read(vaultSearchProvider('passport')).cards, hasLength(1));
+    expect(container.read(vaultSearchProvider('1234567')).cards, isEmpty);
+    expect(container.read(vaultSearchProvider('dela cruz')).cards, isEmpty);
   });
 
   test('a blank query finds nothing', () {

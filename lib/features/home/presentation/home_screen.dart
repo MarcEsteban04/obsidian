@@ -8,16 +8,15 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
-import '../../capsules/application/capsules_controller.dart';
-import '../../capsules/domain/capsule.dart';
-import '../../capsules/domain/capsule_time.dart';
-import '../../capsules/presentation/widgets/capsule_ready_banner.dart';
 import '../../face_unlock/presentation/face_unlock_actions.dart';
 import '../../links/application/links_controller.dart';
 import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
+import '../../wallet/application/wallet_controller.dart';
+import '../../wallet/domain/wallet_card.dart';
+import '../../wallet/presentation/widgets/expiry_banner.dart';
 import 'widgets/protection_card.dart';
 import 'widgets/search_pill.dart';
 import 'widgets/space_card.dart';
@@ -53,17 +52,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   static String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
 
-  /// "2 sealed · next opens in 23 days", or an invitation to start.
-  static String _capsuleCaption(List<Capsule> capsules) {
+  /// "3 cards · 1 expiring soon", or an invitation to start.
+  static String _walletCaption(List<WalletCard> cards) {
+    if (cards.isEmpty) return 'IDs, licences and cards';
     final now = DateTime.now();
-    final sealed = [
-      for (final c in capsules)
-        if (c.stateAt(now) == CapsuleState.sealed) c,
-    ]..sort((a, b) => a.unlockAt.compareTo(b.unlockAt));
-    if (capsules.isEmpty) return 'Seal a memory for later';
-    if (sealed.isEmpty) return _count(capsules.length, 'capsule');
-    final next = CapsuleTime.until(sealed.first.unlockAt.difference(now));
-    return '${sealed.length} sealed · next opens $next';
+    final expired = cards.where((c) => c.expiryAt(now) == CardExpiry.expired);
+    final soon = cards.where((c) => c.expiryAt(now) == CardExpiry.soon);
+    return [
+      _count(cards.length, 'card'),
+      if (expired.isNotEmpty) '${expired.length} expired',
+      if (soon.isNotEmpty) '${soon.length} expiring soon',
+    ].join(' · ');
   }
 
   Widget _reveal(double start, Widget child) => Reveal(
@@ -85,8 +84,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final memoryCount =
         ref.watch(memoriesControllerProvider).value?.length ?? 0;
     final noteCount = ref.watch(notesControllerProvider).value?.length ?? 0;
-    final capsules = ref.watch(capsulesControllerProvider).value ?? const [];
-    final totalItems = linkCount + passwordCount + memoryCount + noteCount;
+    final cards = ref.watch(walletControllerProvider).value ?? const [];
+    final totalItems =
+        linkCount + passwordCount + memoryCount + noteCount + cards.length;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -152,7 +152,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             const SizedBox(height: AppSpacing.md),
             _reveal(0.16, const AskObsidiaCard()),
-            _reveal(0.18, const CapsuleReadyBanner()),
+            _reveal(0.18, const ExpiryBanner()),
             const SizedBox(height: AppSpacing.xxl),
             _reveal(
               0.22,
@@ -224,10 +224,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               0.38,
               SpaceCard(
                 wide: true,
-                icon: Icons.hourglass_top_rounded,
-                title: 'Time capsules',
-                caption: _capsuleCaption(capsules),
-                onTap: () => context.push(AppRoutes.capsules),
+                icon: Icons.wallet_rounded,
+                title: 'Wallet',
+                caption: _walletCaption(cards),
+                onTap: () => context.push(AppRoutes.wallet),
               ),
             ),
             const SizedBox(height: AppSpacing.xxl),

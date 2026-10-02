@@ -46,12 +46,22 @@ abstract final class AppRoutes {
   static const noteEditPattern = '/note/:id/edit';
   static String noteEdit(int id) => '/note/$id/edit';
 
-  // Time capsules hang off Home too; a capsule opens above it.
-  static const capsules = '/capsules';
-  static const capsulesPattern = 'capsules';
-  static const capsuleNew = '/capsule/new';
-  static const capsuleViewPattern = '/capsule/:id';
-  static String capsuleView(int id) => '/capsule/$id';
+  // The wallet hangs off Home too; a card opens above it.
+  static const wallet = '/wallet';
+  static const walletPattern = 'wallet';
+  static const cardNew = '/card/new';
+  static const cardViewPattern = '/card/:id';
+  static String cardView(int id) => '/card/$id';
+  static const cardEditPattern = '/card/:id/edit';
+  static String cardEdit(int id) => '/card/$id/edit';
+
+  /// A card full screen, to hold up at a counter; [back] starts on the
+  /// back side.
+  static const cardShowPattern = '/card/:id/show';
+  static String cardShow(int id, {bool back = false}) => Uri(
+    path: '/card/$id/show',
+    queryParameters: {if (back) 'side': 'back'},
+  ).toString();
 
   static const trash = '/trash';
 

@@ -14,6 +14,7 @@ import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
 import '../../links/presentation/widgets/link_details_sheet.dart';
 import '../../memories/presentation/widgets/memory_thumbnail.dart';
 import '../../passwords/presentation/widgets/password_details_sheet.dart';
+import '../../wallet/presentation/widgets/card_kind_icon.dart';
 import '../application/vault_search.dart';
 import 'widgets/search_result_tile.dart';
 
@@ -124,8 +125,8 @@ class _Idle extends StatelessWidget {
           color: AppColors.ink,
           title: 'Search everything',
           message:
-              'Links, logins, notes, folders and photo captions, all at '
-              'once. Passwords themselves are never searched.',
+              'Links, logins, notes, cards, folders and photo captions, '
+              'all at once. Passwords and card numbers are never searched.',
         ),
         SizedBox(height: AppSpacing.xl),
         AskObsidiaCard(),
@@ -219,6 +220,19 @@ class _Results extends StatelessWidget {
                   : note.lines.firstOrNull ?? 'Empty note',
               query: query,
               onTap: () => router.push(AppRoutes.noteView(note.id!)),
+            ),
+        ]),
+        ..._section('Wallet', [
+          for (final card in results.cards)
+            SearchResultTile(
+              leading: SearchIconTile(
+                icon: CardKindIcon.of(card.kind),
+                inverted: true,
+              ),
+              title: card.title,
+              subtitle: card.kind.label,
+              query: query,
+              onTap: () => router.push(AppRoutes.cardView(card.id!)),
             ),
         ]),
         ..._section('Folders', [

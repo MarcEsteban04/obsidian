@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../../core/storage/encrypted_media_store.dart';
+import '../../../core/storage/media_references.dart';
 import '../../../core/storage/picker_cache.dart';
 import '../../trash/application/trash_controller.dart';
 import '../data/memories_repository.dart';
@@ -51,8 +53,11 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
     }
 
     // Tidy up files a crash may have left without a database row. Deleted
-    // and capsule photos still have rows, so their files are kept.
-    unawaited(_repo.allFileIds().then(_store.deleteOrphans));
+    // photos and wallet cards still have rows, so their files are kept.
+    unawaited(
+      MediaReferences.inUse(ref.read(appDatabaseProvider))
+          .then(_store.deleteOrphans),
+    );
     unawaited(PickerCache.purge());
     return items;
   }
@@ -162,11 +167,6 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
   }
 
   Future<bool> restore(MemoryItem item) async => await restoreMany([item]) == 1;
-
-  /// Re-reads Photos, e.g. after a time capsule releases its photos.
-  Future<void> reload() async {
-    state = AsyncData(await _repo.fetchAll());
-  }
 
   void _replace(MemoryItem item) {
     _set([for (final m in _items) m.id == item.id ? item : m]);

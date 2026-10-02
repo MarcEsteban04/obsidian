@@ -5,7 +5,7 @@
 # Obsidian
 
 **A private vault for the things that matter.**
-Links, photos, passwords and secure notes, locked away on your phone,
+Links, photos, passwords, notes and IDs, locked away on your phone,
 with an AI guardian that can find anything and read your files for you.
 
 ![Flutter](https://img.shields.io/badge/Flutter-Android-0A0A0A?logo=flutter&logoColor=white)
@@ -60,9 +60,18 @@ and licence numbers.
 - Copy any single line with one tap
 - **Sensitive** notes stay blurred until revealed, then blur again after a minute
 
+### 🪪 Wallet
+IDs, passports, licences and bank cards, tucked into each other like a real
+wallet.
+- Photo the **front and back**; tap a card to turn it over
+- **Fill in with Obsidia** reads the number, name and expiry date off the photos
+- Number masked until you reveal it; every field copies with one tap
+- **Show full screen** to hold it up at a counter
+- **Expiry heads-up** on Home 60 days before a card lapses, and in red once it has
+
 ### 🔍 Search everything
-One search across links, logins, notes, folders and photo captions. It never
-searches passwords or the contents of sensitive notes.
+One search across links, logins, notes, cards, folders and photo captions. It
+never searches passwords, card numbers or the contents of sensitive notes.
 
 ### ✨ Obsidia, the AI guardian
 A chat assistant that knows your vault's *shape* but never its secrets.
@@ -81,15 +90,9 @@ Unlock with a look, entirely on-device. It works on any phone, including ones
 whose own face unlock isn't available to apps. It needs a blink, so a photo
 won't pass, and your PIN is always one tap away.
 
-### ⏳ Time capsules
-Seal a letter and photos until a day you choose: a month, a year, five years.
-Until then it's locked even from you, with a live countdown. On the day, Home
-lets you know, and opening it reveals the message and adds its photos to
-Photos.
-
 ### 🗑️ Recently deleted
 Nothing is gone the moment you delete it. Links, logins, notes, photos and
-capsules wait in Recently deleted for 30 days, ready to restore, then are
+cards wait in Recently deleted for 30 days, ready to restore, then are
 erased for good (photo files included).
 
 ### 💾 Backup & restore
@@ -102,7 +105,7 @@ never leaves you with half a vault.
 | | |
 |---|---|
 | **Database** | SQLCipher (AES-256); the key is random and kept in the Android Keystore |
-| **Photos** | Each file encrypted with AES-256-GCM under a separate Keystore key; the picker's temporary copies are deleted |
+| **Photos & cards** | Each file encrypted with AES-256-GCM under a separate Keystore key; the picker's temporary copies are deleted |
 | **PIN** | PBKDF2-HMAC-SHA256 with a random salt. After 5 wrong tries the wait grows from 30 s up to 15 min |
 | **Auto-lock** | Immediately, or after 30 s, 1 min or 5 min in the background |
 | **App switcher** | Optional blank preview, which also blocks screenshots |
@@ -113,13 +116,14 @@ never leaves you with half a vault.
 
 | You use… | What is sent | Never sent |
 |---|---|---|
-| Obsidia chat | Names, websites, dates and password-health flags | Passwords, usernames, note contents |
+| Obsidia chat | Names, websites, dates and password-health flags | Passwords, usernames, note contents, card numbers |
 | Import a file | The file's text (or the image) you chose to import | Anything else in your vault |
+| Fill in a card | The photos of that card | Anything else in your vault |
 | Anything else | Nothing | |
 
 Obsidia uses **Groq** first, then **Gemini**. **OpenAI** is the last resort,
-used only if both of the others fail or hit their limits. Images and scanned
-PDFs go only to providers that can read them (Gemini, OpenAI).
+used only if both of the others fail or hit their limits. Images, scanned
+PDFs and card photos go only to providers that can read them (Gemini, OpenAI).
 
 ## Design
 
@@ -152,7 +156,7 @@ lib/
     memories/     Encrypted photos: folders, multi-select, viewer
     passwords/    Logins, vault health, password generator
     notes/        Secure notes
-    capsules/     Time capsules: sealed until their day
+    wallet/       IDs and cards: photos, numbers, expiry dates
     trash/        Recently deleted, erased after 30 days
     search/       One search across the whole vault
     assistant/    Obsidia, the AI assistant

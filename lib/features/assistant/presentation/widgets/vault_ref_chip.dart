@@ -12,6 +12,7 @@ import '../../../memories/application/memory_folders_controller.dart';
 import '../../../notes/application/notes_controller.dart';
 import '../../../passwords/application/passwords_controller.dart';
 import '../../../passwords/presentation/widgets/password_details_sheet.dart';
+import '../../../wallet/application/wallet_controller.dart';
 import '../../application/vault_context.dart';
 
 /// An item Obsidia mentioned, shown inline as a chip that opens it.
@@ -69,6 +70,7 @@ class VaultRefChip extends ConsumerWidget {
     VaultRefKind.link => Icons.link_rounded,
     VaultRefKind.login => Icons.key_rounded,
     VaultRefKind.note => Icons.sticky_note_2_outlined,
+    VaultRefKind.card => Icons.wallet_rounded,
     VaultRefKind.folder => Icons.folder_rounded,
     VaultRefKind.photo => Icons.photo_outlined,
   };
@@ -110,6 +112,16 @@ class VaultRefChip extends ConsumerWidget {
         return (
           label: note.title,
           open: () => context.push(AppRoutes.noteView(id)),
+        );
+      case VaultRefKind.card:
+        final card = find(
+          ref.watch(walletControllerProvider).value,
+          (c) => c.id,
+        );
+        if (card == null) return null;
+        return (
+          label: card.title,
+          open: () => context.push(AppRoutes.cardView(id)),
         );
       case VaultRefKind.folder:
         final folder = find(

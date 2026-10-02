@@ -57,8 +57,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         context.push(AppRoutes.passwordNew);
       case QuickAddAction.note:
         context.push(AppRoutes.noteNew);
-      case QuickAddAction.capsule:
-        context.push(AppRoutes.capsuleNew);
+      case QuickAddAction.card:
+        context.push(AppRoutes.cardNew);
       case QuickAddAction.import:
         await ImportActions.pick(context);
       case QuickAddAction.memory:

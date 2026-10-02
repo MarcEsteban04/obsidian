@@ -110,8 +110,7 @@ abstract final class AppDatabase {
         ..execute('CREATE INDEX idx_notes_updated_at ON notes (updated_at)');
     },
     // v6: Recently deleted (a deleted_at stamp instead of removing rows)
-    // and time capsules. A capsule's photos live in `memories` with its
-    // capsule_id set, hidden from Photos until the capsule is opened.
+    // and time capsules (removed again in v7).
     (batch) async {
       for (final table in ['links', 'passwords', 'notes', 'memories']) {
         batch.execute('ALTER TABLE $table ADD COLUMN deleted_at INTEGER');
@@ -130,6 +129,32 @@ abstract final class AppDatabase {
             deleted_at INTEGER
           )
         ''');
+    },
+    // v7: the wallet (IDs and cards, with encrypted front and back photos)
+    // replaces time capsules. Photos still sealed in a capsule are released
+    // into Photos; the unused memories.capsule_id column stays, empty.
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE cards (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind          TEXT    NOT NULL,
+            title         TEXT    NOT NULL,
+            holder        TEXT    NOT NULL DEFAULT '',
+            number        TEXT    NOT NULL DEFAULT '',
+            expires_on    INTEGER,
+            details       TEXT    NOT NULL DEFAULT '',
+            front_file_id TEXT,
+            back_file_id  TEXT,
+            is_favorite   INTEGER NOT NULL DEFAULT 0,
+            created_at    INTEGER NOT NULL,
+            updated_at    INTEGER NOT NULL,
+            deleted_at    INTEGER
+          )
+        ''')
+        ..execute('UPDATE memories SET capsule_id = NULL')
+        ..execute('DROP INDEX IF EXISTS idx_memories_capsule')
+        ..execute('DROP TABLE IF EXISTS capsules');
     },
   ];
 

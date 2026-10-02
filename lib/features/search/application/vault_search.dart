@@ -10,6 +10,8 @@ import '../../notes/application/notes_controller.dart';
 import '../../notes/domain/note_item.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../../passwords/domain/password_entry.dart';
+import '../../wallet/application/wallet_controller.dart';
+import '../../wallet/domain/wallet_card.dart';
 
 /// Everything in the vault that matches one query, grouped by kind.
 class VaultSearchResults {
@@ -19,6 +21,7 @@ class VaultSearchResults {
     this.notes = const [],
     this.folders = const [],
     this.photos = const [],
+    this.cards = const [],
   });
 
   final List<LinkItem> links;
@@ -26,11 +29,13 @@ class VaultSearchResults {
   final List<NoteItem> notes;
   final List<MemoryFolder> folders;
   final List<MemoryItem> photos;
+  final List<WalletCard> cards;
 
   int get total =>
       links.length +
       logins.length +
       notes.length +
+      cards.length +
       folders.length +
       photos.length;
 
@@ -38,7 +43,8 @@ class VaultSearchResults {
 }
 
 /// Searches every section at once. Secrets are never matched against:
-/// not passwords, and not the bodies of sensitive notes.
+/// not passwords, not the bodies of sensitive notes, and nothing on a
+/// card but its name and kind.
 final vaultSearchProvider = Provider.family<VaultSearchResults, String>((
   ref,
   query,
@@ -52,6 +58,7 @@ final vaultSearchProvider = Provider.family<VaultSearchResults, String>((
   final notes = ref.watch(notesControllerProvider).value ?? const [];
   final folders = ref.watch(memoryFoldersControllerProvider).value ?? const [];
   final photos = ref.watch(memoriesControllerProvider).value ?? const [];
+  final cards = ref.watch(walletControllerProvider).value ?? const [];
 
   return VaultSearchResults(
     links: [
@@ -65,6 +72,10 @@ final vaultSearchProvider = Provider.family<VaultSearchResults, String>((
     notes: [
       for (final n in notes)
         if (has(n.title) || (!n.isSensitive && has(n.body))) n,
+    ],
+    cards: [
+      for (final c in cards)
+        if (has(c.title) || has(c.kind.label)) c,
     ],
     folders: [
       for (final f in folders)

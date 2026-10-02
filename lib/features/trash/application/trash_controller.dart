@@ -3,9 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/trash.dart';
 import '../../../core/storage/encrypted_media_store.dart';
 import '../../../core/utils/relative_date.dart';
-import '../../capsules/application/capsules_controller.dart';
-import '../../capsules/data/capsules_repository.dart';
-import '../../capsules/domain/capsule.dart';
 import '../../links/application/links_controller.dart';
 import '../../links/data/links_repository.dart';
 import '../../links/domain/link_item.dart';
@@ -18,6 +15,9 @@ import '../../notes/domain/note_item.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../../passwords/data/passwords_repository.dart';
 import '../../passwords/domain/password_entry.dart';
+import '../../wallet/application/wallet_controller.dart';
+import '../../wallet/data/wallet_repository.dart';
+import '../../wallet/domain/wallet_card.dart';
 import '../domain/trash_entry.dart';
 
 final trashControllerProvider =
@@ -30,12 +30,12 @@ final trashControllerProvider =
 class TrashController extends AsyncNotifier<List<TrashEntry>> {
   @override
   Future<List<TrashEntry>> build() async {
-    final (links, logins, notes, photos, capsules) = await (
+    final (links, logins, notes, photos, cards) = await (
       ref.read(linksRepositoryProvider).fetchDeleted(),
       ref.read(passwordsRepositoryProvider).fetchDeleted(),
       ref.read(notesRepositoryProvider).fetchDeleted(),
       ref.read(memoriesRepositoryProvider).fetchDeleted(),
-      ref.read(capsulesRepositoryProvider).fetchDeleted(),
+      ref.read(walletRepositoryProvider).fetchDeleted(),
     ).wait;
 
     return [
@@ -75,12 +75,12 @@ class TrashController extends AsyncNotifier<List<TrashEntry>> {
           deletedAt: at,
           item: m,
         ),
-      for (final (c, at) in capsules)
+      for (final (c, at) in cards)
         TrashEntry(
-          kind: TrashKind.capsule,
+          kind: TrashKind.card,
           id: c.id!,
           title: c.title,
-          subtitle: 'Time capsule',
+          subtitle: c.kind.label,
           deletedAt: at,
           item: c,
         ),
@@ -106,24 +106,16 @@ class TrashController extends AsyncNotifier<List<TrashEntry>> {
         await ref
             .read(memoriesControllerProvider.notifier)
             .restore(entry.item as MemoryItem);
-      case TrashKind.capsule:
+      case TrashKind.card:
         await ref
-            .read(capsulesControllerProvider.notifier)
-            .restore(entry.item as Capsule);
+            .read(walletControllerProvider.notifier)
+            .restore(entry.item as WalletCard);
     }
   }
 
   /// Erases [entries] for good, files included.
   Future<void> erase(List<TrashEntry> entries) async {
-    final memories = ref.read(memoriesRepositoryProvider);
     final store = ref.read(mediaStoreProvider);
-
-    Future<void> erasePhotos(List<MemoryItem> photos) async {
-      await memories.deleteAll([for (final m in photos) m.id!]);
-      for (final m in photos) {
-        await store.delete(m.fileId);
-      }
-    }
 
     for (final entry in entries) {
       switch (entry.kind) {
@@ -134,12 +126,13 @@ class TrashController extends AsyncNotifier<List<TrashEntry>> {
         case TrashKind.note:
           await ref.read(notesRepositoryProvider).delete(entry.id);
         case TrashKind.photo:
-          await erasePhotos([entry.item as MemoryItem]);
-        case TrashKind.capsule:
-          await erasePhotos(
-            await memories.fetchCapsulePhotos(entry.id, includeDeleted: true),
-          );
-          await ref.read(capsulesRepositoryProvider).delete(entry.id);
+          await ref.read(memoriesRepositoryProvider).delete(entry.id);
+          await store.delete((entry.item as MemoryItem).fileId);
+        case TrashKind.card:
+          await ref.read(walletRepositoryProvider).delete(entry.id);
+          for (final fileId in (entry.item as WalletCard).photos) {
+            await store.delete(fileId);
+          }
       }
     }
     ref.invalidateSelf();

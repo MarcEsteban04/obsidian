@@ -10,11 +10,12 @@ import '../../../core/security/lock_suspension.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/relative_date.dart';
-import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/callout.dart';
+import '../../../core/widgets/flow_scaffold.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/vault_island.dart';
-import '../../capsules/application/capsules_controller.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
@@ -22,9 +23,8 @@ import '../../memories/application/memory_images.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../../trash/application/trash_controller.dart';
+import '../../wallet/application/wallet_controller.dart';
 import '../data/backup_service.dart';
-import '../../../core/widgets/callout.dart';
-import '../../../core/widgets/flow_scaffold.dart';
 
 enum _Phase { pick, unlock, review, restoring }
 
@@ -133,7 +133,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         ..invalidate(memoriesControllerProvider)
         ..invalidate(memoryFoldersControllerProvider)
         ..invalidate(notesControllerProvider)
-        ..invalidate(capsulesControllerProvider)
+        ..invalidate(walletControllerProvider)
         ..invalidate(trashControllerProvider)
         ..invalidate(memoryThumbnailProvider);
       HapticFeedback.mediumImpact();
@@ -269,6 +269,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       passwords: ref.read(passwordsControllerProvider).value?.length ?? 0,
       memories: ref.read(memoriesControllerProvider).value?.length ?? 0,
       notes: ref.read(notesControllerProvider).value?.length ?? 0,
+      cards: ref.read(walletControllerProvider).value?.length ?? 0,
     );
 
     return FlowScaffold(
@@ -316,6 +317,13 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
               label: 'Notes',
               backup: c.notes.length,
               now: current.notes,
+            ),
+            (
+              icon: Icons.wallet_rounded,
+              color: AppColors.ink,
+              label: 'Wallet',
+              backup: c.cards.length,
+              now: current.cards,
             ),
           ],
         ),

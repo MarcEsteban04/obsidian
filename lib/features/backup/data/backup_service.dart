@@ -25,8 +25,9 @@ class BackupContents {
     required this.memories,
     required this.folders,
     required this.notes,
-    required this.capsules,
+    required this.cards,
     required this.photos,
+    required this.cardPhotos,
   });
 
   final DateTime createdAt;
@@ -40,12 +41,24 @@ class BackupContents {
   /// Secure notes; empty for backups made before notes existed.
   final List<Map<String, Object?>> notes;
 
-  /// Time capsules; empty for backups made before capsules existed.
-  final List<Map<String, Object?>> capsules;
+  /// Wallet cards; empty for backups made before the wallet existed.
+  final List<Map<String, Object?>> cards;
 
   /// Full-size photo bytes, in the same order as [memories].
   final List<Uint8List> photos;
+
+  /// Card photos in [cardPhotoIds] order.
+  final List<Uint8List> cardPhotos;
 }
+
+/// The file ids of every card photo in [cards], front before back, in
+/// the order their bytes are stored in a backup.
+List<String> cardPhotoIds(List<Map<String, Object?>> cards) => [
+  for (final card in cards) ...[
+    ?card['front_file_id'] as String?,
+    ?card['back_file_id'] as String?,
+  ],
+];
 
 /// Builds and restores whole-vault backups.
 ///
@@ -64,7 +77,7 @@ class BackupService {
     'memories',
     'memory_folders',
     'notes',
-    'capsules',
+    'cards',
   ];
 
   Future<Uint8List> create(String password) async {
@@ -73,9 +86,10 @@ class BackupService {
     final memories = await _db.query('memories');
     final folders = await _db.query('memory_folders');
     final notes = await _db.query('notes');
-    final capsules = await _db.query('capsules');
+    final cards = await _db.query('cards');
     final photos = [
       for (final m in memories) await _media.readFull(m['file_id']! as String),
+      for (final id in cardPhotoIds(cards)) await _media.readFull(id),
     ];
 
     final manifest = utf8.encode(
@@ -89,7 +103,7 @@ class BackupService {
         'memories': memories,
         'folders': folders,
         'notes': notes,
-        'capsules': capsules,
+        'cards': cards,
       }),
     );
 
@@ -125,9 +139,12 @@ class BackupService {
     ];
 
     final memories = rows('memories');
-    if (chunks.length - 1 != memories.length) {
+    final cards = rows('cards');
+    final cardPhotoCount = cardPhotoIds(cards).length;
+    if (chunks.length - 1 != memories.length + cardPhotoCount) {
       throw const InvalidBackupFile('This backup is missing photos.');
     }
+    final firstCardPhoto = 1 + memories.length;
 
     return BackupContents(
       createdAt: DateTime.fromMillisecondsSinceEpoch(
@@ -138,8 +155,9 @@ class BackupService {
       memories: memories,
       folders: rows('folders'),
       notes: rows('notes'),
-      capsules: rows('capsules'),
-      photos: chunks.sublist(1),
+      cards: cards,
+      photos: chunks.sublist(1, firstCardPhoto),
+      cardPhotos: chunks.sublist(firstCardPhoto),
     );
   }
 
@@ -152,9 +170,10 @@ class BackupService {
     BackupContents contents, {
     void Function(int done, int total)? onProgress,
   }) async {
-    final total = contents.photos.length;
+    final total = contents.photos.length + contents.cardPhotos.length;
     final imported = <String>[];
     final memoryRows = <Map<String, Object?>>[];
+    final cardRows = <Map<String, Object?>>[];
 
     try {
       for (final (i, row) in contents.memories.indexed) {
@@ -170,6 +189,22 @@ class BackupService {
         onProgress?.call(i + 1, total);
       }
 
+      // Card photos get new file ids too; each card points at its own.
+      final newIds = <String, String>{};
+      for (final (i, oldId) in cardPhotoIds(contents.cards).indexed) {
+        final stored = await _media.importImage(contents.cardPhotos[i]);
+        imported.add(stored.fileId);
+        newIds[oldId] = stored.fileId;
+        onProgress?.call(contents.photos.length + i + 1, total);
+      }
+      for (final row in contents.cards) {
+        cardRows.add({
+          ...row,
+          'front_file_id': newIds[row['front_file_id']],
+          'back_file_id': newIds[row['back_file_id']],
+        });
+      }
+
       await _db.transaction((txn) async {
         for (final table in _tables) {
           await txn.delete(table);
@@ -179,9 +214,6 @@ class BackupService {
         for (final row in contents.folders) {
           batch.insert('memory_folders', row);
         }
-        for (final row in contents.capsules) {
-          batch.insert('capsules', row);
-        }
         for (final row in contents.links) {
           batch.insert('links', row);
         }
@@ -190,6 +222,9 @@ class BackupService {
         }
         for (final row in contents.notes) {
           batch.insert('notes', row);
+        }
+        for (final row in cardRows) {
+          batch.insert('cards', row);
         }
         for (final row in memoryRows) {
           batch.insert('memories', row);
@@ -203,7 +238,7 @@ class BackupService {
       rethrow;
     }
 
-    // The old vault's photo files are no longer referenced.
+    // The old vault's photo and card files are no longer referenced.
     await _media.deleteOrphans(imported.toSet());
   }
 }

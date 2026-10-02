@@ -1,9 +1,9 @@
 import '../../../core/database/trash.dart';
 
-enum TrashKind { link, login, note, photo, capsule }
+enum TrashKind { link, login, note, photo, card }
 
 /// One thing in Recently deleted. [item] is the original (a LinkItem,
-/// PasswordEntry, NoteItem, MemoryItem or Capsule), kept for restoring.
+/// PasswordEntry, NoteItem, MemoryItem or WalletCard), kept for restoring.
 class TrashEntry {
   const TrashEntry({
     required this.kind,

@@ -10,6 +10,8 @@ import '../../../memories/domain/memory_item.dart';
 import '../../../memories/presentation/widgets/memory_thumbnail.dart';
 import '../../../links/domain/link_item.dart';
 import '../../../passwords/domain/password_entry.dart';
+import '../../../wallet/domain/wallet_card.dart';
+import '../../../wallet/presentation/widgets/card_face.dart';
 import '../../domain/trash_entry.dart';
 
 /// Picture for a deleted item: its thumbnail, letter or kind icon.
@@ -24,7 +26,7 @@ class TrashLeading extends StatelessWidget {
     TrashKind.login => Icons.key_rounded,
     TrashKind.note => Icons.sticky_note_2_outlined,
     TrashKind.photo => Icons.photo_outlined,
-    TrashKind.capsule => Icons.hourglass_top_rounded,
+    TrashKind.card => Icons.wallet_rounded,
   };
 
   @override
@@ -36,6 +38,13 @@ class TrashLeading extends StatelessWidget {
         child: SizedBox.square(
           dimension: size,
           child: MemoryThumbnail(fileId: fileId),
+        ),
+      ),
+      WalletCard(:final frontFileId?) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.3),
+        child: SizedBox.square(
+          dimension: size,
+          child: CardPhotoImage(fileId: frontFileId),
         ),
       ),
       LinkItem(:final host) => LetterAvatar(text: host, size: size),

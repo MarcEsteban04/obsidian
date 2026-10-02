@@ -13,7 +13,6 @@ import '../../../core/widgets/guardian_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auto_lock_options.dart';
 import '../../backup/application/last_backup.dart';
-import '../../capsules/application/capsules_controller.dart';
 import '../../face_unlock/presentation/face_unlock_actions.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
@@ -21,6 +20,7 @@ import '../../memories/application/memory_folders_controller.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
 import '../../trash/application/trash_controller.dart';
+import '../../wallet/application/wallet_controller.dart';
 import 'widgets/auto_lock_sheet.dart';
 import 'widgets/settings_group.dart';
 
@@ -52,7 +52,7 @@ class SettingsScreen extends ConsumerWidget {
     final passwords = ref.watch(passwordsControllerProvider).value ?? const [];
     final memories = ref.watch(memoriesControllerProvider).value ?? const [];
     final notes = ref.watch(notesControllerProvider).value ?? const [];
-    final capsules = ref.watch(capsulesControllerProvider).value ?? const [];
+    final cards = ref.watch(walletControllerProvider).value ?? const [];
     final trash = ref.watch(trashControllerProvider).value ?? const [];
     final folders =
         ref.watch(memoryFoldersControllerProvider).value?.length ?? 0;
@@ -174,11 +174,11 @@ class SettingsScreen extends ConsumerWidget {
                           subtitle: _count(notes.length, 'note'),
                         ),
                         SettingsTile(
-                          icon: Icons.hourglass_top_rounded,
+                          icon: Icons.wallet_rounded,
                           color: AppColors.ink,
-                          title: 'Time capsules',
-                          subtitle: _count(capsules.length, 'capsule'),
-                          onTap: () => context.push(AppRoutes.capsules),
+                          title: 'Wallet',
+                          subtitle: _count(cards.length, 'card'),
+                          onTap: () => context.push(AppRoutes.wallet),
                         ),
                         SettingsTile(
                           icon: Icons.restore_from_trash_rounded,

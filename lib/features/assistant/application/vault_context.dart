@@ -6,14 +6,17 @@ import '../../memories/application/memory_folders_controller.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/password_health.dart';
 import '../../passwords/application/passwords_controller.dart';
+import '../../wallet/application/wallet_controller.dart';
+import '../../wallet/domain/wallet_card.dart';
 
 /// The kinds of vault item Obsidia can point at with a `[[kind:id]]` tag.
-enum VaultRefKind { link, login, note, folder, photo }
+enum VaultRefKind { link, login, note, card, folder, photo }
 
 /// What Obsidia knows about the vault: names and metadata only.
 ///
-/// Never included: passwords, usernames, note contents. Those stay on the
-/// phone; Obsidia can only point the user at the right item.
+/// Never included: passwords, usernames, note contents, card numbers and
+/// the names on cards. Those stay on the phone; Obsidia can only point the
+/// user at the right item.
 abstract final class VaultContext {
   static const _maxPerSection = 150;
 
@@ -26,15 +29,16 @@ abstract final class VaultContext {
       ref.read(notesControllerProvider.future),
       ref.read(memoryFoldersControllerProvider.future),
       ref.read(memoriesControllerProvider.future),
+      ref.read(walletControllerProvider.future),
     ]).catchError((_) => const <Object?>[]);
     final now = DateTime.now();
     return '''
-You are Obsidia, the friendly guardian of "Obsidian", a private, offline vault app on the user's phone. It holds links, photo memories, account logins and secure notes.
+You are Obsidia, the friendly guardian of "Obsidian", a private, offline vault app on the user's phone. It holds links, photo memories, account logins, secure notes and a wallet of IDs and cards.
 
 How to answer:
 - Be warm, brief and practical. Short paragraphs or short bullet lists. No tables.
 - When you mention a specific item from the vault, write its tag exactly as given below, in place of its name. The app turns each tag into a chip that shows the name, so never write the name as well. Right: "Change your [[login:3]] password." Wrong: "Change [[login:3]] "Netflix"."
-- You only see the snapshot below: names and metadata. You can't see passwords, usernames or note contents, so never ask the user to paste a password or secret into this chat.
+- You only see the snapshot below: names and metadata. You can't see passwords, usernames, note contents or card numbers, so never ask the user to paste a password or secret into this chat.
 - You can't change the vault. Tell the user where to tap instead (e.g. "open it and tap Edit").
 - To make a new password, point them to the built-in generator in the password editor rather than inventing one here.
 - If the snapshot doesn't have the answer, say so plainly.
@@ -51,6 +55,7 @@ ${_snapshot(ref, now)}''';
     final notes = ref.read(notesControllerProvider).value ?? const [];
     final folders = ref.read(memoryFoldersControllerProvider).value ?? const [];
     final photos = ref.read(memoriesControllerProvider).value ?? const [];
+    final cards = ref.read(walletControllerProvider).value ?? const [];
     final folderNames = {for (final f in folders) f.id: f.name};
 
     final out = StringBuffer('VAULT SNAPSHOT\n');
@@ -85,6 +90,22 @@ ${_snapshot(ref, now)}''';
         '- [[note:${n.id}]] "${_clip(n.title)}"'
         '${n.isSensitive ? ' · sensitive' : ''}'
         '${n.isFavorite ? ' · favorite' : ''}',
+      );
+    }
+
+    out.writeln('\nWallet cards (${cards.length}), no numbers:');
+    for (final c in cards.take(_maxPerSection)) {
+      final expires = c.expiresOn;
+      final status = switch (c.expiryAt(now)) {
+        CardExpiry.expired => ' · EXPIRED',
+        CardExpiry.soon => ' · expires soon',
+        _ => '',
+      };
+      out.writeln(
+        '- [[card:${c.id}]] "${_clip(c.title)}" · ${c.kind.label}'
+        '${expires == null ? ' · no expiry date' : ' · expires ${_date(expires)}$status'}'
+        '${c.photos.isEmpty ? '' : ' · has photos'}'
+        '${c.isFavorite ? ' · favorite' : ''}',
       );
     }
 
