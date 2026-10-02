@@ -14,12 +14,16 @@ class CardPhotoSlot extends StatelessWidget {
     required this.photo,
     required this.onPick,
     required this.onRemove,
+    this.scanning = false,
   });
 
   final String label;
   final CardPhoto? photo;
   final VoidCallback onPick;
   final VoidCallback onRemove;
+
+  /// Obsidia is reading the photo: a light sweeps over it.
+  final bool scanning;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,8 @@ class CardPhotoSlot extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               body,
+              if (photo != null && scanning)
+                ClipRRect(borderRadius: radius, child: const _ScanSweep()),
               if (photo != null) ...[
                 Positioned(
                   left: 8,
@@ -128,6 +134,52 @@ class _Tag extends StatelessWidget {
           color: AppColors.onInk,
           fontWeight: FontWeight.w700,
         ),
+      ),
+    );
+  }
+}
+
+/// A bright line sweeping up and down a dimmed photo while it's read.
+class _ScanSweep extends StatefulWidget {
+  const _ScanSweep();
+
+  @override
+  State<_ScanSweep> createState() => _ScanSweepState();
+}
+
+class _ScanSweepState extends State<_ScanSweep>
+    with SingleTickerProviderStateMixin {
+  late final _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.ink.withValues(alpha: 0.35),
+      child: AnimatedBuilder(
+        animation: _sweep,
+        builder: (context, _) {
+          final y = Curves.easeInOut.transform(_sweep.value) * 2 - 1;
+          return Align(
+            alignment: Alignment(0, y),
+            child: Container(
+              height: 2,
+              margin: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                color: AppColors.onInk,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

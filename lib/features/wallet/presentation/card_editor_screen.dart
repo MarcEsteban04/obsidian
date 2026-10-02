@@ -58,7 +58,16 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   late CardPhoto? _back = _saved(_existing?.backFileId);
   late bool _favorite = _existing?.isFavorite ?? false;
   bool _reading = false;
+  bool _scanned = false;
   bool _saving = false;
+
+  /// Fields Obsidia filled that the user hasn't touched since; a later
+  /// scan may replace these, but never anything the user typed or chose.
+  final _aiFilled = <_Field>{};
+  late bool _kindChosen = _isEdit;
+
+  /// Bumped to cancel a scan in flight (photo removed, or Stop tapped).
+  int _scanId = 0;
 
   static final _picker = ImagePicker();
 
@@ -90,13 +99,16 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
 
   void _refresh() => setState(() {});
 
-  Future<void> _pick({required bool back}) async {
-    FocusManager.instance.primaryFocus?.unfocus();
+  /// Asks for a photo of one side; null if the user backed out.
+  Future<Uint8List?> _takePhoto({required bool back, bool offerSkip = false}) async {
     final source = await showAppSheet<ImageSource>(
       context,
-      builder: (_) => _PhotoSourceSheet(side: back ? 'back' : 'front'),
+      builder: (_) => _PhotoSourceSheet(
+        side: back ? 'back' : 'front',
+        offerSkip: offerSkip,
+      ),
     );
-    if (source == null) return;
+    if (source == null) return null;
 
     final XFile? file;
     try {
@@ -110,9 +122,9 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       );
     } on PlatformException {
       VaultIsland.show("Couldn't open the camera or photos");
-      return;
+      return null;
     }
-    if (file == null) return;
+    if (file == null) return null;
 
     // Kept in memory only; it's encrypted into the vault on save.
     final bytes = await file.readAsBytes();
@@ -122,7 +134,16 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       // Already gone.
     }
     await PickerCache.purge();
-    if (!mounted) return;
+    return bytes;
+  }
+
+  /// Adds or replaces one side. A new front goes straight on to the back
+  /// (if there isn't one yet), then Obsidia reads both and fills the form.
+  Future<void> _pick({required bool back}) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final bytes = await _takePhoto(back: back);
+    if (bytes == null || !mounted) return;
+    _cancelScan();
     setState(() {
       if (back) {
         _back = PickedCardPhoto(bytes);
@@ -130,7 +151,33 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         _front = PickedCardPhoto(bytes);
       }
     });
+
+    if (!back && _back == null) {
+      final backBytes = await _takePhoto(back: true, offerSkip: true);
+      if (!mounted) return;
+      if (backBytes != null) setState(() => _back = PickedCardPhoto(backBytes));
+    }
+    if (CardReader.available) await _scan(auto: true);
   }
+
+  void _removePhoto({required bool back}) {
+    _cancelScan();
+    setState(() {
+      if (back) {
+        _back = null;
+      } else {
+        _front = null;
+      }
+    });
+  }
+
+  void _cancelScan() {
+    _scanId++;
+    if (_reading) setState(() => _reading = false);
+  }
+
+  /// The user typed in [field], so a later scan leaves it alone.
+  void _touched(_Field field) => _aiFilled.remove(field);
 
   Future<Uint8List> _bytesOf(CardPhoto photo) async => switch (photo) {
     PickedCardPhoto(:final bytes) => bytes,
@@ -139,37 +186,52 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         .readFull(fileId),
   };
 
-  /// Fills the empty fields with what Obsidia reads off the photos.
-  Future<void> _readWithObsidia() async {
+  /// Has Obsidia read the photos and fill in the form: empty fields, and
+  /// ones it filled before, but never what the user typed or chose.
+  Future<void> _scan({bool auto = false}) async {
+    final sides = [?_front, ?_back];
+    if (sides.isEmpty) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    final id = ++_scanId;
     setState(() => _reading = true);
+
     try {
-      final photos = [
-        for (final photo in [_front, _back])
-          if (photo != null) await _bytesOf(photo),
-      ];
+      final photos = [for (final side in sides) await _bytesOf(side)];
       final scan = await ref.read(cardReaderProvider).read(photos);
-      if (!mounted) return;
+      // The photos changed or the user stopped it meanwhile.
+      if (!mounted || id != _scanId) return;
+      _scanned = true;
       if (scan.isEmpty && scan.kind == null) {
-        VaultIsland.show("Obsidia couldn't read this card");
+        VaultIsland.show(
+          "Obsidia couldn't read this card · fill it in yourself",
+          tone: IslandTone.info,
+        );
         return;
       }
 
       var filled = 0;
-      void fill(TextEditingController field, String value) {
-        if (value.isEmpty || field.text.trim().isNotEmpty) return;
-        field.text = value;
+      void fill(_Field field, TextEditingController controller, String value) {
+        if (value.isEmpty) return;
+        final free =
+            controller.text.trim().isEmpty || _aiFilled.contains(field);
+        if (!free || controller.text == value) return;
+        controller.text = value;
+        _aiFilled.add(field);
         filled++;
       }
 
       setState(() {
-        if (scan.kind case final kind?) _kind = kind;
-        fill(_title, scan.title);
-        fill(_number, scan.number);
-        fill(_holder, scan.holder);
-        fill(_details, scan.details);
-        if (_expiresOn == null && scan.expiresOn != null) {
-          _expiresOn = scan.expiresOn;
+        if (scan.kind case final kind? when !_kindChosen) _kind = kind;
+        fill(_Field.title, _title, scan.title);
+        fill(_Field.number, _number, scan.number);
+        fill(_Field.holder, _holder, scan.holder);
+        fill(_Field.details, _details, scan.details);
+        final expires = scan.expiresOn;
+        if (expires != null &&
+            expires != _expiresOn &&
+            (_expiresOn == null || _aiFilled.contains(_Field.expiry))) {
+          _expiresOn = expires;
+          _aiFilled.add(_Field.expiry);
           filled++;
         }
       });
@@ -177,16 +239,24 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       VaultIsland.show(
         filled == 0
             ? 'Nothing new to fill in'
-            : 'Filled in $filled ${filled == 1 ? 'field' : 'fields'} · '
-                  'check them',
+            : 'Obsidia filled in $filled ${filled == 1 ? 'field' : 'fields'}'
+                  ' · check them',
         tone: filled == 0 ? IslandTone.info : IslandTone.success,
       );
     } on AiUnavailable catch (e) {
-      VaultIsland.show(e.message, tone: IslandTone.error);
+      if (id != _scanId) return;
+      VaultIsland.show(
+        auto ? "Couldn't read the card: ${e.message}" : e.message,
+        tone: IslandTone.error,
+      );
     } on Object {
-      VaultIsland.show("Couldn't reach Obsidia", tone: IslandTone.error);
+      if (id != _scanId) return;
+      VaultIsland.show(
+        "Couldn't reach Obsidia · fill it in yourself",
+        tone: IslandTone.error,
+      );
     } finally {
-      if (mounted) setState(() => _reading = false);
+      if (mounted && id == _scanId) setState(() => _reading = false);
     }
   }
 
@@ -209,7 +279,9 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
         child: child!,
       ),
     );
-    if (picked != null) setState(() => _expiresOn = picked);
+    if (picked == null) return;
+    _touched(_Field.expiry);
+    setState(() => _expiresOn = picked);
   }
 
   Future<void> _save() async {
@@ -302,26 +374,32 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                           child: CardPhotoSlot(
                             label: 'Front',
                             photo: _front,
+                            scanning: _reading,
                             onPick: () => _pick(back: false),
-                            onRemove: () => setState(() => _front = null),
+                            onRemove: () => _removePhoto(back: false),
                           ),
                         ),
                         Expanded(
                           child: CardPhotoSlot(
                             label: 'Back',
                             photo: _back,
+                            scanning: _reading,
                             onPick: () => _pick(back: true),
-                            onRemove: () => setState(() => _back = null),
+                            onRemove: () => _removePhoto(back: true),
                           ),
                         ),
                       ],
                     ),
-                    if (hasPhoto && CardReader.available) ...[
+                    if (CardReader.available) ...[
                       const SizedBox(height: AppSpacing.md),
-                      _ReadButton(
-                        busy: _reading,
-                        onPressed: _reading ? null : _readWithObsidia,
-                      ),
+                      if (hasPhoto)
+                        _ReadButton(
+                          busy: _reading,
+                          scanned: _scanned,
+                          onPressed: _reading ? _cancelScan : _scan,
+                        )
+                      else
+                        const _ScanHint(),
                     ],
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Type'),
@@ -334,7 +412,10 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                             label: kind.label,
                             icon: CardKindIcon.of(kind),
                             active: _kind == kind,
-                            onTap: () => setState(() => _kind = kind),
+                            onTap: () => setState(() {
+                              _kind = kind;
+                              _kindChosen = true;
+                            }),
                           ),
                       ],
                     ),
@@ -342,6 +423,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                     const FieldLabel('Name', optional: true),
                     AppTextField(
                       controller: _title,
+                      onChanged: (_) => _touched(_Field.title),
                       hint: 'Defaults to "${_kind.label}"',
                       prefixIcon: Icons.title_rounded,
                       textCapitalization: TextCapitalization.words,
@@ -351,6 +433,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                     const FieldLabel('Number', optional: true),
                     AppTextField(
                       controller: _number,
+                      onChanged: (_) => _touched(_Field.number),
                       secret: true,
                       obscured: false,
                       hint: 'Card, ID or document number',
@@ -361,6 +444,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                     const FieldLabel('Name on card', optional: true),
                     AppTextField(
                       controller: _holder,
+                      onChanged: (_) => _touched(_Field.holder),
                       hint: 'As printed',
                       prefixIcon: Icons.person_outline_rounded,
                       textCapitalization: TextCapitalization.words,
@@ -371,12 +455,16 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                     _DateField(
                       date: _expiresOn,
                       onTap: _pickExpiry,
-                      onClear: () => setState(() => _expiresOn = null),
+                      onClear: () {
+                        _touched(_Field.expiry);
+                        setState(() => _expiresOn = null);
+                      },
                     ),
                     const SizedBox(height: AppSpacing.lg + 4),
                     const FieldLabel('Other details', optional: true),
                     AppTextField(
                       controller: _details,
+                      onChanged: (_) => _touched(_Field.details),
                       hint:
                           'One per line, e.g.\n'
                           'Date of birth: 1990-05-02\n'
@@ -415,43 +503,61 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   }
 }
 
-/// "Read with Obsidia": fills in the fields from the photos.
+/// Fields of the form Obsidia can fill in.
+enum _Field { title, number, holder, details, expiry }
+
+/// Obsidia's scan: working (tap to stop), or ready to read again.
 class _ReadButton extends StatelessWidget {
-  const _ReadButton({required this.busy, required this.onPressed});
+  const _ReadButton({
+    required this.busy,
+    required this.scanned,
+    required this.onPressed,
+  });
 
   final bool busy;
-  final VoidCallback? onPressed;
+  final bool scanned;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Pressable(
       onTap: onPressed,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
         padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: AppColors.background,
-          border: Border.all(color: AppColors.border),
+          color: busy ? AppColors.ink : AppColors.background,
+          border: Border.all(color: busy ? AppColors.ink : AppColors.border),
         ),
         child: Row(
           children: [
-            const ObsidiaBadge(size: 36),
+            ObsidiaBadge(size: 36, onDark: busy),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    busy ? 'Reading the card…' : 'Fill in with Obsidia',
+                    busy
+                        ? 'Obsidia is reading your card…'
+                        : scanned
+                        ? 'Scan again'
+                        : 'Fill in with Obsidia',
                     style: text.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
+                      color: busy ? AppColors.onInk : AppColors.ink,
                     ),
                   ),
                   Text(
-                    'Sends the photos to Gemini or OpenAI to read them',
+                    busy
+                        ? 'Tap to stop and fill it in yourself'
+                        : 'Reads the photos with Gemini or OpenAI',
                     style: text.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: busy
+                          ? AppColors.onInkMuted
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -462,18 +568,45 @@ class _ReadButton extends StatelessWidget {
                 dimension: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.4,
-                  color: AppColors.ink,
+                  color: AppColors.onInk,
                 ),
               )
             else
-              const Icon(
-                Icons.auto_awesome_rounded,
+              Icon(
+                scanned ? Icons.refresh_rounded : Icons.auto_awesome_rounded,
                 size: 20,
                 color: AppColors.ink,
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Before any photo: what happens once one is taken.
+class _ScanHint extends StatelessWidget {
+  const _ScanHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Icon(
+          Icons.auto_awesome_rounded,
+          size: 16,
+          color: AppColors.textSecondary,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Photo the front and back, and Obsidia fills in the rest.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -540,21 +673,28 @@ class _DateField extends StatelessWidget {
   }
 }
 
-/// Camera or photos, for one side of the card.
+/// Camera or photos, for one side of the card. With [offerSkip] (straight
+/// after the front), there's also a way out for cards without a back.
 class _PhotoSourceSheet extends StatelessWidget {
-  const _PhotoSourceSheet({required this.side});
+  const _PhotoSourceSheet({required this.side, this.offerSkip = false});
 
   final String side;
+  final bool offerSkip;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return AppSheet(
       children: [
-        Text('Photo the $side', style: text.headlineSmall),
+        Text(
+          offerSkip ? 'Now the $side' : 'Photo the $side',
+          style: text.headlineSmall,
+        ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Lay the card flat in good light. It’s encrypted when you save.',
+          offerSkip
+              ? 'Obsidia reads both sides together.'
+              : 'Lay the card flat in good light. It’s encrypted when you save.',
           style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -573,6 +713,16 @@ class _PhotoSourceSheet extends StatelessWidget {
           subtitle: 'A photo or scan you already have',
           onTap: () => Navigator.pop(context, ImageSource.gallery),
         ),
+        if (offerSkip) ...[
+          const SizedBox(height: AppSpacing.sm + 2),
+          SheetOptionTile(
+            icon: Icons.skip_next_rounded,
+            color: AppColors.ink,
+            title: 'No back side',
+            subtitle: 'Read just the front',
+            onTap: () => Navigator.pop(context),
+          ),
+        ],
       ],
     );
   }

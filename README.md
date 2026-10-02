@@ -64,7 +64,8 @@ and licence numbers.
 IDs, passports, licences and bank cards, tucked into each other like a real
 wallet.
 - Photo the **front and back**; tap a card to turn it over
-- **Fill in with Obsidia** reads the number, name and expiry date off the photos
+- **AI scan**: snap the front and back and Obsidia fills in the type, number,
+  name and expiry date by itself (it never overwrites what you typed)
 - Number masked until you reveal it; every field copies with one tap
 - **Show full screen** to hold it up at a counter
 - **Expiry heads-up** on Home 60 days before a card lapses, and in red once it has
