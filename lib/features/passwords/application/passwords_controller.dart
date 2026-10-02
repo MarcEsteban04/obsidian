@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/url_utils.dart';
+import '../../trash/application/trash_controller.dart';
 import '../data/passwords_repository.dart';
 import '../domain/password_entry.dart';
 
@@ -85,13 +86,15 @@ class PasswordsController extends AsyncNotifier<List<PasswordEntry>> {
   Future<void> delete(PasswordEntry entry) async {
     // Drop it from the list first so a swipe-dismissed card vanishes at once.
     _set(_entries.where((e) => e.id != entry.id).toList());
-    await _repo.delete(entry.id!);
+    await _repo.trash(entry.id!);
+    ref.invalidate(trashControllerProvider);
   }
 
-  /// Puts a deleted login back exactly as it was (undo).
+  /// Brings a login back from Recently deleted (also the Undo).
   Future<void> restore(PasswordEntry entry) async {
-    final restored = await _repo.insert(entry);
-    _set([..._entries, restored]);
+    await _repo.untrash(entry.id!);
+    _set([..._entries.where((e) => e.id != entry.id), entry]);
+    ref.invalidate(trashControllerProvider);
   }
 
   void _replace(PasswordEntry entry) {

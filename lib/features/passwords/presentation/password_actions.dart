@@ -51,7 +51,7 @@ abstract final class PasswordActions {
   ) => ConfirmSheet.show(
     context,
     title: 'Delete this login?',
-    message: 'The saved password is gone for good once the undo runs out.',
+    message: 'Its saved password goes with it.',
     undoable: true,
     preview: ConfirmPreview(
       leading: LetterAvatar(

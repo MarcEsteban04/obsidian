@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/storage/encrypted_media_store.dart';
 import '../../../core/storage/picker_cache.dart';
+import '../../trash/application/trash_controller.dart';
 import '../data/memories_repository.dart';
 import '../domain/memory_item.dart';
 
@@ -34,12 +35,6 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
 
   List<MemoryItem> get _items => state.value ?? const [];
 
-  /// Files of deleted memories, kept until the Undo offer has expired.
-  final _pendingDeletes = <String, Timer>{};
-
-  /// Comfortably longer than the Undo snackbar (`undoWindow`, 5s).
-  static const _fileGrace = Duration(seconds: 10);
-
   @override
   Future<List<MemoryItem>> build() async {
     final rows = await _repo.fetchAll();
@@ -55,8 +50,9 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
       }
     }
 
-    // Tidy up files a crash may have left without a database row.
-    unawaited(_store.deleteOrphans({for (final m in items) m.fileId}));
+    // Tidy up files a crash may have left without a database row. Deleted
+    // and capsule photos still have rows, so their files are kept.
+    unawaited(_repo.allFileIds().then(_store.deleteOrphans));
     unawaited(PickerCache.purge());
     return items;
   }
@@ -140,40 +136,36 @@ class MemoriesController extends AsyncNotifier<List<MemoryItem>> {
     _replace(updated);
   }
 
-  /// Removes the memory now; its encrypted files go once the undo window
-  /// passes (orphan cleanup catches them if the app closes first).
+  /// Moves photos to Recently deleted; their files stay until they're
+  /// erased for good there.
   Future<void> delete(MemoryItem item) => deleteMany([item]);
 
   Future<void> deleteMany(List<MemoryItem> items) async {
     final ids = {for (final m in items) m.id};
     _set(_items.where((m) => !ids.contains(m.id)).toList());
-    await _repo.deleteAll([for (final m in items) m.id!]);
-    for (final item in items) {
-      _pendingDeletes[item.fileId]?.cancel();
-      _pendingDeletes[item.fileId] = Timer(_fileGrace, () {
-        _pendingDeletes.remove(item.fileId);
-        _store.delete(item.fileId);
-      });
-    }
+    await _repo.trashAll([for (final m in items) m.id!]);
+    ref.invalidate(trashControllerProvider);
   }
 
-  /// Puts deleted memories back. Returns how many could be restored.
+  /// Brings photos back from Recently deleted (also the Undo). Returns how
+  /// many could be restored (a photo whose file is gone can't be).
   Future<int> restoreMany(List<MemoryItem> items) async {
-    var restored = 0;
-    for (final item in items) {
-      if (await restore(item)) restored++;
-    }
-    return restored;
+    final back = [
+      for (final item in items)
+        if (await _store.exists(item.fileId)) item,
+    ];
+    await _repo.untrashAll([for (final m in back) m.id!]);
+    final ids = {for (final m in back) m.id};
+    _set([..._items.where((m) => !ids.contains(m.id)), ...back]);
+    ref.invalidate(trashControllerProvider);
+    return back.length;
   }
 
-  /// Puts a deleted memory back, if its files still exist. Returns whether
-  /// it could be restored.
-  Future<bool> restore(MemoryItem item) async {
-    _pendingDeletes.remove(item.fileId)?.cancel();
-    if (!await _store.exists(item.fileId)) return false;
-    final restored = await _repo.insert(item);
-    _set([..._items, restored]);
-    return true;
+  Future<bool> restore(MemoryItem item) async => await restoreMany([item]) == 1;
+
+  /// Re-reads Photos, e.g. after a time capsule releases its photos.
+  Future<void> reload() async {
+    state = AsyncData(await _repo.fetchAll());
   }
 
   void _replace(MemoryItem item) {

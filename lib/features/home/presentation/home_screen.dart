@@ -8,6 +8,10 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../capsules/application/capsules_controller.dart';
+import '../../capsules/domain/capsule.dart';
+import '../../capsules/domain/capsule_time.dart';
+import '../../capsules/presentation/widgets/capsule_ready_banner.dart';
 import '../../face_unlock/presentation/face_unlock_actions.dart';
 import '../../links/application/links_controller.dart';
 import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
@@ -49,6 +53,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   static String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
 
+  /// "2 sealed · next opens in 23 days", or an invitation to start.
+  static String _capsuleCaption(List<Capsule> capsules) {
+    final now = DateTime.now();
+    final sealed = [
+      for (final c in capsules)
+        if (c.stateAt(now) == CapsuleState.sealed) c,
+    ]..sort((a, b) => a.unlockAt.compareTo(b.unlockAt));
+    if (capsules.isEmpty) return 'Seal a memory for later';
+    if (sealed.isEmpty) return _count(capsules.length, 'capsule');
+    final next = CapsuleTime.until(sealed.first.unlockAt.difference(now));
+    return '${sealed.length} sealed · next opens $next';
+  }
+
   Widget _reveal(double start, Widget child) => Reveal(
     animation: _entrance,
     start: start,
@@ -68,6 +85,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final memoryCount =
         ref.watch(memoriesControllerProvider).value?.length ?? 0;
     final noteCount = ref.watch(notesControllerProvider).value?.length ?? 0;
+    final capsules = ref.watch(capsulesControllerProvider).value ?? const [];
     final totalItems = linkCount + passwordCount + memoryCount + noteCount;
 
     return Scaffold(
@@ -134,6 +152,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             const SizedBox(height: AppSpacing.md),
             _reveal(0.16, const AskObsidiaCard()),
+            _reveal(0.18, const CapsuleReadyBanner()),
             const SizedBox(height: AppSpacing.xxl),
             _reveal(
               0.22,
@@ -198,6 +217,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _reveal(
+              0.38,
+              SpaceCard(
+                wide: true,
+                icon: Icons.hourglass_top_rounded,
+                title: 'Time capsules',
+                caption: _capsuleCaption(capsules),
+                onTap: () => context.push(AppRoutes.capsules),
               ),
             ),
             const SizedBox(height: AppSpacing.xxl),

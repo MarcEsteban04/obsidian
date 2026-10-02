@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../features/assistant/presentation/assistant_screen.dart';
 import '../features/auth/application/auth_controller.dart';
+import '../features/capsules/presentation/capsule_editor_screen.dart';
+import '../features/capsules/presentation/capsule_view_screen.dart';
+import '../features/capsules/presentation/capsules_screen.dart';
 import '../features/auth/application/auth_state.dart';
 import '../features/auth/presentation/change_pin_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -27,6 +30,7 @@ import '../features/passwords/presentation/passwords_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
+import '../features/trash/presentation/trash_screen.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
 import 'routes.dart';
 
@@ -80,6 +84,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.notesPattern,
                 pageBuilder: (_, state) => _slideUp(state, const NotesScreen()),
               ),
+              GoRoute(
+                path: AppRoutes.capsulesPattern,
+                pageBuilder: (_, state) =>
+                    _slideUp(state, const CapsulesScreen()),
+              ),
             ],
           ),
           _tab(AppRoutes.links, const LinksScreen()),
@@ -116,6 +125,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.noteNew,
         pageBuilder: (_, state) => _slideUp(state, const NoteEditorScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.capsuleNew,
+        pageBuilder: (_, state) => _slideUp(state, const CapsuleEditorScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.capsuleViewPattern,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          CapsuleViewScreen(capsuleId: int.parse(state.pathParameters['id']!)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.trash,
+        pageBuilder: (_, state) => _slideUp(state, const TrashScreen()),
       ),
       GoRoute(
         path: AppRoutes.noteEditPattern,

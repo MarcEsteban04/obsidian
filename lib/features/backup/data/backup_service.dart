@@ -25,6 +25,7 @@ class BackupContents {
     required this.memories,
     required this.folders,
     required this.notes,
+    required this.capsules,
     required this.photos,
   });
 
@@ -38,6 +39,9 @@ class BackupContents {
 
   /// Secure notes; empty for backups made before notes existed.
   final List<Map<String, Object?>> notes;
+
+  /// Time capsules; empty for backups made before capsules existed.
+  final List<Map<String, Object?>> capsules;
 
   /// Full-size photo bytes, in the same order as [memories].
   final List<Uint8List> photos;
@@ -60,6 +64,7 @@ class BackupService {
     'memories',
     'memory_folders',
     'notes',
+    'capsules',
   ];
 
   Future<Uint8List> create(String password) async {
@@ -68,6 +73,7 @@ class BackupService {
     final memories = await _db.query('memories');
     final folders = await _db.query('memory_folders');
     final notes = await _db.query('notes');
+    final capsules = await _db.query('capsules');
     final photos = [
       for (final m in memories) await _media.readFull(m['file_id']! as String),
     ];
@@ -83,6 +89,7 @@ class BackupService {
         'memories': memories,
         'folders': folders,
         'notes': notes,
+        'capsules': capsules,
       }),
     );
 
@@ -131,6 +138,7 @@ class BackupService {
       memories: memories,
       folders: rows('folders'),
       notes: rows('notes'),
+      capsules: rows('capsules'),
       photos: chunks.sublist(1),
     );
   }
@@ -170,6 +178,9 @@ class BackupService {
         // Folders first so restored photos can point at them.
         for (final row in contents.folders) {
           batch.insert('memory_folders', row);
+        }
+        for (final row in contents.capsules) {
+          batch.insert('capsules', row);
         }
         for (final row in contents.links) {
           batch.insert('links', row);

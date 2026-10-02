@@ -174,8 +174,8 @@ abstract final class MemoryActions {
       context,
       title: one ? 'Delete this photo?' : 'Delete ${items.length} photos?',
       message: one
-          ? 'It will be erased from the vault.'
-          : 'They will be erased from the vault, and from any folders.',
+          ? 'It disappears from Photos.'
+          : 'They disappear from Photos and any folders.',
       undoable: true,
       preview: ConfirmPreview(
         leading: PhotoStack(items: items),

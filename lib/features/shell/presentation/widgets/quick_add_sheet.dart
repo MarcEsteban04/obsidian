@@ -5,7 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/sheet_option_tile.dart';
 
-enum QuickAddAction { link, memory, password, note, import }
+enum QuickAddAction { link, memory, password, note, capsule, import }
 
 /// Glass bottom sheet listing what can be added to the vault.
 /// Pops with the chosen [QuickAddAction]; the caller carries it out.
@@ -47,6 +47,13 @@ class QuickAddSheet extends StatelessWidget {
       color: AppColors.ink,
       title: 'Note',
       subtitle: 'Codes, numbers and private details',
+    ),
+    (
+      action: QuickAddAction.capsule,
+      icon: Icons.hourglass_top_rounded,
+      color: AppColors.ink,
+      title: 'Time capsule',
+      subtitle: 'Seal a memory until a future day',
     ),
     (
       action: QuickAddAction.import,

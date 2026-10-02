@@ -26,8 +26,8 @@ abstract final class NoteActions {
       context,
       title: 'Delete this note?',
       message: note.isSensitive
-          ? 'It holds sensitive details. Make sure you have them elsewhere.'
-          : 'It will be removed from your vault.',
+          ? 'It holds sensitive details, so be sure.'
+          : 'It disappears from Notes.',
       undoable: true,
       preview: ConfirmPreview(
         leading: ConfirmIconTile(

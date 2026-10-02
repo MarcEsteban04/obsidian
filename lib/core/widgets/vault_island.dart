@@ -5,8 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 
-/// How long an Undo stays offered. Anything that finalises a delete must
-/// wait at least this long (see `MemoriesController`).
+/// How long an Undo stays offered on the island.
 const undoWindow = Duration(seconds: 5);
 
 /// What kind of news the island carries; sets its icon and timing.

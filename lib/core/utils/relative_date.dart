@@ -59,6 +59,22 @@ abstract final class RelativeDate {
   static String monthYear(DateTime date) =>
       '${_monthNames[date.month - 1]} ${date.year}';
 
+  static const _weekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  /// "Saturday, Oct 3, 2027": always with the year, for dates to look
+  /// forward to.
+  static String long(DateTime date) =>
+      '${_weekdays[date.weekday - 1]}, ${_months[date.month - 1]} '
+      '${date.day}, ${date.year}';
+
   /// "Oct 2", or "Oct 2, 2025" outside the current year.
   static String full(DateTime date, {DateTime? now}) {
     final current = now ?? DateTime.now();

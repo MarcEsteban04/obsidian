@@ -109,6 +109,28 @@ abstract final class AppDatabase {
         ''')
         ..execute('CREATE INDEX idx_notes_updated_at ON notes (updated_at)');
     },
+    // v6: Recently deleted (a deleted_at stamp instead of removing rows)
+    // and time capsules. A capsule's photos live in `memories` with its
+    // capsule_id set, hidden from Photos until the capsule is opened.
+    (batch) async {
+      for (final table in ['links', 'passwords', 'notes', 'memories']) {
+        batch.execute('ALTER TABLE $table ADD COLUMN deleted_at INTEGER');
+      }
+      batch
+        ..execute('ALTER TABLE memories ADD COLUMN capsule_id INTEGER')
+        ..execute('CREATE INDEX idx_memories_capsule ON memories (capsule_id)')
+        ..execute('''
+          CREATE TABLE capsules (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            title      TEXT    NOT NULL,
+            message    TEXT    NOT NULL DEFAULT '',
+            unlock_at  INTEGER NOT NULL,
+            created_at INTEGER NOT NULL,
+            opened_at  INTEGER,
+            deleted_at INTEGER
+          )
+        ''');
+    },
   ];
 
   /// Current schema version, recorded in backups.

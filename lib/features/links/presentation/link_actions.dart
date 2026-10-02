@@ -32,7 +32,7 @@ abstract final class LinkActions {
       ConfirmSheet.show(
         context,
         title: 'Delete this link?',
-        message: 'It will be removed from your vault.',
+        message: 'It disappears from Links.',
         undoable: true,
         preview: ConfirmPreview(
           leading: LetterAvatar(text: link.host, size: 44),

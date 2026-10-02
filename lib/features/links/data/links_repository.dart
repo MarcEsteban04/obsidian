@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash.dart';
 import '../domain/link_item.dart';
 
 final linksRepositoryProvider = Provider<LinksRepository>(
@@ -17,9 +18,30 @@ class LinksRepository {
   static const _table = 'links';
 
   Future<List<LinkItem>> fetchAll() async {
-    final rows = await _db.query(_table, orderBy: 'created_at DESC');
+    final rows = await _db.query(
+      _table,
+      where: Trash.live,
+      orderBy: 'created_at DESC',
+    );
     return rows.map(_fromRow).toList();
   }
+
+  /// What's in Recently deleted, with when each was deleted.
+  Future<List<(LinkItem, DateTime)>> fetchDeleted() async {
+    final rows = await _db.query(
+      _table,
+      where: Trash.deleted,
+      orderBy: 'deleted_at DESC',
+    );
+    return [for (final r in rows) (_fromRow(r), Trash.deletedAt(r)!)];
+  }
+
+  /// Moves a row to Recently deleted.
+  Future<void> trash(int id) =>
+      Trash.mark(_db, _table, [id], at: DateTime.now());
+
+  /// Brings a row back from Recently deleted.
+  Future<void> untrash(int id) => Trash.mark(_db, _table, [id], at: null);
 
   /// Inserts [link], keeping its id if it has one (used to undo a delete).
   Future<LinkItem> insert(LinkItem link) async {
@@ -36,6 +58,7 @@ class LinksRepository {
     );
   }
 
+  /// Erases a row for good.
   Future<void> delete(int id) async {
     await _db.delete(_table, where: 'id = ?', whereArgs: [id]);
   }

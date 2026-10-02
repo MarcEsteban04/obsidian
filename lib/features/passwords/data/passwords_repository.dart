@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash.dart';
 import '../domain/password_entry.dart';
 
 final passwordsRepositoryProvider = Provider<PasswordsRepository>(
@@ -17,9 +18,30 @@ class PasswordsRepository {
   static const _table = 'passwords';
 
   Future<List<PasswordEntry>> fetchAll() async {
-    final rows = await _db.query(_table, orderBy: 'title COLLATE NOCASE');
+    final rows = await _db.query(
+      _table,
+      where: Trash.live,
+      orderBy: 'title COLLATE NOCASE',
+    );
     return rows.map(_fromRow).toList();
   }
+
+  /// What's in Recently deleted, with when each was deleted.
+  Future<List<(PasswordEntry, DateTime)>> fetchDeleted() async {
+    final rows = await _db.query(
+      _table,
+      where: Trash.deleted,
+      orderBy: 'deleted_at DESC',
+    );
+    return [for (final r in rows) (_fromRow(r), Trash.deletedAt(r)!)];
+  }
+
+  /// Moves a row to Recently deleted.
+  Future<void> trash(int id) =>
+      Trash.mark(_db, _table, [id], at: DateTime.now());
+
+  /// Brings a row back from Recently deleted.
+  Future<void> untrash(int id) => Trash.mark(_db, _table, [id], at: null);
 
   /// Inserts [entry], keeping its id if it has one (used to undo a delete).
   Future<PasswordEntry> insert(PasswordEntry entry) async {
@@ -36,6 +58,7 @@ class PasswordsRepository {
     );
   }
 
+  /// Erases a row for good.
   Future<void> delete(int id) async {
     await _db.delete(_table, where: 'id = ?', whereArgs: [id]);
   }

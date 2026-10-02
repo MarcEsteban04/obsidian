@@ -32,7 +32,7 @@ class ConfirmSheet extends StatefulWidget {
   /// What's about to go, e.g. a [ConfirmPreview] of the item.
   final Widget? preview;
 
-  /// Mentions the few seconds of Undo that follow.
+  /// Mentions it can be restored from Recently deleted.
   final bool undoable;
 
   /// Red for deleting; ink for other "are you sure"s (e.g. exporting).
@@ -142,12 +142,12 @@ class _ConfirmSheetState extends State<ConfirmSheet>
             spacing: 6,
             children: [
               const Icon(
-                Icons.undo_rounded,
+                Icons.restore_rounded,
                 size: 15,
                 color: AppColors.textMuted,
               ),
               Text(
-                'You can undo for a few seconds',
+                'Kept in Recently deleted for 30 days',
                 style: text.bodySmall?.copyWith(color: AppColors.textMuted),
               ),
             ],

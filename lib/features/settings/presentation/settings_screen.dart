@@ -13,12 +13,14 @@ import '../../../core/widgets/guardian_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auto_lock_options.dart';
 import '../../backup/application/last_backup.dart';
+import '../../capsules/application/capsules_controller.dart';
 import '../../face_unlock/presentation/face_unlock_actions.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
+import '../../trash/application/trash_controller.dart';
 import 'widgets/auto_lock_sheet.dart';
 import 'widgets/settings_group.dart';
 
@@ -50,6 +52,8 @@ class SettingsScreen extends ConsumerWidget {
     final passwords = ref.watch(passwordsControllerProvider).value ?? const [];
     final memories = ref.watch(memoriesControllerProvider).value ?? const [];
     final notes = ref.watch(notesControllerProvider).value ?? const [];
+    final capsules = ref.watch(capsulesControllerProvider).value ?? const [];
+    final trash = ref.watch(trashControllerProvider).value ?? const [];
     final folders =
         ref.watch(memoryFoldersControllerProvider).value?.length ?? 0;
     final photoBytes = memories.fold(0, (sum, m) => sum + m.sizeBytes);
@@ -168,6 +172,23 @@ class SettingsScreen extends ConsumerWidget {
                           color: AppColors.ink,
                           title: 'Notes',
                           subtitle: _count(notes.length, 'note'),
+                        ),
+                        SettingsTile(
+                          icon: Icons.hourglass_top_rounded,
+                          color: AppColors.ink,
+                          title: 'Time capsules',
+                          subtitle: _count(capsules.length, 'capsule'),
+                          onTap: () => context.push(AppRoutes.capsules),
+                        ),
+                        SettingsTile(
+                          icon: Icons.restore_from_trash_rounded,
+                          color: AppColors.ink,
+                          title: 'Recently deleted',
+                          subtitle: trash.isEmpty
+                              ? 'Empty'
+                              : '${_count(trash.length, 'item')} · '
+                                    'kept for 30 days',
+                          onTap: () => context.push(AppRoutes.trash),
                         ),
                       ],
                     ),

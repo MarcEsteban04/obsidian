@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
 import '../../import/presentation/import_actions.dart';
 import '../../memories/presentation/memory_actions.dart';
+import '../../trash/application/trash_controller.dart';
 import '../application/nav_bar_visibility.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/quick_add_button.dart';
@@ -26,6 +27,14 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   bool _quickAddOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Each time the vault opens, erase what has sat in Recently deleted
+    // for more than 30 days.
+    ref.read(trashControllerProvider.notifier).purgeExpired().ignore();
+  }
 
   void _onTab(int index) {
     // Re-tapping the current tab returns it to its root.
@@ -48,6 +57,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         context.push(AppRoutes.passwordNew);
       case QuickAddAction.note:
         context.push(AppRoutes.noteNew);
+      case QuickAddAction.capsule:
+        context.push(AppRoutes.capsuleNew);
       case QuickAddAction.import:
         await ImportActions.pick(context);
       case QuickAddAction.memory:

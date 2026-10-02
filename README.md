@@ -81,6 +81,17 @@ Unlock with a look, entirely on-device. It works on any phone, including ones
 whose own face unlock isn't available to apps. It needs a blink, so a photo
 won't pass, and your PIN is always one tap away.
 
+### ⏳ Time capsules
+Seal a letter and photos until a day you choose: a month, a year, five years.
+Until then it's locked even from you, with a live countdown. On the day, Home
+lets you know, and opening it reveals the message and adds its photos to
+Photos.
+
+### 🗑️ Recently deleted
+Nothing is gone the moment you delete it. Links, logins, notes, photos and
+capsules wait in Recently deleted for 30 days, ready to restore, then are
+erased for good (photo files included).
+
 ### 💾 Backup & restore
 The whole vault (photos included) in a single `.obsidian` file, encrypted
 with a password you choose. Restoring is all-or-nothing, so a failed restore
@@ -141,6 +152,8 @@ lib/
     memories/     Encrypted photos: folders, multi-select, viewer
     passwords/    Logins, vault health, password generator
     notes/        Secure notes
+    capsules/     Time capsules: sealed until their day
+    trash/        Recently deleted, erased after 30 days
     search/       One search across the whole vault
     assistant/    Obsidia, the AI assistant
     import/       Read a file and turn it into vault items

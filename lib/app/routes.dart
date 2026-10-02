@@ -46,6 +46,15 @@ abstract final class AppRoutes {
   static const noteEditPattern = '/note/:id/edit';
   static String noteEdit(int id) => '/note/$id/edit';
 
+  // Time capsules hang off Home too; a capsule opens above it.
+  static const capsules = '/capsules';
+  static const capsulesPattern = 'capsules';
+  static const capsuleNew = '/capsule/new';
+  static const capsuleViewPattern = '/capsule/:id';
+  static String capsuleView(int id) => '/capsule/$id';
+
+  static const trash = '/trash';
+
   static const search = '/search';
 
   /// Import a file; the picked name and bytes travel as the route's extra.

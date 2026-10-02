@@ -14,12 +14,14 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/vault_island.dart';
+import '../../capsules/application/capsules_controller.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
 import '../../memories/application/memory_images.dart';
 import '../../notes/application/notes_controller.dart';
 import '../../passwords/application/passwords_controller.dart';
+import '../../trash/application/trash_controller.dart';
 import '../data/backup_service.dart';
 import '../../../core/widgets/callout.dart';
 import '../../../core/widgets/flow_scaffold.dart';
@@ -131,6 +133,8 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         ..invalidate(memoriesControllerProvider)
         ..invalidate(memoryFoldersControllerProvider)
         ..invalidate(notesControllerProvider)
+        ..invalidate(capsulesControllerProvider)
+        ..invalidate(trashControllerProvider)
         ..invalidate(memoryThumbnailProvider);
       HapticFeedback.mediumImpact();
       router.go(AppRoutes.home);

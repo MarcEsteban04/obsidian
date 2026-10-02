@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../trash/application/trash_controller.dart';
 import '../data/notes_repository.dart';
 import '../domain/note_item.dart';
 
@@ -73,13 +74,15 @@ class NotesController extends AsyncNotifier<List<NoteItem>> {
 
   Future<void> delete(NoteItem note) async {
     _set(_notes.where((n) => n.id != note.id).toList());
-    await _repo.delete(note.id!);
+    await _repo.trash(note.id!);
+    ref.invalidate(trashControllerProvider);
   }
 
-  /// Puts a deleted note back exactly as it was (undo).
+  /// Brings a note back from Recently deleted (also the Undo).
   Future<void> restore(NoteItem note) async {
-    final restored = await _repo.insert(note);
-    _set([..._notes, restored]);
+    await _repo.untrash(note.id!);
+    _set([..._notes.where((n) => n.id != note.id), note]);
+    ref.invalidate(trashControllerProvider);
   }
 
   static String _firstLine(String body) {
