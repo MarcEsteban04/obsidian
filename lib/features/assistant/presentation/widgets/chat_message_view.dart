@@ -147,7 +147,9 @@ class _CopyButton extends StatelessWidget {
 
   final String text;
 
-  static final _tags = RegExp(r'\[\[(link|login|note|card|folder|photo):\d+\]\]');
+  static final _tags = RegExp(
+    r'\[\[(link|login|note|card|file|folder|photo):\d+\]\]',
+  );
 
   @override
   Widget build(BuildContext context) {

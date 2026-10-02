@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain copies of vault files handed to another app to open; wiped
+     whenever the vault locks or opens. -->
+<paths>
+    <cache-path name="open" path="open/" />
+</paths>

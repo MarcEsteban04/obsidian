@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/file_size.dart';
+import '../../files/application/files_controller.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
@@ -10,13 +12,13 @@ import '../../wallet/application/wallet_controller.dart';
 import '../../wallet/domain/wallet_card.dart';
 
 /// The kinds of vault item Obsidia can point at with a `[[kind:id]]` tag.
-enum VaultRefKind { link, login, note, card, folder, photo }
+enum VaultRefKind { link, login, note, card, file, folder, photo }
 
 /// What Obsidia knows about the vault: names and metadata only.
 ///
-/// Never included: passwords, usernames, note contents, card numbers and
-/// the names on cards. Those stay on the phone; Obsidia can only point the
-/// user at the right item.
+/// Never included: passwords, usernames, note contents, card numbers, the
+/// names on cards and what's inside files. Those stay on the phone; Obsidia
+/// can only point the user at the right item.
 abstract final class VaultContext {
   static const _maxPerSection = 150;
 
@@ -30,15 +32,16 @@ abstract final class VaultContext {
       ref.read(memoryFoldersControllerProvider.future),
       ref.read(memoriesControllerProvider.future),
       ref.read(walletControllerProvider.future),
+      ref.read(filesControllerProvider.future),
     ]).catchError((_) => const <Object?>[]);
     final now = DateTime.now();
     return '''
-You are Obsidia, the friendly guardian of "Obsidian", a private, offline vault app on the user's phone. It holds links, photo memories, account logins, secure notes and a wallet of IDs and cards.
+You are Obsidia, the friendly guardian of "Obsidian", a private, offline vault app on the user's phone. It holds links, photo memories, account logins, secure notes, a wallet of IDs and cards, and important files.
 
 How to answer:
 - Be warm, brief and practical. Short paragraphs or short bullet lists. No tables.
 - When you mention a specific item from the vault, write its tag exactly as given below, in place of its name. The app turns each tag into a chip that shows the name, so never write the name as well. Right: "Change your [[login:3]] password." Wrong: "Change [[login:3]] "Netflix"."
-- You only see the snapshot below: names and metadata. You can't see passwords, usernames, note contents or card numbers, so never ask the user to paste a password or secret into this chat.
+- You only see the snapshot below: names and metadata. You can't see passwords, usernames, note contents, card numbers or what's inside files, so never ask the user to paste a password or secret into this chat.
 - You can't change the vault. Tell the user where to tap instead (e.g. "open it and tap Edit").
 - To make a new password, point them to the built-in generator in the password editor rather than inventing one here.
 - If the snapshot doesn't have the answer, say so plainly.
@@ -56,6 +59,7 @@ ${_snapshot(ref, now)}''';
     final folders = ref.read(memoryFoldersControllerProvider).value ?? const [];
     final photos = ref.read(memoriesControllerProvider).value ?? const [];
     final cards = ref.read(walletControllerProvider).value ?? const [];
+    final files = ref.read(filesControllerProvider).value ?? const [];
     final folderNames = {for (final f in folders) f.id: f.name};
 
     final out = StringBuffer('VAULT SNAPSHOT\n');
@@ -106,6 +110,16 @@ ${_snapshot(ref, now)}''';
         '${expires == null ? ' · no expiry date' : ' · expires ${_date(expires)}$status'}'
         '${c.photos.isEmpty ? '' : ' · has photos'}'
         '${c.isFavorite ? ' · favorite' : ''}',
+      );
+    }
+
+    out.writeln('\nFiles (${files.length}), names only:');
+    for (final f in files.take(_maxPerSection)) {
+      out.writeln(
+        '- [[file:${f.id}]] "${_clip(f.name)}" · ${f.format.label}'
+        ' · ${FileSize.format(f.sizeBytes)} · added ${_date(f.createdAt)}'
+        '${f.isFavorite ? ' · favorite' : ''}'
+        '${f.note.isEmpty ? '' : ' · note: "${_clip(f.note, 120)}"'}',
       );
     }
 

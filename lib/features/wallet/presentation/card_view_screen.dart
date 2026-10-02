@@ -312,9 +312,8 @@ class _Fields extends StatelessWidget {
     if (rows.isEmpty) {
       return Text(
         'No details yet. Tap Edit to add the number or expiry date.',
-        style: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: AppColors.textMuted),
       );
     }
 

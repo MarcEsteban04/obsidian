@@ -39,6 +39,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     TrashKind.note => 'Notes',
     TrashKind.photo => 'Photos',
     TrashKind.card => 'Wallet',
+    TrashKind.file => 'Files',
   };
 
   Future<void> _open(TrashEntry entry) async {

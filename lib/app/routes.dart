@@ -63,6 +63,12 @@ abstract final class AppRoutes {
     queryParameters: {if (back) 'side': 'back'},
   ).toString();
 
+  // Files hang off Home too; a file opens above it.
+  static const files = '/files';
+  static const filesPattern = 'files';
+  static const fileViewPattern = '/file/:id';
+  static String fileView(int id) => '/file/$id';
+
   static const trash = '/trash';
 
   static const search = '/search';

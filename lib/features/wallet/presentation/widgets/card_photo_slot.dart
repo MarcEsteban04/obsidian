@@ -78,11 +78,7 @@ class CardPhotoSlot extends StatelessWidget {
               if (photo != null && scanning)
                 ClipRRect(borderRadius: radius, child: const _ScanSweep()),
               if (photo != null) ...[
-                Positioned(
-                  left: 8,
-                  bottom: 8,
-                  child: _Tag(label),
-                ),
+                Positioned(left: 8, bottom: 8, child: _Tag(label)),
                 Positioned(
                   top: 6,
                   right: 6,
@@ -130,10 +126,8 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppColors.onInk,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: AppColors.onInk, fontWeight: FontWeight.w700),
       ),
     );
   }

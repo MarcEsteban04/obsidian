@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/platform/external_file.dart';
+import '../../../core/storage/picker_cache.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_background.dart';
+import '../../files/presentation/file_actions.dart';
 import '../../import/presentation/import_actions.dart';
 import '../../memories/presentation/memory_actions.dart';
 import '../../trash/application/trash_controller.dart';
@@ -34,6 +37,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Each time the vault opens, erase what has sat in Recently deleted
     // for more than 30 days.
     ref.read(trashControllerProvider.notifier).purgeExpired().ignore();
+    // Plain copies handed to other apps or left by a picker are wiped.
+    ExternalFile.purge().ignore();
+    PickerCache.purge().ignore();
+  }
+
+  @override
+  void dispose() {
+    // The vault is locking: no plain copy of a file outlives it.
+    ExternalFile.purge().ignore();
+    super.dispose();
   }
 
   void _onTab(int index) {
@@ -59,6 +72,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         context.push(AppRoutes.noteNew);
       case QuickAddAction.card:
         context.push(AppRoutes.cardNew);
+      case QuickAddAction.file:
+        await FileActions.add(context, ref, goToList: true);
       case QuickAddAction.import:
         await ImportActions.pick(context);
       case QuickAddAction.memory:

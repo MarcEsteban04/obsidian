@@ -5,7 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/sheet_option_tile.dart';
 
-enum QuickAddAction { link, memory, password, note, card, import }
+enum QuickAddAction { link, memory, password, note, card, file, import }
 
 /// Glass bottom sheet listing what can be added to the vault.
 /// Pops with the chosen [QuickAddAction]; the caller carries it out.
@@ -56,11 +56,18 @@ class QuickAddSheet extends StatelessWidget {
       subtitle: 'Photo an ID, passport, licence or card',
     ),
     (
+      action: QuickAddAction.file,
+      icon: Icons.folder_copy_rounded,
+      color: AppColors.ink,
+      title: 'File',
+      subtitle: 'Keep a PDF, sheet or document safe',
+    ),
+    (
       action: QuickAddAction.import,
       icon: Icons.auto_awesome_rounded,
       color: AppColors.ink,
-      title: 'Import a file',
-      subtitle: 'Obsidia reads a text, PDF or image',
+      title: 'Extract with Obsidia',
+      subtitle: 'Pull logins, links and notes out of a file',
     ),
   ];
 

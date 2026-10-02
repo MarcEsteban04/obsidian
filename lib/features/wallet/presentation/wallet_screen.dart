@@ -27,12 +27,11 @@ class WalletScreen extends ConsumerStatefulWidget {
 class _WalletScreenState extends ConsumerState<WalletScreen> {
   _WalletFilter _filter = _WalletFilter.all;
 
-  static bool _expiring(WalletCard card, DateTime now) => switch (card.expiryAt(
-    now,
-  )) {
-    CardExpiry.soon || CardExpiry.expired => true,
-    _ => false,
-  };
+  static bool _expiring(WalletCard card, DateTime now) =>
+      switch (card.expiryAt(now)) {
+        CardExpiry.soon || CardExpiry.expired => true,
+        _ => false,
+      };
 
   @override
   Widget build(BuildContext context) {

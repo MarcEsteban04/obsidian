@@ -156,6 +156,25 @@ abstract final class AppDatabase {
         ..execute('DROP INDEX IF EXISTS idx_memories_capsule')
         ..execute('DROP TABLE IF EXISTS capsules');
     },
+    // v8: files (PDFs, spreadsheets, documents…), encrypted on disk under
+    // file_id like photos.
+    (batch) async {
+      batch
+        ..execute('''
+          CREATE TABLE files (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            file_id     TEXT    NOT NULL UNIQUE,
+            name        TEXT    NOT NULL,
+            size_bytes  INTEGER NOT NULL,
+            note        TEXT    NOT NULL DEFAULT '',
+            is_favorite INTEGER NOT NULL DEFAULT 0,
+            created_at  INTEGER NOT NULL,
+            updated_at  INTEGER NOT NULL,
+            deleted_at  INTEGER
+          )
+        ''')
+        ..execute('CREATE INDEX idx_files_created_at ON files (created_at)');
+    },
   ];
 
   /// Current schema version, recorded in backups.

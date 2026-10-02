@@ -5,7 +5,7 @@
 # Obsidian
 
 **A private vault for the things that matter.**
-Links, photos, passwords, notes and IDs, locked away on your phone,
+Links, photos, passwords, notes, IDs and files, locked away on your phone,
 with an AI guardian that can find anything and read your files for you.
 
 ![Flutter](https://img.shields.io/badge/Flutter-Android-0A0A0A?logo=flutter&logoColor=white)
@@ -70,8 +70,19 @@ wallet.
 - **Show full screen** to hold it up at a counter
 - **Expiry heads-up** on Home 60 days before a card lapses, and in red once it has
 
+### 📁 Files
+Contracts, insurance, tax returns, spreadsheets: any file you can't afford to
+lose, encrypted on the phone.
+- **Opens right in the app**: PDFs page by page, Excel sheets and CSVs as
+  tables (with sheet tabs), Word documents and text files as text
+- **Open in…** any other app when you need to edit; the plain copy it gets is
+  wiped the moment the vault locks
+- **Save a copy** to Downloads or Drive, rename it, add a note, star it
+- **Pull out logins and notes**: Obsidia reads a PDF, Word, Excel or text
+  file and suggests what to save
+
 ### 🔍 Search everything
-One search across links, logins, notes, cards, folders and photo captions. It
+One search across links, logins, notes, cards, files, folders and photo captions. It
 never searches passwords, card numbers or the contents of sensitive notes.
 
 ### ✨ Obsidia, the AI guardian
@@ -92,12 +103,12 @@ whose own face unlock isn't available to apps. It needs a blink, so a photo
 won't pass, and your PIN is always one tap away.
 
 ### 🗑️ Recently deleted
-Nothing is gone the moment you delete it. Links, logins, notes, photos and
-cards wait in Recently deleted for 30 days, ready to restore, then are
+Nothing is gone the moment you delete it. Links, logins, notes, photos,
+cards and files wait in Recently deleted for 30 days, ready to restore, then are
 erased for good (photo files included).
 
 ### 💾 Backup & restore
-The whole vault (photos included) in a single `.obsidian` file, encrypted
+The whole vault (photos, cards and files included) in a single `.obsidian` file, encrypted
 with a password you choose. Restoring is all-or-nothing, so a failed restore
 never leaves you with half a vault.
 
@@ -106,7 +117,8 @@ never leaves you with half a vault.
 | | |
 |---|---|
 | **Database** | SQLCipher (AES-256); the key is random and kept in the Android Keystore |
-| **Photos & cards** | Each file encrypted with AES-256-GCM under a separate Keystore key; the picker's temporary copies are deleted |
+| **Photos, cards & files** | Each file encrypted with AES-256-GCM under a separate Keystore key; the pickers' temporary copies are deleted |
+| **Opening elsewhere** | Another app gets a temporary plain copy through a private content link; it's wiped when the vault locks or opens |
 | **PIN** | PBKDF2-HMAC-SHA256 with a random salt. After 5 wrong tries the wait grows from 30 s up to 15 min |
 | **Auto-lock** | Immediately, or after 30 s, 1 min or 5 min in the background |
 | **App switcher** | Optional blank preview, which also blocks screenshots |
@@ -117,7 +129,7 @@ never leaves you with half a vault.
 
 | You use… | What is sent | Never sent |
 |---|---|---|
-| Obsidia chat | Names, websites, dates and password-health flags | Passwords, usernames, note contents, card numbers |
+| Obsidia chat | Names, websites, dates and password-health flags | Passwords, usernames, note contents, card numbers, file contents |
 | Import a file | The file's text (or the image) you chose to import | Anything else in your vault |
 | Fill in a card | The photos of that card | Anything else in your vault |
 | Anything else | Nothing | |
@@ -138,7 +150,8 @@ the purple crystal **Guardian**, the vault's mascot and Obsidia's face.
 - **SQLite** via `sqflite_sqlcipher`, with versioned migrations
 - `flutter_secure_storage` for Keystore-backed secrets
 - `camera` + `google_mlkit_face_detection` + `tflite_flutter` for Face unlock
-- `pdfrx` to read PDFs (and render scanned pages), `image` for photos
+- `pdfrx` to read and show PDFs, `archive` + `xml` to read Word and Excel
+  files, `image` for photos
 - `http` streaming to OpenAI-compatible chat APIs for Obsidia
 
 ## Project structure
@@ -158,6 +171,7 @@ lib/
     passwords/    Logins, vault health, password generator
     notes/        Secure notes
     wallet/       IDs and cards: photos, numbers, expiry dates
+    files/        Encrypted files with in-app previews
     trash/        Recently deleted, erased after 30 days
     search/       One search across the whole vault
     assistant/    Obsidia, the AI assistant

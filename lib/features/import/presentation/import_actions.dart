@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/security/lock_suspension.dart';
+import '../../../core/storage/picker_cache.dart';
 import '../../../core/widgets/vault_island.dart';
 import '../data/document_reader.dart';
 
@@ -19,7 +20,7 @@ abstract final class ImportActions {
     try {
       files = await LockSuspension.during(
         () => FilePicker.pickFiles(
-          dialogTitle: 'Import a text file, PDF or image',
+          dialogTitle: 'Import a text, PDF, Word, Excel or image file',
           type: FileType.custom,
           allowedExtensions: DocumentReader.allExtensions,
         ),
@@ -32,6 +33,8 @@ abstract final class ImportActions {
 
     final file = files.first;
     final bytes = await file.readAsBytes();
+    // The picker's plain copy; the bytes are in memory now.
+    await PickerCache.purge();
     if (bytes.length > _maxBytes) {
       VaultIsland.show('That file is too big to import');
       return;

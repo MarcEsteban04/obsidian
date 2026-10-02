@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/pressable.dart';
+import '../../../files/application/files_controller.dart';
 import '../../../links/application/links_controller.dart';
 import '../../../links/presentation/widgets/link_details_sheet.dart';
 import '../../../memories/application/memories_controller.dart';
@@ -71,6 +72,7 @@ class VaultRefChip extends ConsumerWidget {
     VaultRefKind.login => Icons.key_rounded,
     VaultRefKind.note => Icons.sticky_note_2_outlined,
     VaultRefKind.card => Icons.wallet_rounded,
+    VaultRefKind.file => Icons.insert_drive_file_outlined,
     VaultRefKind.folder => Icons.folder_rounded,
     VaultRefKind.photo => Icons.photo_outlined,
   };
@@ -122,6 +124,16 @@ class VaultRefChip extends ConsumerWidget {
         return (
           label: card.title,
           open: () => context.push(AppRoutes.cardView(id)),
+        );
+      case VaultRefKind.file:
+        final file = find(
+          ref.watch(filesControllerProvider).value,
+          (f) => f.id,
+        );
+        if (file == null) return null;
+        return (
+          label: file.name,
+          open: () => context.push(AppRoutes.fileView(id)),
         );
       case VaultRefKind.folder:
         final folder = find(

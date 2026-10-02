@@ -31,7 +31,9 @@ class ExpiryPill extends StatelessWidget {
     final (label, background, foreground) = switch (expiry) {
       CardExpiry.expired => ('Expired', AppColors.danger, AppColors.onInk),
       CardExpiry.soon => (
-        days == 0 ? 'Expires today' : '$days ${days == 1 ? 'day' : 'days'} left',
+        days == 0
+            ? 'Expires today'
+            : '$days ${days == 1 ? 'day' : 'days'} left',
         onDark ? AppColors.onInk : AppColors.ink,
         onDark ? AppColors.ink : AppColors.onInk,
       ),

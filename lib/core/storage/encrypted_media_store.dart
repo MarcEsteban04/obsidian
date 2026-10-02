@@ -36,9 +36,10 @@ class StoredImage {
   final int sizeBytes;
 }
 
-/// Photos on disk, each AES-256-GCM encrypted with a key held in the
-/// platform keystore. Every image has a full-size file and a small JPEG
-/// thumbnail for fast grids. Plaintext only ever exists in memory.
+/// Photos and files on disk, each AES-256-GCM encrypted with a key held in
+/// the platform keystore. Every image has a full-size file and a small JPEG
+/// thumbnail for fast grids; other files are stored as they are. Plaintext
+/// only ever exists in memory.
 class EncryptedMediaStore {
   EncryptedMediaStore._(this._dir, this._key);
 
@@ -48,6 +49,7 @@ class EncryptedMediaStore {
   static const _thumbMaxSide = 480;
   static const _fullSuffix = '.img';
   static const _thumbSuffix = '.thumb';
+  static const _fileSuffix = '.file';
 
   static Future<EncryptedMediaStore> open(
     FlutterSecureStorage secureStore,
@@ -111,6 +113,21 @@ class EncryptedMediaStore {
     );
   }
 
+  /// Encrypts any file (a PDF, a spreadsheet…) as it is. Returns its id.
+  Future<String> importFile(Uint8List bytes) async {
+    final id = _newId();
+    final key = _key;
+    final path = _file(id, _fileSuffix).path;
+    await Isolate.run(
+      () async => File(path).writeAsBytes(await _encrypt(bytes, key)),
+    );
+    return id;
+  }
+
+  Future<Uint8List> readFile(String id) => _read(_file(id, _fileSuffix).path);
+
+  Future<bool> fileExists(String id) => _file(id, _fileSuffix).exists();
+
   Future<Uint8List> readThumbnail(String id) =>
       _read(_file(id, _thumbSuffix).path);
 
@@ -129,7 +146,7 @@ class EncryptedMediaStore {
       await _file(id, _thumbSuffix).exists();
 
   Future<void> delete(String id) async {
-    for (final suffix in [_fullSuffix, _thumbSuffix]) {
+    for (final suffix in [_fullSuffix, _thumbSuffix, _fileSuffix]) {
       final file = _file(id, suffix);
       if (await file.exists()) await file.delete();
     }

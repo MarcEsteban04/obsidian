@@ -100,7 +100,10 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
   void _refresh() => setState(() {});
 
   /// Asks for a photo of one side; null if the user backed out.
-  Future<Uint8List?> _takePhoto({required bool back, bool offerSkip = false}) async {
+  Future<Uint8List?> _takePhoto({
+    required bool back,
+    bool offerSkip = false,
+  }) async {
     final source = await showAppSheet<ImageSource>(
       context,
       builder: (_) => _PhotoSourceSheet(
@@ -181,9 +184,8 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
 
   Future<Uint8List> _bytesOf(CardPhoto photo) async => switch (photo) {
     PickedCardPhoto(:final bytes) => bytes,
-    SavedCardPhoto(:final fileId) => await ref
-        .read(mediaStoreProvider)
-        .readFull(fileId),
+    SavedCardPhoto(:final fileId) =>
+      await ref.read(mediaStoreProvider).readFull(fileId),
   };
 
   /// Has Obsidia read the photos and fill in the form: empty fields, and
@@ -271,10 +273,8 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
       helpText: 'Expires on',
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(
-            primary: AppColors.ink,
-            onPrimary: AppColors.onInk,
-          ),
+          colorScheme: Theme.of(context).colorScheme
+              .copyWith(primary: AppColors.ink, onPrimary: AppColors.onInk),
         ),
         child: child!,
       ),
@@ -601,9 +601,8 @@ class _ScanHint extends StatelessWidget {
         Expanded(
           child: Text(
             'Photo the front and back, and Obsidia fills in the rest.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -692,9 +691,7 @@ class _PhotoSourceSheet extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          offerSkip
-              ? 'Obsidia reads both sides together.'
-              : 'Lay the card flat in good light. It’s encrypted when you save.',
+          offerSkip ? 'Obsidia reads both sides together.' : 'Lay the card flat in good light. It’s encrypted when you save.',
           style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.xl),

@@ -6,6 +6,8 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/documents/office_reader.dart';
+
 enum DocumentKind { text, pdf, image }
 
 /// A picked file, ready for Obsidia: its text, or pictures of it when
@@ -50,7 +52,13 @@ class UnreadableDocument implements Exception {
 abstract final class DocumentReader {
   static const textExtensions = {'txt', 'md', 'csv'};
   static const imageExtensions = {'jpg', 'jpeg', 'png', 'webp'};
-  static const allExtensions = [...textExtensions, 'pdf', ...imageExtensions];
+  static const officeExtensions = {'docx', 'xlsx'};
+  static const allExtensions = [
+    ...textExtensions,
+    'pdf',
+    ...officeExtensions,
+    ...imageExtensions,
+  ];
 
   /// Big enough for real documents, small enough for one AI request.
   static const maxTextChars = 60000;
@@ -65,11 +73,43 @@ abstract final class DocumentReader {
     if (textExtensions.contains(ext)) return _text(name, bytes);
     if (ext == 'pdf') return _pdf(name, bytes);
     if (imageExtensions.contains(ext)) return _image(name, bytes);
-    throw const UnreadableDocument('Pick a text file, a PDF or an image.');
+    if (officeExtensions.contains(ext)) return _office(name, ext, bytes);
+    throw const UnreadableDocument(
+      'Pick a text file, PDF, Word or Excel file, or an image.',
+    );
   }
 
-  static ImportedDocument _text(String name, Uint8List bytes) {
-    final (text, truncated) = _clip(utf8.decode(bytes, allowMalformed: true));
+  static ImportedDocument _text(String name, Uint8List bytes) =>
+      _fromText(name, bytes, utf8.decode(bytes, allowMalformed: true));
+
+  /// Word: its paragraphs. Excel: each sheet's rows, cells split by " | ".
+  static Future<ImportedDocument> _office(
+    String name,
+    String ext,
+    Uint8List bytes,
+  ) async {
+    try {
+      final text = await Isolate.run(() {
+        if (ext == 'docx') return OfficeReader.docxText(bytes);
+        return [
+          for (final sheet in OfficeReader.xlsxSheets(bytes)) ...[
+            '--- Sheet: ${sheet.name} ---',
+            for (final row in sheet.rows)
+              if (row.any((c) => c.isNotEmpty)) row.join(' | '),
+            '',
+          ],
+        ].join('\n');
+      });
+      return _fromText(name, bytes, text);
+    } on UnreadableOffice {
+      throw const UnreadableDocument(
+        "Couldn't read this file. It may be damaged or password-protected.",
+      );
+    }
+  }
+
+  static ImportedDocument _fromText(String name, Uint8List bytes, String raw) {
+    final (text, truncated) = _clip(raw);
     if (text.trim().isEmpty) {
       throw const UnreadableDocument('This file is empty.');
     }

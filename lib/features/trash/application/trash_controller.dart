@@ -2,7 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/trash.dart';
 import '../../../core/storage/encrypted_media_store.dart';
+import '../../../core/utils/file_size.dart';
 import '../../../core/utils/relative_date.dart';
+import '../../files/application/files_controller.dart';
+import '../../files/data/files_repository.dart';
+import '../../files/domain/vault_file.dart';
 import '../../links/application/links_controller.dart';
 import '../../links/data/links_repository.dart';
 import '../../links/domain/link_item.dart';
@@ -30,12 +34,13 @@ final trashControllerProvider =
 class TrashController extends AsyncNotifier<List<TrashEntry>> {
   @override
   Future<List<TrashEntry>> build() async {
-    final (links, logins, notes, photos, cards) = await (
+    final (links, logins, notes, photos, cards, files) = await (
       ref.read(linksRepositoryProvider).fetchDeleted(),
       ref.read(passwordsRepositoryProvider).fetchDeleted(),
       ref.read(notesRepositoryProvider).fetchDeleted(),
       ref.read(memoriesRepositoryProvider).fetchDeleted(),
       ref.read(walletRepositoryProvider).fetchDeleted(),
+      ref.read(filesRepositoryProvider).fetchDeleted(),
     ).wait;
 
     return [
@@ -84,6 +89,15 @@ class TrashController extends AsyncNotifier<List<TrashEntry>> {
           deletedAt: at,
           item: c,
         ),
+      for (final (f, at) in files)
+        TrashEntry(
+          kind: TrashKind.file,
+          id: f.id!,
+          title: f.baseName,
+          subtitle: '${f.format.label} · ${FileSize.format(f.sizeBytes)}',
+          deletedAt: at,
+          item: f,
+        ),
     ]..sort((a, b) => b.deletedAt.compareTo(a.deletedAt));
   }
 
@@ -110,6 +124,10 @@ class TrashController extends AsyncNotifier<List<TrashEntry>> {
         await ref
             .read(walletControllerProvider.notifier)
             .restore(entry.item as WalletCard);
+      case TrashKind.file:
+        await ref
+            .read(filesControllerProvider.notifier)
+            .restore(entry.item as VaultFile);
     }
   }
 
@@ -133,6 +151,9 @@ class TrashController extends AsyncNotifier<List<TrashEntry>> {
           for (final fileId in (entry.item as WalletCard).photos) {
             await store.delete(fileId);
           }
+        case TrashKind.file:
+          await ref.read(filesRepositoryProvider).delete(entry.id);
+          await store.delete((entry.item as VaultFile).fileId);
       }
     }
     ref.invalidateSelf();

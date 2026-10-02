@@ -11,6 +11,7 @@ import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/letter_avatar.dart';
 import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
+import '../../files/presentation/widgets/file_badge.dart';
 import '../../links/presentation/widgets/link_details_sheet.dart';
 import '../../memories/presentation/widgets/memory_thumbnail.dart';
 import '../../passwords/presentation/widgets/password_details_sheet.dart';
@@ -125,8 +126,9 @@ class _Idle extends StatelessWidget {
           color: AppColors.ink,
           title: 'Search everything',
           message:
-              'Links, logins, notes, cards, folders and photo captions, '
-              'all at once. Passwords and card numbers are never searched.',
+              'Links, logins, notes, cards, files, folders and photo '
+              'captions, all at once. Passwords and card numbers are never '
+              'searched.',
         ),
         SizedBox(height: AppSpacing.xl),
         AskObsidiaCard(),
@@ -233,6 +235,16 @@ class _Results extends StatelessWidget {
               subtitle: card.kind.label,
               query: query,
               onTap: () => router.push(AppRoutes.cardView(card.id!)),
+            ),
+        ]),
+        ..._section('Files', [
+          for (final file in results.files)
+            SearchResultTile(
+              leading: FileBadge(name: file.name),
+              title: file.name,
+              subtitle: file.note.isEmpty ? file.format.label : file.note,
+              query: query,
+              onTap: () => router.push(AppRoutes.fileView(file.id!)),
             ),
         ]),
         ..._section('Folders', [

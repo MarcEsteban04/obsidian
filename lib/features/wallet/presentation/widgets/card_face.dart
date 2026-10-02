@@ -137,7 +137,11 @@ class _Plain extends StatelessWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.card, required this.now, required this.onPhoto});
+  const _Details({
+    required this.card,
+    required this.now,
+    required this.onPhoto,
+  });
 
   final WalletCard card;
   final DateTime now;

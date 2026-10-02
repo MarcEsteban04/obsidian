@@ -181,8 +181,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           color: AppColors.ink,
           title: 'One file, fully encrypted',
           message:
-              'Your links, passwords and photos, sealed with a password you '
-              'choose. Restore it on this phone or a new one.',
+              'Your whole vault, photos, cards and files included, sealed '
+              'with a password you choose. Restore it on this phone or a '
+              'new one.',
         ),
         const SizedBox(height: AppSpacing.xl + 4),
         const FieldLabel('Backup password'),

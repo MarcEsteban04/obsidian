@@ -17,7 +17,7 @@ class ObsidiaMarkdown extends StatelessWidget {
   static final _numbered = RegExp(r'^\s*(\d+)[.)]\s+(.*)$');
   static final _heading = RegExp(r'^\s*#{1,6}\s+(.*)$');
   static final _inline = RegExp(
-    r'\[\[(link|login|note|card|folder|photo):(\d+)\]\]|\*\*(.+?)\*\*|`([^`]+)`',
+    r'\[\[(link|login|note|card|file|folder|photo):(\d+)\]\]|\*\*(.+?)\*\*|`([^`]+)`',
   );
 
   @override

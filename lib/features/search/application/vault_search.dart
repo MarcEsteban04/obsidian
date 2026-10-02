@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../files/application/files_controller.dart';
+import '../../files/domain/vault_file.dart';
 import '../../links/application/links_controller.dart';
 import '../../links/domain/link_item.dart';
 import '../../memories/application/memories_controller.dart';
@@ -22,6 +24,7 @@ class VaultSearchResults {
     this.folders = const [],
     this.photos = const [],
     this.cards = const [],
+    this.files = const [],
   });
 
   final List<LinkItem> links;
@@ -30,12 +33,14 @@ class VaultSearchResults {
   final List<MemoryFolder> folders;
   final List<MemoryItem> photos;
   final List<WalletCard> cards;
+  final List<VaultFile> files;
 
   int get total =>
       links.length +
       logins.length +
       notes.length +
       cards.length +
+      files.length +
       folders.length +
       photos.length;
 
@@ -59,6 +64,7 @@ final vaultSearchProvider = Provider.family<VaultSearchResults, String>((
   final folders = ref.watch(memoryFoldersControllerProvider).value ?? const [];
   final photos = ref.watch(memoriesControllerProvider).value ?? const [];
   final cards = ref.watch(walletControllerProvider).value ?? const [];
+  final files = ref.watch(filesControllerProvider).value ?? const [];
 
   return VaultSearchResults(
     links: [
@@ -76,6 +82,10 @@ final vaultSearchProvider = Provider.family<VaultSearchResults, String>((
     cards: [
       for (final c in cards)
         if (has(c.title) || has(c.kind.label)) c,
+    ],
+    files: [
+      for (final f in files)
+        if (has(f.name) || has(f.note)) f,
     ],
     folders: [
       for (final f in folders)

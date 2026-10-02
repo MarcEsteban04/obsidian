@@ -9,6 +9,7 @@ import '../../../core/widgets/circle_icon_button.dart';
 import '../../../core/widgets/reveal.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../face_unlock/presentation/face_unlock_actions.dart';
+import '../../files/application/files_controller.dart';
 import '../../links/application/links_controller.dart';
 import '../../assistant/presentation/widgets/ask_obsidia_card.dart';
 import '../../memories/application/memories_controller.dart';
@@ -85,8 +86,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ref.watch(memoriesControllerProvider).value?.length ?? 0;
     final noteCount = ref.watch(notesControllerProvider).value?.length ?? 0;
     final cards = ref.watch(walletControllerProvider).value ?? const [];
+    final fileCount = ref.watch(filesControllerProvider).value?.length ?? 0;
     final totalItems =
-        linkCount + passwordCount + memoryCount + noteCount + cards.length;
+        linkCount +
+        passwordCount +
+        memoryCount +
+        noteCount +
+        cards.length +
+        fileCount;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -222,12 +229,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             const SizedBox(height: AppSpacing.md),
             _reveal(
               0.38,
-              SpaceCard(
-                wide: true,
-                icon: Icons.wallet_rounded,
-                title: 'Wallet',
-                caption: _walletCaption(cards),
-                onTap: () => context.push(AppRoutes.wallet),
+              Row(
+                children: [
+                  Expanded(
+                    child: SpaceCard(
+                      icon: Icons.wallet_rounded,
+                      title: 'Wallet',
+                      caption: _walletCaption(cards),
+                      onTap: () => context.push(AppRoutes.wallet),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: SpaceCard(
+                      icon: Icons.folder_copy_rounded,
+                      title: 'Files',
+                      caption: fileCount == 0
+                          ? 'PDFs, sheets, docs'
+                          : '${_count(fileCount, 'file')} saved',
+                      onTap: () => context.push(AppRoutes.files),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.xxl),

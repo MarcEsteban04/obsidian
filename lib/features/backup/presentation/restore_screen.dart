@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/backup/backup_codec.dart';
 import '../../../core/security/lock_suspension.dart';
+import '../../../core/storage/picker_cache.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/relative_date.dart';
@@ -16,6 +17,7 @@ import '../../../core/widgets/flow_scaffold.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/vault_island.dart';
+import '../../files/application/files_controller.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
@@ -69,6 +71,8 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     setState(() => _busy = true);
     try {
       final bytes = await files.first.readAsBytes();
+      // The backup is encrypted, but the picker's copy needn't linger.
+      await PickerCache.purge();
       if (!mounted) return;
       setState(() {
         _file = bytes;
@@ -134,6 +138,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         ..invalidate(memoryFoldersControllerProvider)
         ..invalidate(notesControllerProvider)
         ..invalidate(walletControllerProvider)
+        ..invalidate(filesControllerProvider)
         ..invalidate(trashControllerProvider)
         ..invalidate(memoryThumbnailProvider);
       HapticFeedback.mediumImpact();
@@ -270,6 +275,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       memories: ref.read(memoriesControllerProvider).value?.length ?? 0,
       notes: ref.read(notesControllerProvider).value?.length ?? 0,
       cards: ref.read(walletControllerProvider).value?.length ?? 0,
+      files: ref.read(filesControllerProvider).value?.length ?? 0,
     );
 
     return FlowScaffold(
@@ -325,6 +331,13 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
               backup: c.cards.length,
               now: current.cards,
             ),
+            (
+              icon: Icons.folder_copy_rounded,
+              color: AppColors.ink,
+              label: 'Files',
+              backup: c.files.length,
+              now: current.files,
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg + 4),
@@ -355,7 +368,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
           title: 'Restoring your vault…',
           message: total == 0
               ? 'Almost there.'
-              : 'Re-encrypting photo $done of $total.',
+              : 'Re-encrypting item $done of $total.',
           busy: true,
         ),
       ],

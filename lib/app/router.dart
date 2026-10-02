@@ -12,6 +12,8 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/pin_setup_screen.dart';
 import '../features/backup/presentation/backup_screen.dart';
 import '../features/backup/presentation/restore_screen.dart';
+import '../features/files/presentation/file_view_screen.dart';
+import '../features/files/presentation/files_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/import/presentation/import_screen.dart';
 import '../features/links/presentation/link_editor_screen.dart';
@@ -86,8 +88,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                 pageBuilder: (_, state) => _slideUp(state, const NotesScreen()),
               ),
               GoRoute(
+                path: AppRoutes.filesPattern,
+                pageBuilder: (_, state) => _slideUp(state, const FilesScreen()),
+              ),
+              GoRoute(
                 path: AppRoutes.walletPattern,
-                pageBuilder: (_, state) => _slideUp(state, const WalletScreen()),
+                pageBuilder: (_, state) =>
+                    _slideUp(state, const WalletScreen()),
               ),
             ],
           ),
@@ -152,6 +159,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => _slideUp(
           state,
           CardViewScreen(cardId: int.parse(state.pathParameters['id']!)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.fileViewPattern,
+        pageBuilder: (_, state) => _slideUp(
+          state,
+          FileViewScreen(fileId: int.parse(state.pathParameters['id']!)),
         ),
       ),
       GoRoute(

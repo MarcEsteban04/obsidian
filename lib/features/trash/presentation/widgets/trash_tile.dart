@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/relative_date.dart';
 import '../../../../core/widgets/letter_avatar.dart';
 import '../../../../core/widgets/pressable.dart';
+import '../../../files/domain/vault_file.dart';
+import '../../../files/presentation/widgets/file_badge.dart';
 import '../../../memories/domain/memory_item.dart';
 import '../../../memories/presentation/widgets/memory_thumbnail.dart';
 import '../../../links/domain/link_item.dart';
@@ -27,6 +29,7 @@ class TrashLeading extends StatelessWidget {
     TrashKind.note => Icons.sticky_note_2_outlined,
     TrashKind.photo => Icons.photo_outlined,
     TrashKind.card => Icons.wallet_rounded,
+    TrashKind.file => Icons.insert_drive_file_outlined,
   };
 
   @override
@@ -47,6 +50,7 @@ class TrashLeading extends StatelessWidget {
           child: CardPhotoImage(fileId: frontFileId),
         ),
       ),
+      VaultFile(:final name) => FileBadge(name: name, size: size),
       LinkItem(:final host) => LetterAvatar(text: host, size: size),
       PasswordEntry(:final host, :final title) => LetterAvatar(
         text: host.isEmpty ? title : host,

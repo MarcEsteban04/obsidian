@@ -14,6 +14,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auto_lock_options.dart';
 import '../../backup/application/last_backup.dart';
 import '../../face_unlock/presentation/face_unlock_actions.dart';
+import '../../files/application/files_controller.dart';
 import '../../links/application/links_controller.dart';
 import '../../memories/application/memories_controller.dart';
 import '../../memories/application/memory_folders_controller.dart';
@@ -53,6 +54,7 @@ class SettingsScreen extends ConsumerWidget {
     final memories = ref.watch(memoriesControllerProvider).value ?? const [];
     final notes = ref.watch(notesControllerProvider).value ?? const [];
     final cards = ref.watch(walletControllerProvider).value ?? const [];
+    final files = ref.watch(filesControllerProvider).value ?? const [];
     final trash = ref.watch(trashControllerProvider).value ?? const [];
     final folders =
         ref.watch(memoryFoldersControllerProvider).value?.length ?? 0;
@@ -172,6 +174,16 @@ class SettingsScreen extends ConsumerWidget {
                           color: AppColors.ink,
                           title: 'Notes',
                           subtitle: _count(notes.length, 'note'),
+                        ),
+                        SettingsTile(
+                          icon: Icons.folder_copy_rounded,
+                          color: AppColors.ink,
+                          title: 'Files',
+                          subtitle: files.isEmpty
+                              ? 'No files'
+                              : '${_count(files.length, 'file')} · '
+                                    '${_size(files.fold(0, (s, f) => s + f.sizeBytes))}',
+                          onTap: () => context.push(AppRoutes.files),
                         ),
                         SettingsTile(
                           icon: Icons.wallet_rounded,
