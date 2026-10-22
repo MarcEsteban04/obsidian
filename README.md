@@ -16,6 +16,11 @@ with an AI guardian that can find anything and read your files for you.
 </div>
 
 <p align="center">
+  <a href="docs/showreel/obsidian-showreel.mp4"><img src="docs/showreel/poster.webp" width="100%" alt="Watch the 60-second Obsidian showreel" /></a>
+  <br /><sub><a href="docs/showreel/obsidian-showreel.mp4">▶ Watch the 60-second showreel</a> · real app footage, voice-over and sound effects by ElevenLabs, original score</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/login.png" width="24%" alt="Lock screen" />
   <img src="docs/screenshots/home.png" width="24%" alt="Home" />
   <img src="docs/screenshots/obsidia.png" width="24%" alt="Obsidia, the AI assistant" />
